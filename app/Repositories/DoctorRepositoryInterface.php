@@ -21,6 +21,4 @@ interface DoctorRepositoryInterface
     public function updateDoctor(Doctor $doctor, array $data, ?UploadedFile $avatar = null): Doctor;
 
     public function deleteDoctor(Doctor $doctor): bool;
-
-    public function getSpecialties(): array;
 }

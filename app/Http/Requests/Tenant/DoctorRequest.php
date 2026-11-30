@@ -50,8 +50,6 @@ class DoctorRequest extends FormRequest
             'date_of_birth' => ['nullable', 'date'],
             'primary_mobile' => ['nullable', 'string', 'max:50'],
             'secondary_mobile' => ['nullable', 'string', 'max:50'],
-            'specialties' => ['nullable', 'array'],
-            'specialties.*' => ['integer'],
             'description' => ['nullable', 'string'],
             'avatar' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif,webp', 'max:4096'],
             'remove_avatar' => ['nullable', 'boolean'],

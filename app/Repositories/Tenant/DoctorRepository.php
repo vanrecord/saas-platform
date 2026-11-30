@@ -5,7 +5,6 @@ namespace App\Repositories\Tenant;
 use App\Models\Tenant\Doctor;
 use App\Models\Tenant\Profile;
 use App\Models\Tenant\Role;
-use App\Models\Tenant\Specialty;
 use App\Models\UserTenant;
 use App\Repositories\DoctorRepositoryInterface;
 use Illuminate\Http\UploadedFile;
@@ -44,7 +43,7 @@ class DoctorRepository implements DoctorRepositoryInterface
             });
         });
 
-        $doctors = QueryBuilder::for(Doctor::query()->with(['user.profile', 'specialties']))
+        $doctors = QueryBuilder::for(Doctor::query()->with(['user.profile']))
             ->defaultSort('-id')
             ->allowedSorts([
                 'id',
@@ -123,7 +122,7 @@ class DoctorRepository implements DoctorRepositoryInterface
 
     public function find(int $id): ?Doctor
     {
-        return Doctor::with(['user.profile', 'specialties'])->find($id);
+        return Doctor::with(['user.profile'])->find($id);
     }
 
     public function findWithRelations(int $id): ?Doctor
@@ -165,11 +164,6 @@ class DoctorRepository implements DoctorRepositoryInterface
                 'hospital_id' => $user->hospital_id ?? 1,
             ]);
 
-            // Sync specialties
-            if (!empty($data['specialties']) && is_array($data['specialties'])) {
-                $doctor->specialties()->sync($data['specialties']);
-            }
-
             // Create Profile
             $profile = $user->profile()->create([
                 'firstname' => $data['firstname'] ?? '',
@@ -195,7 +189,7 @@ class DoctorRepository implements DoctorRepositoryInterface
                 $profile->updateQuietly(['avatar' => $newFileName]);
             }
 
-            return $doctor->load(['user.profile', 'specialties']);
+            return $doctor->load(['user.profile']);
         });
     }
 
@@ -218,11 +212,6 @@ class DoctorRepository implements DoctorRepositoryInterface
                 if (!empty($userUpdates)) {
                     $user->update($userUpdates);
                 }
-            }
-
-            // Sync specialties
-            if (isset($data['specialties']) && is_array($data['specialties'])) {
-                $doctor->specialties()->sync($data['specialties']);
             }
 
             // Profile update
@@ -269,7 +258,7 @@ class DoctorRepository implements DoctorRepositoryInterface
                 }
             }
 
-            return $doctor->load(['user.profile', 'specialties']);
+            return $doctor->load(['user.profile']);
         });
     }
 
@@ -285,7 +274,6 @@ class DoctorRepository implements DoctorRepositoryInterface
                 }
             }
 
-            $doctor->specialties()->detach();
             $doctor->delete();
 
             if ($user) {
@@ -295,14 +283,6 @@ class DoctorRepository implements DoctorRepositoryInterface
 
             return true;
         });
-    }
-
-    public function getSpecialties(): array
-    {
-        return Specialty::select('id', 'name', 'code', 'description')
-            ->orderBy('name')
-            ->get()
-            ->toArray();
     }
 
     protected function normalizeGender(?string $gender): string

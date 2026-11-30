@@ -220,42 +220,6 @@
               </div>
             </div>
 
-            <!-- Specialties -->
-            <div class="flex flex-col sm:flex-row sm:items-start pt-1">
-              <label class="w-full sm:w-44 md:w-52 text-left sm:text-right pr-6 font-medium text-xs sm:text-sm text-gray-700 dark:text-gray-300 shrink-0 pt-2">
-                {{ tm('Specialties') || 'Specialties' }}
-              </label>
-              <div class="flex-1 w-full mt-1 sm:mt-0">
-                <div class="border border-gray-300 dark:border-gray-600 rounded p-2 bg-white dark:bg-dark min-h-[42px] flex flex-wrap gap-1.5 items-center">
-                  <span
-                    v-for="sId in form.specialties"
-                    :key="sId"
-                    class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-100 text-blue-800 dark:bg-blue-900/50 dark:text-blue-200"
-                  >
-                    {{ getSpecialtyName(sId) }}
-                    <button type="button" @click="toggleSpecialty(sId)" class="hover:text-red-500 font-bold ml-1 cursor-pointer">×</button>
-                  </span>
-                  <select
-                    @change="onSpecialtySelect"
-                    class="border-0 text-xs text-gray-500 focus:ring-0 py-1 px-1 bg-transparent cursor-pointer flex-1 min-w-[140px]"
-                  >
-                    <option value="">+ {{ tm('Add_specialty') || 'Add specialty...' }}</option>
-                    <option
-                      v-for="sp in specialtyList"
-                      :key="sp.id"
-                      :value="sp.id"
-                      :disabled="form.specialties.includes(sp.id)"
-                    >
-                      {{ sp.name }}
-                    </option>
-                  </select>
-                </div>
-                <div v-if="form.errors.specialties" class="text-xs text-red-500 mt-1 font-semibold">
-                  {{ form.errors.specialties }}
-                </div>
-              </div>
-            </div>
-
             <!-- Description -->
             <div class="flex flex-col sm:flex-row sm:items-start pt-1">
               <label class="w-full sm:w-44 md:w-52 text-left sm:text-right pr-6 font-medium text-xs sm:text-sm text-gray-700 dark:text-gray-300 shrink-0 pt-2">
@@ -360,16 +324,7 @@ export default defineComponent({
     SaveButton,
     BackButton,
   },
-  props: {
-    specialties: {
-      type: Array,
-      default: () => [],
-    },
-    specialOptions: {
-      type: Array,
-      default: () => [],
-    },
-  },
+  props: {},
   setup() {
     const { tm } = useI18n({
       inheritLocale: true,
@@ -391,38 +346,13 @@ export default defineComponent({
         gender: 'F',
         primary_mobile: '',
         secondary_mobile: '',
-        specialties: [],
         description: '',
         avatar: null,
         remove_avatar: false,
       }),
     }
   },
-  computed: {
-    specialtyList() {
-      return this.specialties && this.specialties.length ? this.specialties : this.specialOptions
-    },
-  },
   methods: {
-    getSpecialtyName(id) {
-      const sp = this.specialtyList.find((s) => s.id === id)
-      return sp ? sp.name : `#${id}`
-    },
-    toggleSpecialty(id) {
-      const idx = this.form.specialties.indexOf(id)
-      if (idx > -1) {
-        this.form.specialties.splice(idx, 1)
-      } else {
-        this.form.specialties.push(id)
-      }
-    },
-    onSpecialtySelect(e) {
-      const val = parseInt(e.target.value, 10)
-      if (val && !this.form.specialties.includes(val)) {
-        this.form.specialties.push(val)
-      }
-      e.target.value = ''
-    },
     triggerFileInput() {
       this.$refs.fileInput.click()
     },

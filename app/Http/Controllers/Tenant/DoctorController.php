@@ -55,11 +55,7 @@ class DoctorController extends Controller
     {
         $this->authorizePermission('doctor:create');
 
-        $specialties = $this->doctorRepository->getSpecialties();
-
-        return Inertia::render('Tenant/Doctor/Create', [
-            'specialties' => $specialties,
-        ]);
+        return Inertia::render('Tenant/Doctor/Create');
     }
 
     public function store(DoctorRequest $request): RedirectResponse
@@ -90,7 +86,6 @@ class DoctorController extends Controller
             abort(404, 'Doctor not found.');
         }
 
-        $specialties = $this->doctorRepository->getSpecialties();
         $user = $doctor->user;
         $profile = $user?->profile;
 
@@ -104,14 +99,12 @@ class DoctorController extends Controller
             'gender' => !empty($profile?->gender) ? (strtoupper(substr($profile->gender, 0, 1)) === 'M' ? 'M' : 'F') : 'F',
             'primary_mobile' => $profile?->primary_mobile ?? '',
             'secondary_mobile' => $profile?->secondary_mobile ?? '',
-            'specialties' => $doctor->specialties->pluck('id')->toArray(),
             'description' => $profile?->description ?? '',
             'avatar_url' => $profile?->avatar_url ?? null,
         ];
 
         return Inertia::render('Tenant/Doctor/Edit', [
             'doctor' => $doctorData,
-            'specialties' => $specialties,
         ]);
     }
 

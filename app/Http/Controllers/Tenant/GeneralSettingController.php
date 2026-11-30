@@ -83,7 +83,7 @@ class GeneralSettingController extends Controller
         ];
 
         // Doctor list for Tab 2
-        $doctors = Doctor::with(['user.profile', 'specialties'])
+        $doctors = Doctor::with(['user.profile'])
             ->get()
             ->map(function ($doc) {
                 $profile = $doc->user?->profile;
@@ -98,7 +98,7 @@ class GeneralSettingController extends Controller
                 return [
                     'id' => (int) $doc->id,
                     'name' => $name,
-                    'specialty' => $doc->specialties->pluck('name')->implode(', ') ?: null,
+                    'specialty' => null,
                     'avatar_url' => $profile?->avatar_url ?? null,
                 ];
             });

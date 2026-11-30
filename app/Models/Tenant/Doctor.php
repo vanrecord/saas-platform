@@ -6,7 +6,6 @@ use App\Models\UserTenant;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Doctor extends Model
@@ -30,12 +29,6 @@ class Doctor extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(UserTenant::class, 'user_id');
-    }
-
-    public function specialties(): BelongsToMany
-    {
-        return $this->belongsToMany(Specialty::class, 'doctor_specialties', 'doctor_id', 'specialty_id')
-            ->withTimestamps();
     }
 
     public function getFullNameAttribute(): string
