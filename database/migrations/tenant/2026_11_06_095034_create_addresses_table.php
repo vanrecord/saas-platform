@@ -32,30 +32,21 @@ return new class extends Migration
         });
         Schema::create('provinces', function (Blueprint $table) {
             $table->id();
-            $table->string('code')->nullable()->unique();
-            $table->integer('calling_code')->nullable();#country_code
-            $table->string('prefix_code')->nullable();
             $table->string('name_kh');
             $table->string('name_en');
             $table->double('latitude')->nullable();
             $table->double('longtitude')->nullable();
-            $table->string('province_type_kh')->nullable();
-            $table->string('province_type_en')->nullable();
             $table->string('description')->nullable();
             $table->timestamps();
         });
         Schema::create('districts', function (Blueprint $table) {
             $table->id();
-            $table->string('code')->nullable()->unique();
             $table->string('name_kh');
             $table->string('name_en');
-            $table->string('type')->nullable();
             $table->double('latitude')->nullable();
             $table->double('longtitude')->nullable();
             $table->string('postal')->nullable();
             $table->integer('province_id');
-            $table->string('official_note',255)->nullable();
-            $table->string('reference',255)->nullable();
             $table->string('description')->nullable();
             $table->index(['province_id', 'name_en','name_kh']);
             $table->timestamps();
@@ -68,15 +59,11 @@ return new class extends Migration
         });
         Schema::create('communes', function (Blueprint $table) {
             $table->id();
-            $table->string('code')->nullable()->unique();
             $table->string('name_kh');
             $table->string('name_en');
-            $table->string('type')->nullable();
             $table->double('latitude')->nullable();
             $table->double('longtitude')->nullable();
             $table->integer('district_id');
-            $table->string('official_note',255)->nullable();
-            $table->string('reference',255)->nullable();
             $table->string('description')->nullable();
             $table->index(['district_id', 'name_en','name_kh']);
             $table->timestamps();
@@ -90,21 +77,12 @@ return new class extends Migration
         
         Schema::create('villages', function (Blueprint $table) {
             $table->id();
-
-            $table->string('code')->nullable()->unique();
             $table->string('name_kh');
             $table->string('name_en');
-            $table->string('type')->nullable();
-
             $table->double('latitude')->nullable();
             $table->double('longtitude')->nullable();
-
             $table->unsignedBigInteger('commune_id')->nullable();
-
-            $table->string('official_note', 255)->nullable();
             $table->string('description')->nullable();
-            $table->string('reference', 255)->nullable();
-
             $table->index(['commune_id', 'name_en', 'name_kh']);
 
             $table->timestamps();

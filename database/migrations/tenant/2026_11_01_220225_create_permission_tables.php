@@ -18,14 +18,12 @@ class CreatePermissionTables extends Migration
         Schema::create($config['roles'], function (Blueprint $table) {
             $table->increments('id');
             $table->string('name')->unique();
-            $table->string('guard_name')->nullable();
             $table->timestamps();
         });
 
         Schema::create($config['permissions'], function (Blueprint $table) {
             $table->increments('id');
             $table->string('name')->unique();
-            $table->string('guard_name')->nullable();
             $table->timestamps();
         });
 
@@ -88,7 +86,7 @@ class CreatePermissionTables extends Migration
      */
     public function down()
     {
-        $config = config('laravel-permission.table_names');
+        $config = config('permission.table_names');
 
         Schema::drop($config['role_has_permissions']);
         Schema::drop($config['user_has_roles']);

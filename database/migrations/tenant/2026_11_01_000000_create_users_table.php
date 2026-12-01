@@ -15,13 +15,19 @@ return new class extends Migration
     {
         Schema::create('users', function (Blueprint $table) {
             $table->id();
-            $table->string('name');
+            $table->string('username')->nullable();
             $table->string('email')->unique();
-            $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
-            $table->rememberToken();
-            $table->foreignId('current_team_id')->nullable();
+            $table->boolean('active')->nullable()->default(false);
+            $table->boolean('is_super_admin')->nullable()->default(false);
+            $table->string('confirmation_code')->nullable();
+            $table->softDeletes();
+            $table->rememberToken(); 
             $table->timestamps();
+            $table->string('settings')->nullable();
+            $table->integer('hospital_id')->nullable();
+            $table->bigInteger('e_health_physician_code')->nullable();
+            $table->boolean('is_api')->nullable()->default(false);
         });
     }
 
