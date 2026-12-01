@@ -13,6 +13,7 @@ use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Stancl\Tenancy\Database\Concerns\HasDomains;
 use Stancl\Tenancy\Database\Concerns\HasDatabase;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Support\Collection;
 use Stancl\Tenancy\Contracts\Syncable;
@@ -33,6 +34,8 @@ class UserTenant extends Authenticatable implements Syncable
     use ResourceSyncing;
 
     public $table = 'users';
+
+    protected $guard_name = 'tenant';
 
     /**
      * The attributes that are mass assignable.
@@ -179,6 +182,27 @@ class UserTenant extends Authenticatable implements Syncable
     {
         return $this->hasOne(\App\Models\Tenant\Doctor::class, 'user_id');
     }
+
+    public function roles(): BelongsToMany
+    {
+        return $this->belongsToMany(
+            \App\Models\Tenant\Role::class,
+            'user_has_roles',
+            'user_id',
+            'role_id'
+        );
+    }
+
+    public function permissions(): BelongsToMany
+    {
+        return $this->belongsToMany(
+            \App\Models\Tenant\Permission::class,
+            'user_has_permissions',
+            'user_id',
+            'permission_id'
+        );
+    }
+    
 
     public function getSyncedAttributeNames(): array
     {

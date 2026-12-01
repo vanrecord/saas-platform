@@ -140,8 +140,7 @@ class DoctorRepository implements DoctorRepositoryInterface
 
             // Find or create Doctor role for tenant guard
             $doctorRole = Role::firstOrCreate(
-                ['name' => 'Doctor', 'guard_name' => 'tenant'],
-                ['display_name' => 'Doctor', 'description' => 'Doctor role']
+                ['name' => 'Doctor', 'guard_name' => 'tenant']
             );
 
             // Create UserTenant
@@ -277,6 +276,7 @@ class DoctorRepository implements DoctorRepositoryInterface
             $doctor->delete();
 
             if ($user) {
+                $user->roles()->detach();
                 $user->profile()?->delete();
                 $user->delete();
             }

@@ -117,9 +117,12 @@ class UserRepository implements TenantUserRepositoryInterface
                 'is_super_admin' => false,
             ]);
 
-            // Assign role
+            // Assign role (stored in user_has_roles)
             if (!empty($data['role'])) {
-                $user->syncRoles([$data['role']]);
+                $role = Role::where('name', $data['role'])->where('guard_name', 'tenant')->first();
+                if ($role) {
+                    $user->syncRoles([$role]);
+                }
                 app(PermissionRegistrar::class)->forgetCachedPermissions();
             }
 
@@ -177,10 +180,11 @@ class UserRepository implements TenantUserRepositoryInterface
             }
             $user->save();
 
-            // Sync role
+            // Sync role (stored in user_has_roles)
             if (isset($data['role'])) {
                 if (!empty($data['role'])) {
-                    $user->syncRoles([$data['role']]);
+                    $role = Role::where('name', $data['role'])->where('guard_name', 'tenant')->first();
+                    $user->syncRoles($role ? [$role] : []);
                 } else {
                     $user->syncRoles([]);
                 }
