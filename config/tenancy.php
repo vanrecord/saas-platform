@@ -17,18 +17,14 @@ return [
      *
      * Only relevant if you're using the domain or subdomain identification middleware.
      */
-    'central_domains' => array_filter(array_unique([
-        env('APP_CENTRAL', 'saas-platform.test'),
-        'saas-platform.test',
-        'central-core.test',
-        'localhost',
-        '127.0.0.1',
-    ])),
+    
+    'central_domains' => [
+        env('APP_CENTRAL','saas-platform.test'),
+    ],
 
     'tenancy_domains' => [
         env('APP_TENANCY','tenancy-core.test'),
     ],
-    
 
     /**
      * Tenancy bootstrappers are executed when tenancy is initialized.
