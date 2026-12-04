@@ -11,6 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (!Schema::hasTable('prescriptions')) {
         Schema::create('prescriptions', function (Blueprint $table) {
             $table->id();
             $table->unsignedInteger('patient_id')->nullable();
@@ -37,6 +38,7 @@ return new class extends Migration
                 ->onDelete('no action')
                 ->onUpdate('no action');
         });
+        }
     }
 
     /**

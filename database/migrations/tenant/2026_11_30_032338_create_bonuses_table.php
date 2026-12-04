@@ -11,6 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (!Schema::hasTable('bonuses')) {
         Schema::create('bonuses', function (Blueprint $table) {
             $table->id();
              $table->integer('user_id');
@@ -32,6 +33,7 @@ return new class extends Migration
             $table->index('staff_id', 'bonuses_staff_id_index');
             $table->index('user_id', 'bonuses_user_id_index');
         });
+        }
     }
 
     /**

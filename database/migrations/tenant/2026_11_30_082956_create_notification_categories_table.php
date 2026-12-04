@@ -11,6 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (!Schema::hasTable('notification_categories')) {
         Schema::create('notification_categories', function (Blueprint $table) {
             $table->id();
             $table->string('name', 255);
@@ -18,6 +19,7 @@ return new class extends Migration
             $table->unique('name', 'notification_categories_name_unique');
             $table->index('name', 'notification_categories_name_index');
         });
+        }
     }
 
     /**

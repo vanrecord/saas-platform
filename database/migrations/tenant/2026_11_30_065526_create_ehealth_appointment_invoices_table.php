@@ -11,6 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (!Schema::hasTable('ehealth_appointment_invoices')) {
         Schema::create('ehealth_appointment_invoices', function (Blueprint $table) {
             $table->id();
             $table->integer('medical_history_id')->nullable();
@@ -18,6 +19,7 @@ return new class extends Migration
             $table->softDeletes();
             $table->timestamps();
         });
+        }
     }
 
     /**

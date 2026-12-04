@@ -39,7 +39,8 @@ class CreateUserDevTenant extends Command
                         'password'     => Hash::make('12345678'),
                         'level_access' => UserTenant::USER_DEV,
                         'email_verified_at' => date('Y-m-d H:i:s'),
-                        'active'    => true
+                        'active'    => true,
+                        'username' => 'dev'
                     ]);
                 }
             });

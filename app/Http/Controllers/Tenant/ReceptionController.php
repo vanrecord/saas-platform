@@ -108,9 +108,9 @@ class ReceptionController extends Controller
                 $numberInfo = $this->invoiceRepository->generateNextInvoiceNumber($prefixId, $dailyDate);
 
                 $rate = 4050.0;
-                $setting = DB::table('settings')->where('setting_key', 'exchange_rate')->first();
-                if ($setting && is_numeric($setting->setting_value)) {
-                    $rate = (float) $setting->setting_value;
+                $settingRate = \App\Models\Tenant\Setting::get('exchange_rate');
+                if ($settingRate !== null && is_numeric($settingRate)) {
+                    $rate = (float) $settingRate;
                 }
 
                 $invoice = MedicalHistory::create([

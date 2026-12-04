@@ -11,6 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (!Schema::hasTable('purchase_details')) {
         Schema::create('purchase_details', function (Blueprint $table) {
             $table->id();
             $table->double('price')->default(0);
@@ -36,6 +37,7 @@ return new class extends Migration
             $table->index('product_id', 'purchase_details_product_id_index');
             $table->index('purchase_id', 'purchase_details_purchase_id_index');
         });
+        }
     }
 
     /**

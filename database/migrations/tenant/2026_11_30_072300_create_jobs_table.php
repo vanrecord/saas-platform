@@ -11,6 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (!Schema::hasTable('jobs')) {
         Schema::create('jobs', function (Blueprint $table) {
             $table->bigInteger('id')->primary();
 
@@ -28,6 +29,7 @@ return new class extends Migration
                 'jobs_queue_reserved_reserved_at_index'
             );
         });
+        }
     }
 
     /**

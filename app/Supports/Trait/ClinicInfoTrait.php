@@ -18,7 +18,7 @@ trait ClinicInfoTrait
         $settings = [];
         try {
             if (Schema::hasTable('settings')) {
-                $settings = DB::table('settings')->pluck('setting_value', 'setting_key')->toArray();
+                $settings = \App\Models\Tenant\Setting::getAll();
             }
         } catch (\Throwable $e) {}
 

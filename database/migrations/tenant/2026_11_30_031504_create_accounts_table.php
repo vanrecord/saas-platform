@@ -11,6 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (!Schema::hasTable('accounts')) {
         Schema::create('accounts', function (Blueprint $table) {
             $table->id();
             $table->integer('user_id');
@@ -32,6 +33,7 @@ return new class extends Migration
                 ->onDelete('cascade');
             $table->index('user_id', 'accounts_user_id_index');
         });
+        }
     }
 
     /**

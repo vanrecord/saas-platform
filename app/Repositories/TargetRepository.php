@@ -97,7 +97,6 @@ class TargetRepository extends BaseRepository implements TargetRepositoryInterfa
 
         $query = DB::table('payments')
             ->join('medical_histories', 'payments.medical_history_id', '=', 'medical_histories.id')
-            ->whereNull('payments.deleted_at')
             ->whereNull('medical_histories.deleted_at')
             ->where('medical_histories.status', '!=', MedicalHistory::CANCELED)
             ->whereBetween('payments.date', [$start, $end]);

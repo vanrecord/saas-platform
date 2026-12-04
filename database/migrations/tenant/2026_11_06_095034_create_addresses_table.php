@@ -11,6 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (!Schema::hasTable('countries')) {
         Schema::create('countries', function (Blueprint $table) {
             $table->id();
             $table->string('capital')->nullable();
@@ -30,6 +31,8 @@ return new class extends Migration
             $table->string('calling_code', 3)->nullable();
             $table->string('flag', 6)->nullable();
         });
+        }
+        if (!Schema::hasTable('provinces')) {
         Schema::create('provinces', function (Blueprint $table) {
             $table->id();
             $table->string('name_kh');
@@ -39,6 +42,8 @@ return new class extends Migration
             $table->string('description')->nullable();
             $table->timestamps();
         });
+        }
+        if (!Schema::hasTable('districts')) {
         Schema::create('districts', function (Blueprint $table) {
             $table->id();
             $table->string('name_kh');
@@ -57,6 +62,8 @@ return new class extends Migration
                 ->onDelete('cascade')
                 ->onUpdate('no action');
         });
+        }
+        if (!Schema::hasTable('communes')) {
         Schema::create('communes', function (Blueprint $table) {
             $table->id();
             $table->string('name_kh');
@@ -74,7 +81,8 @@ return new class extends Migration
                 ->onDelete('cascade')
                 ->onUpdate('no action');
         });
-        
+        }
+        if (!Schema::hasTable('villages')) {
         Schema::create('villages', function (Blueprint $table) {
             $table->id();
             $table->string('name_kh');
@@ -94,7 +102,8 @@ return new class extends Migration
                 ->onDelete('cascade')
                 ->onUpdate('no action');
         });
-
+        }
+        if (!Schema::hasTable('addresses')) {
         Schema::create('addresses', function (Blueprint $table) {
             $table->id();
             $table->string('house_number', 10)->nullable();
@@ -133,6 +142,7 @@ return new class extends Migration
                 ->on('villages')
                 ->onDelete('no action');
         });
+        }
     }
 
     /**

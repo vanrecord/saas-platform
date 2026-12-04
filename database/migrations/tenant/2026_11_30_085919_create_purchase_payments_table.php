@@ -11,6 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (!Schema::hasTable('purchase_payments')) {
         Schema::create('purchase_payments', function (Blueprint $table) {
             $table->id();
             $table->foreignId('purchase_invoice_id')
@@ -27,6 +28,7 @@ return new class extends Migration
 
             $table->timestamps();
         });
+        }
     }
 
     /**

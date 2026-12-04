@@ -11,12 +11,14 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (!Schema::hasTable('classifications')) {
         Schema::create('classifications', function (Blueprint $table) {
             $table->id();
             $table->string('name', 255)->nullable();
             $table->string('description', 255)->nullable();
             $table->timestamps();
         });
+        }
     }
 
     /**

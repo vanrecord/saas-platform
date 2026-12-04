@@ -11,6 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (!Schema::hasTable('application_forms')) {
         Schema::create('application_forms', function (Blueprint $table) {
             $table->id();
             $table->string('form_type', 100);
@@ -39,6 +40,7 @@ return new class extends Migration
                 'application_forms_patient_id_index'
             );
         });
+        }
     }
 
     /**

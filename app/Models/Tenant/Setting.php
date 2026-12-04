@@ -52,6 +52,59 @@ class Setting extends Model
     ];
 
     /**
+     * Decode a setting value, unserializing legacy PHP serialized values if needed.
+     *
+     * @param mixed $value
+     * @return mixed
+     */
+    public static function decodeValue(mixed $value): mixed
+    {
+        if (!is_string($value)) {
+            return $value;
+        }
+
+        $trimmed = trim($value);
+        if ($trimmed === '') {
+            return $value;
+        }
+
+        if ($trimmed === 'b:0;') {
+            return false;
+        }
+
+        if ($trimmed === 'N;') {
+            return null;
+        }
+
+        if (preg_match('/^(?:s:\d+:".*";|a:\d+:\{.*\}|i:-?\d+;|d:-?\d+(?:\.\d+)?;|b:[01];)$/s', $trimmed)) {
+            $unserialized = @unserialize($trimmed, ['allowed_classes' => false]);
+            if ($unserialized !== false) {
+                return is_string($unserialized) ? trim($unserialized) : $unserialized;
+            }
+
+            // Fallback for legacy serialized strings whose byte length no longer matches
+            if (preg_match('/^s:\d+:"(.*)";$/s', $trimmed, $matches)) {
+                return trim($matches[1]);
+            }
+        }
+
+        return $value;
+    }
+
+    /**
+     * Get all settings as a key => decoded_value array.
+     *
+     * @return array<string, mixed>
+     */
+    public static function getAll(): array
+    {
+        return static::query()
+            ->pluck('setting_value', 'setting_key')
+            ->map(fn ($value) => static::decodeValue($value))
+            ->toArray();
+    }
+
+    /**
      * Get a setting value by key.
      *
      * @param string $key
@@ -61,7 +114,12 @@ class Setting extends Model
     public static function get(string $key, mixed $default = null): mixed
     {
         $setting = static::where('setting_key', $key)->first();
-        return ($setting !== null && $setting->setting_value !== null) ? $setting->setting_value : $default;
+        if ($setting === null || $setting->setting_value === null) {
+            return $default;
+        }
+
+        $decoded = static::decodeValue($setting->setting_value);
+        return $decoded !== null ? $decoded : $default;
     }
 
     /**

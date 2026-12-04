@@ -11,6 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (!Schema::hasTable('treatment_teeths')) {
         Schema::create('treatment_teeths', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('medical_detail_id')->nullable();
@@ -28,6 +29,7 @@ return new class extends Migration
                 ->onDelete('cascade')
                 ->onUpdate('no action');
         });
+        }
     }
 
     /**

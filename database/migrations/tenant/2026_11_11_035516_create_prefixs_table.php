@@ -11,6 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (!Schema::hasTable('prefixs')) {
         Schema::create('prefixs', function (Blueprint $table) {
             $table->id();
             $table->string('prefix_name', 255)->nullable();
@@ -19,6 +20,7 @@ return new class extends Migration
             $table->timestamps();
             $table->softDeletes();
         });
+        }
     }
 
     /**

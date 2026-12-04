@@ -11,6 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (!Schema::hasTable('media')) {
         Schema::create('media', function (Blueprint $table) {
             $table->id();
             $table->integer('model_id');
@@ -25,6 +26,7 @@ return new class extends Migration
             $table->integer('order_column')->nullable();
             $table->timestamps();
         });
+        }
     }
 
     /**

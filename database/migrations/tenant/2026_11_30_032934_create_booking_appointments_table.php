@@ -11,6 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (!Schema::hasTable('booking_appointments')) {
         Schema::create('booking_appointments', function (Blueprint $table) {
             $table->id();
              $table->integer('medical_history_id')->nullable();
@@ -35,6 +36,7 @@ return new class extends Migration
             $table->timestamps();
             $table->softDeletes();
         });
+        }
     }
 
     /**

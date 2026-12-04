@@ -11,6 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (!Schema::hasTable('log_access_request_apis')) {
         Schema::create('log_access_request_apis', function (Blueprint $table) {
             $table->id();
             $table->string('action')->nullable();
@@ -30,6 +31,7 @@ return new class extends Migration
 
             $table->text('response_message')->nullable();
         });
+        }
     }
 
     /**

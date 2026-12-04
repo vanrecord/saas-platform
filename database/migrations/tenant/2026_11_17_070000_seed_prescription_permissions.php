@@ -23,11 +23,10 @@ return new class extends Migration
             'prescriptions:prescriptions:delete',
         ];
 
-        $now = now();
         foreach ($permissions as $permissionName) {
-            Permission::firstOrCreate(
-                ['name' => $permissionName, 'guard_name' => 'tenant'],
-                ['created_at' => $now, 'updated_at' => $now]
+            Permission::updateOrCreate(
+                ['name' => $permissionName],
+                ['guard_name' => 'tenant']
             );
         }
 

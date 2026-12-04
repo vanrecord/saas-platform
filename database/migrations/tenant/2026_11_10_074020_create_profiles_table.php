@@ -11,6 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (!Schema::hasTable('profiles')) {
         Schema::create('profiles', function (Blueprint $table) {
             $table->id();
 
@@ -46,6 +47,7 @@ return new class extends Migration
                 'profiles_profileable_index'
             );
         });
+        }
     }
 
     /**

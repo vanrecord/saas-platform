@@ -43,7 +43,7 @@ class GeneralSettingController extends Controller
     {
         $this->authorizePermission('settings:general:view');
 
-        $allSettings = Setting::query()->pluck('setting_value', 'setting_key')->toArray();
+        $allSettings = Setting::getAll();
 
         // Logo URL calculation
         $logoValue = $allSettings['logo'] ?? null;
@@ -105,7 +105,13 @@ class GeneralSettingController extends Controller
 
         // Doctor exclusion list
         $doctorExceptRaw = $allSettings['doctor_except'] ?? '[]';
-        $doctorExcept = is_string($doctorExceptRaw) ? json_decode($doctorExceptRaw, true) : (array) $doctorExceptRaw;
+        if (is_array($doctorExceptRaw)) {
+            $doctorExcept = $doctorExceptRaw;
+        } elseif (is_string($doctorExceptRaw)) {
+            $doctorExcept = json_decode($doctorExceptRaw, true);
+        } else {
+            $doctorExcept = (array) $doctorExceptRaw;
+        }
         if (!is_array($doctorExcept)) {
             $doctorExcept = [];
         }

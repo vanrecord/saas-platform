@@ -82,10 +82,8 @@ class InvoiceController extends Controller
             Carbon::today()->format('Y-m-d')
         );
 
-        $exchangeRateSetting = DB::table('settings')
-            ->where('setting_key', 'exchange_rate')
-            ->value('setting_value');
-        $exchangeRate = $exchangeRateSetting ? (float) $exchangeRateSetting : 4050.0;
+        $exchangeRateSetting = \App\Models\Tenant\Setting::get('exchange_rate');
+        $exchangeRate = is_numeric($exchangeRateSetting) ? (float) $exchangeRateSetting : 4050.0;
 
         $patients = Patient::select('id', 'id_number', 'firstname', 'lastname', 'phone', 'gender', 'dob')
             ->orderBy('firstname')

@@ -11,6 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (!Schema::hasTable('fund_transfers')) {
         Schema::create('fund_transfers', function (Blueprint $table) {
             $table->id();
             $table->integer('code')->nullable();
@@ -41,6 +42,7 @@ return new class extends Migration
             $table->timestamps();
             $table->boolean('is_ehealth')->default(false);
         });
+        }
     }
 
     /**

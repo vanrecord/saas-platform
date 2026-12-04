@@ -11,6 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (!Schema::hasTable('certificates')) {
         Schema::create('certificates', function (Blueprint $table) {
             $table->id();
              $table->string('title', 300);
@@ -25,6 +26,7 @@ return new class extends Migration
                 'certificates_certificateable_id_certificateable_type_index'
             );
         });
+        }
     }
 
     /**

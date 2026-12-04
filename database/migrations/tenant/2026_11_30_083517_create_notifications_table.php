@@ -11,6 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (!Schema::hasTable('notifications')) {
         Schema::create('notifications', function (Blueprint $table) {
             $table->id();
             $table->bigInteger('from_id');
@@ -46,6 +47,7 @@ return new class extends Migration
             $table->index('to_id', 'notifications_to_id_index');
             $table->index('to_type', 'notifications_to_type_index');
         });
+        }
     }
 
     /**

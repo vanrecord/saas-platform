@@ -11,6 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (!Schema::hasTable('e_health_job_histories')) {
         Schema::create('e_health_job_histories', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('client_id')->nullable();
@@ -26,6 +27,7 @@ return new class extends Migration
 
             $table->timestamps();
         });
+        }
     }
 
     /**

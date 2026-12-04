@@ -11,6 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (!Schema::hasTable('notifications_categories_in_groups')) {
         Schema::create('notifications_categories_in_groups', function (Blueprint $table) {
             $table->id();
 
@@ -47,6 +48,7 @@ return new class extends Migration
                 'notifications_categories_in_groups_group_id_index'
             );
         });
+        }
     }
 
     /**

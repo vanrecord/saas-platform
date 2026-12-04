@@ -11,6 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (!Schema::hasTable('experiences')) {
         Schema::create('experiences', function (Blueprint $table) {
             $table->id();
             $table->string('title', 300);
@@ -26,6 +27,7 @@ return new class extends Migration
                 'experiences_experienceable_id_experienceable_type_index'
             );
         });
+        }
     }
 
     /**

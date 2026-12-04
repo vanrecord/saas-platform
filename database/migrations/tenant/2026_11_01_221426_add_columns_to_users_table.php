@@ -14,7 +14,7 @@ class AddColumnsToUsersTable extends Migration
     public function up()
     {
         Schema::table('users', function (Blueprint $table) {
-            $table->string('name');
+            $table->string('name')->nullable();
             $table->foreignId('current_team_id')->nullable();
             $table->integer('level_access')->nullable();
             $table->timestamp('email_verified_at')->nullable();

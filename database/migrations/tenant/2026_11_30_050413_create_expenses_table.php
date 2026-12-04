@@ -11,6 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (!Schema::hasTable('expenses')) {
         Schema::create('expenses', function (Blueprint $table) {
             $table->id();
             $table->integer('user_id');
@@ -52,6 +53,7 @@ return new class extends Migration
             $table->index('expense_category_id', 'expenses_expense_category_id_index');
             $table->index('payment_method_id', 'expenses_payment_method_id_index');
         });
+        }
     }
 
     /**

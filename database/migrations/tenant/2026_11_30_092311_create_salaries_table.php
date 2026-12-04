@@ -11,6 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (!Schema::hasTable('salaries')) {
         Schema::create('salaries', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')
@@ -34,6 +35,7 @@ return new class extends Migration
             $table->index('staff_id', 'salaries_staff_id_index');
             $table->index('user_id', 'salaries_user_id_index');
         });
+        }
     }
 
     /**

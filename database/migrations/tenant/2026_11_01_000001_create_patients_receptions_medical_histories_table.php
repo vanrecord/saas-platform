@@ -11,6 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
+    if (!Schema::hasTable('patients')) {
         Schema::create('patients', function (Blueprint $table) {
             $table->id();
             $table->string('firstname', 50)->nullable();
@@ -31,6 +32,8 @@ return new class extends Migration
             $table->timestamps();
             $table->softDeletes();
         });
+    }
+    if (!Schema::hasTable('doctors')) {
         Schema::create('doctors', function (Blueprint $table) {
             $table->id();
             $table->integer('hospital_id')->nullable();
@@ -41,6 +44,8 @@ return new class extends Migration
                 ->references('id')->on('users')
                 ->onDelete('cascade');
         });
+    }
+    if (!Schema::hasTable('receptions')) {
         Schema::create('receptions', function (Blueprint $table) {
             $table->id();
             $table->string('reception_number', 255)->unique();
@@ -68,6 +73,8 @@ return new class extends Migration
                 ->references('id')->on('users')
                 ->onDelete('set null');
         });
+    }
+    if (!Schema::hasTable('medical_histories')) {
         Schema::create('medical_histories', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('doctor_id')->nullable();
@@ -95,7 +102,6 @@ return new class extends Migration
             $table->integer('invoice_num_year_series')->nullable();
             $table->string('prefix_format', 255)->nullable();
             $table->integer('prefix_id')->nullable();
-            $table->string('visit_type', 255)->nullable();
             $table->timestamps();
             $table->softDeletes();
 
@@ -111,6 +117,7 @@ return new class extends Migration
                 ->references('id')->on('users')
                 ->onDelete('cascade');
         });
+    }
     }
 
     /**

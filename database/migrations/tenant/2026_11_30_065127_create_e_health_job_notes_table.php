@@ -11,12 +11,14 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (!Schema::hasTable('e_health_job_notes')) {
         Schema::create('e_health_job_notes', function (Blueprint $table) {
             $table->id();
             $table->bigInteger('ehealth_job_id');
             $table->string('description')->nullable();
             $table->timestamps();
         });
+        }
     }
 
     /**

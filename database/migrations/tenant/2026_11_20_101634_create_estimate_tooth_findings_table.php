@@ -11,6 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (!Schema::hasTable('estimate_tooth_findings')) {
         Schema::create('estimate_tooth_findings', function (Blueprint $table) {
             $table->id();
             $table->foreignId('dental_condition_id')->nullable()->constrained('dental_conditions')->nullOnDelete();
@@ -30,6 +31,7 @@ return new class extends Migration
             $table->softDeletes();
             $table->index([ 'surface']);
         });
+        }
     }
 
     /**

@@ -11,6 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (!Schema::hasTable('deposits')) {
         Schema::create('deposits', function (Blueprint $table) {
             $table->id();
             $table->integer('user_id');
@@ -64,6 +65,7 @@ return new class extends Migration
                 'deposits_user_id_index'
             );
         });
+        }
     }
 
     /**

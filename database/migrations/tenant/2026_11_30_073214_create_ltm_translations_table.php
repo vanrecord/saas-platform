@@ -11,6 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (!Schema::hasTable('ltm_translations')) {
         Schema::create('ltm_translations', function (Blueprint $table) {
             $table->id();
             $table->integer('status')->default(0);
@@ -20,6 +21,7 @@ return new class extends Migration
             $table->text('value')->nullable();
             $table->timestamps();
         });
+        }
     }
 
     /**

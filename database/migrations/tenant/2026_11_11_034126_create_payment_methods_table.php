@@ -11,6 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (!Schema::hasTable('payment_methods')) {
         Schema::create('payment_methods', function (Blueprint $table) {
             $table->id();
             $table->integer('user_id')->nullable();
@@ -34,6 +35,7 @@ return new class extends Migration
                 ->onDelete('cascade')
                 ->onUpdate('no action');
         });
+        }
     }
 
     /**

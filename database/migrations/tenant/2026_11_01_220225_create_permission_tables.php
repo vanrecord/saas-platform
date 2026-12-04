@@ -15,18 +15,21 @@ class CreatePermissionTables extends Migration
     public function up()
     {
         $config = config('permission.table_names');
+        if (!Schema::hasTable($config['roles'])) {
         Schema::create($config['roles'], function (Blueprint $table) {
             $table->increments('id');
             $table->string('name')->unique();
             $table->timestamps();
         });
-
+        }
+        if (!Schema::hasTable($config['permissions'])) {
         Schema::create($config['permissions'], function (Blueprint $table) {
             $table->increments('id');
             $table->string('name')->unique();
             $table->timestamps();
         });
-
+        }
+        if (!Schema::hasTable($config['user_has_permissions'])) {
         Schema::create($config['user_has_permissions'], function (Blueprint $table) use ($config) {
             $table->integer('user_id')->unsigned();
             $table->integer('permission_id')->unsigned();
@@ -43,7 +46,8 @@ class CreatePermissionTables extends Migration
 
             $table->primary(['user_id', 'permission_id']);
         });
-
+        }
+        if (!Schema::hasTable($config['user_has_roles'])) {
         Schema::create($config['user_has_roles'], function (Blueprint $table) use ($config) {
             $table->integer('role_id')->unsigned();
             $table->integer('user_id')->unsigned();
@@ -59,7 +63,7 @@ class CreatePermissionTables extends Migration
                 ->onDelete('cascade');
 
             $table->primary(['role_id', 'user_id']);
-
+            if (!Schema::hasTable($config['role_has_permissions'])) {
             Schema::create($config['role_has_permissions'], function (Blueprint $table) use ($config) {
                 $table->integer('permission_id')->unsigned();
                 $table->integer('role_id')->unsigned();
@@ -76,7 +80,9 @@ class CreatePermissionTables extends Migration
 
                 $table->primary(['permission_id', 'role_id']);
             });
+            }
         });
+        }
     }
 
     /**

@@ -11,6 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (!Schema::hasTable('e_health_jobs')) {
         Schema::create('e_health_jobs', function (Blueprint $table) {
             $table->id();
             $table->bigInteger('client_id');
@@ -25,6 +26,7 @@ return new class extends Migration
             $table->timestamps();
             $table->softDeletes();
         });
+        }
     }
 
     /**

@@ -11,6 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (!Schema::hasTable('transactions')) {
         Schema::create('transactions', function (Blueprint $table) {
             $table->id();
             $table->string('type')->nullable();
@@ -26,6 +27,7 @@ return new class extends Migration
                 'transactions_transactionable_id_transactionable_type_index'
             );
         });
+        }
     }
 
     /**

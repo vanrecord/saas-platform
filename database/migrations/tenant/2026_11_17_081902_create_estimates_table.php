@@ -11,6 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (!Schema::hasTable('estimates')) {
         Schema::create('estimates', function (Blueprint $table) {
             $table->id();
             $table->unsignedInteger('doctor_id')->index();
@@ -81,6 +82,7 @@ return new class extends Migration
                 ->on('users')
                 ->onDelete('cascade');
         });
+        }
     }
 
     /**

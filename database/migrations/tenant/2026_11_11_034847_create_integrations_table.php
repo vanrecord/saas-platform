@@ -11,6 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (!Schema::hasTable('integrations')) {
         Schema::create('integrations', function (Blueprint $table) {
             $table->id();
             $table->integer('medical_history_id')->nullable();
@@ -28,6 +29,7 @@ return new class extends Migration
                 ->onUpdate('no action')
                 ->onDelete('no action');
         });
+        }
     }
 
     /**

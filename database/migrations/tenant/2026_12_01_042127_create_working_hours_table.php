@@ -11,6 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (!Schema::hasTable('working_hours')) {
         Schema::create('working_hours', function (Blueprint $table) {
             $table->id();
             $table->string('from');
@@ -25,6 +26,7 @@ return new class extends Migration
                 'working_hours_workingable_id_workingable_type_index'
             );
         });
+        }
     }
 
     /**

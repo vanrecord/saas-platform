@@ -11,11 +11,13 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (!Schema::hasTable('notification_groups')) {
         Schema::create('notification_groups', function (Blueprint $table) {
             $table->id();
             $table->string('name');
             $table->unique('name', 'notification_groups_name_unique');
         });
+        }
     }
 
     /**

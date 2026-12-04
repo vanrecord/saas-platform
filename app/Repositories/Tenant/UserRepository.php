@@ -24,7 +24,6 @@ class UserRepository implements TenantUserRepositoryInterface
             $term = strtolower(trim((string) $value));
             $query->where(function ($query) use ($term, $value) {
                 $query->where(DB::raw('LOWER(users.email)'), 'LIKE', "%{$term}%")
-                    ->orWhere(DB::raw('LOWER(users.name)'), 'LIKE', "%{$term}%")
                     ->orWhereHas('profile', function ($q) use ($term) {
                         $q->where(DB::raw('LOWER(firstname)'), 'LIKE', "%{$term}%")
                             ->orWhere(DB::raw('LOWER(lastname)'), 'LIKE', "%{$term}%")

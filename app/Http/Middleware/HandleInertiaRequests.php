@@ -102,7 +102,7 @@ class HandleInertiaRequests extends Middleware
 
         try {
             if (Schema::hasTable('settings')) {
-                $settings = DB::table('settings')->pluck('setting_value', 'setting_key')->toArray();
+                $settings = \App\Models\Tenant\Setting::getAll();
                 $logoPath = $settings['logo'] ?? (tenant('logo') ?? null);
                 $logoUrl = null;
                 if ($logoPath) {

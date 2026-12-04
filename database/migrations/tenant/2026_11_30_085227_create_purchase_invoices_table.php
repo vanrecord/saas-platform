@@ -11,6 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (!Schema::hasTable('purchase_invoices')) {
         Schema::create('purchase_invoices', function (Blueprint $table) {
             $table->id();
             $table->string('reference_no')->nullable();
@@ -43,6 +44,7 @@ return new class extends Migration
             // Indexes
             $table->index('user_id', 'purchase_invoices_user_id_index');
         });
+        }
     }
 
     /**

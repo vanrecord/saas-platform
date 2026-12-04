@@ -11,6 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (!Schema::hasTable('targets')) {
         Schema::create('targets', function (Blueprint $table) {
             $table->id();
             $table->timestamp('start_date')->nullable();
@@ -42,6 +43,7 @@ return new class extends Migration
             $table->index('hospital_id');
             $table->index('user_id');
         });
+        }
     }
 
     /**

@@ -11,6 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (!Schema::hasTable('hospitals')) {
         Schema::create('hospitals', function (Blueprint $table) {
             $table->id();
             $table->string('name', 50)->nullable();
@@ -22,7 +23,9 @@ return new class extends Migration
                 ->on('users')
                 ->onDelete('cascade');
         });
+        }
 
+        if (!Schema::hasTable('suppliers')) {
         Schema::create('suppliers', function (Blueprint $table) {
             $table->id();
             $table->string('name')->nullable();
@@ -32,7 +35,9 @@ return new class extends Migration
             $table->string('contact_person')->nullable();
             $table->timestamps();
         });
+        }
 
+        if (!Schema::hasTable('categories')) {
         Schema::create('categories', function (Blueprint $table) {
             $table->id();
 
@@ -58,6 +63,8 @@ return new class extends Migration
                 ->on('users')
                 ->onDelete('cascade');
         });
+        }
+        if (!Schema::hasTable('services')) {
         Schema::create('services', function (Blueprint $table) {
             $table->id();
             $table->text('name');
@@ -88,6 +95,7 @@ return new class extends Migration
                 ->on('suppliers')
                 ->onDelete('cascade');
         });
+        }
     }
 
     /**
@@ -95,10 +103,13 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('services');
+        Schema::dropIfExists('services'); 
         Schema::dropIfExists('categories');
-        Schema::dropIfExists('hospitals');
         Schema::dropIfExists('suppliers');
+        Schema::dropIfExists('hospitals');
+        
+        
+          
     }
     
 };
