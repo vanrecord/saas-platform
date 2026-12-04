@@ -36,7 +36,7 @@ class RoleRepository extends BaseRepository implements RoleRepositoryInterface
             });
         });
 
-        $roles = QueryBuilder::for(Role::query()->where('guard_name', 'tenant'))
+        $roles = QueryBuilder::for(Role::query())
             ->defaultSort('id')
             ->allowedFields(['id', 'name', 'guard_name', 'created_at', 'updated_at'])
             ->allowedSorts(['id', 'name', 'created_at', 'updated_at'])

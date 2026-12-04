@@ -259,10 +259,17 @@ class InvoiceRepository extends BaseRepository implements InvoiceRepositoryInter
 
         $targetDate = $dailyDate ? Carbon::parse($dailyDate) : Carbon::today();
         $year = $targetDate->format('Y');
+        $isYearSeries = in_array(strtolower((string) $prefixFormat), ['year-series', 'year_series']);
 
-        if (in_array(strtolower((string) $prefixFormat), ['year-series', 'year_series'])) {
-            // Concurrency-safe lock in PostgreSQL (order by desc with lockForUpdate)
+        // Serialize sequence generation within active PostgreSQL transactions to prevent concurrent duplicates
+        if (DB::transactionLevel() > 0 && DB::connection()->getDriverName() === 'pgsql') {
+            $lockKey = $isYearSeries ? (90010000 + (int) $year) : 9001000;
+            DB::select('SELECT pg_advisory_xact_lock(?)', [$lockKey]);
+        }
+
+        if ($isYearSeries) {
             $maxYearSeries = DB::table('medical_histories')
+                ->whereNotNull('invoice_num_year_series')
                 ->where(function ($q) use ($prefixDbId, $prefixName) {
                     if ($prefixDbId) {
                         $q->where('prefix_id', $prefixDbId)->orWhere('prefix_invoice', $prefixName);
@@ -271,11 +278,9 @@ class InvoiceRepository extends BaseRepository implements InvoiceRepositoryInter
                     }
                 })
                 ->whereYear('date', $year)
-                ->orderByDesc('invoice_num_year_series')
-                ->lockForUpdate()
-                ->value('invoice_num_year_series');
+                ->max('invoice_num_year_series');
 
-            $nextSequence = ($maxYearSeries ?? 0) + 1;
+            $nextSequence = ((int) ($maxYearSeries ?? 0)) + 1;
             $invoiceNumber = sprintf('%s-%s-%06d', $prefixName, $year, $nextSequence);
 
             return [
@@ -287,20 +292,12 @@ class InvoiceRepository extends BaseRepository implements InvoiceRepositoryInter
                 'invoice_num_year_series' => $nextSequence,
             ];
         } else {
-            // Series
+            // Series: medical_histories_invoice_id_unique is a global unique constraint across all rows
             $maxSeries = DB::table('medical_histories')
-                ->where(function ($q) use ($prefixDbId, $prefixName) {
-                    if ($prefixDbId) {
-                        $q->where('prefix_id', $prefixDbId)->orWhere('prefix_invoice', $prefixName);
-                    } else {
-                        $q->where('prefix_invoice', $prefixName);
-                    }
-                })
-                ->orderByDesc('invoice_id')
-                ->lockForUpdate()
-                ->value('invoice_id');
+                ->whereNotNull('invoice_id')
+                ->max('invoice_id');
 
-            $nextSequence = ($maxSeries ?? 0) + 1;
+            $nextSequence = ((int) ($maxSeries ?? 0)) + 1;
             $invoiceNumber = sprintf('%s-%06d', $prefixName, $nextSequence);
 
             return [

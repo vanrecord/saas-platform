@@ -143,7 +143,8 @@ class ReceptionController extends Controller
                     'visit_type' => $validated['visit_type'],
                     'chief_complaint' => $validated['chief_complaint'] ?? null,
                     'status' => Reception::REGISTERED,
-                    'notes' => $validated['clinical_notes'] ?? null
+                    'notes' => $validated['clinical_notes'] ?? null,
+                    'created_by' => auth()->id(),
                 ]);
 
                 return $invoice;
