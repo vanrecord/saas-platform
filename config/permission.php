@@ -52,6 +52,11 @@ return [
          * basic default value but you may easily change it to any table you like.
          */
 
+        'model_has_permissions' => 'model_has_permissions',
+
+        /*
+         * Tenant models use their own pivot table names.
+         */
         'user_has_permissions' => 'user_has_permissions',
 
         /*
@@ -60,6 +65,11 @@ return [
          * basic default value but you may easily change it to any table you like.
          */
 
+        'model_has_roles' => 'model_has_roles',
+
+        /*
+         * Tenant models use their own pivot table names.
+         */
         'user_has_roles' => 'user_has_roles',
 
         /*
