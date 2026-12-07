@@ -51,7 +51,7 @@ class CreateTenantHospital implements ShouldQueue
                 ?? 'Hospital';
 
             // Create exactly one Hospital record in the tenant database
-            Hospital::firstOrCreate(
+            Hospital::updateOrCreate(
                 ['user_id' => $firstUser->id],
                 ['name' => $hospitalName]
             );

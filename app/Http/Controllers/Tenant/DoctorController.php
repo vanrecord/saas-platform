@@ -87,7 +87,7 @@ class DoctorController extends Controller
         }
 
         $user = $doctor->user;
-        $profile = $user?->profile;
+        $profile = $doctor->profile ?? $user?->profile;
 
         $doctorData = [
             'id' => $doctor->id,

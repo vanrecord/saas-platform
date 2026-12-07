@@ -79,7 +79,7 @@ class RoleRepository extends BaseRepository implements RoleRepositoryInterface
 
             if (!empty($data['permissions'])) {
                 foreach ($data['permissions'] as $perm) {
-                    \Spatie\Permission\Models\Permission::firstOrCreate([
+                    \Spatie\Permission\Models\Permission::updateOrCreate([
                         'name' => $perm,
                         'guard_name' => 'tenant',
                     ]);
@@ -107,7 +107,7 @@ class RoleRepository extends BaseRepository implements RoleRepositoryInterface
 
             $permissions = $data['permissions'] ?? [];
             foreach ($permissions as $perm) {
-                \Spatie\Permission\Models\Permission::firstOrCreate([
+                \Spatie\Permission\Models\Permission::updateOrCreate([
                     'name' => $perm,
                     'guard_name' => 'tenant',
                 ]);

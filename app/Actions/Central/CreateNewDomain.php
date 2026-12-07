@@ -148,7 +148,7 @@ class CreateNewDomain
                     $firstUser = \App\Models\UserTenant::orderBy('id', 'asc')->first();
                     if ($firstUser) {
                         $hospitalName = $input['company'] ?? $t->company ?? 'Hospital';
-                        \App\Models\Hospital::firstOrCreate(
+                        \App\Models\Hospital::updateOrCreate(
                             ['user_id' => $firstUser->id],
                             ['name' => $hospitalName]
                         );

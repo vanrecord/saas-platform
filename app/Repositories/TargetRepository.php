@@ -2,6 +2,7 @@
 
 namespace App\Repositories;
 
+use App\Models\Tenant\Doctor;
 use App\Models\Tenant\MedicalHistory;
 use App\Models\Tenant\Target;
 use App\Models\UserTenant;
@@ -34,8 +35,8 @@ class TargetRepository extends BaseRepository implements TargetRepositoryInterfa
                 ->leftJoin('doctors', 'targets.doctor_id', '=', 'doctors.id')
                 ->leftJoin('users', 'doctors.user_id', '=', 'users.id')
                 ->leftJoin('profiles', function ($join) {
-                    $join->on('users.id', '=', 'profiles.profileable_id')
-                         ->where('profiles.profileable_type', '=', UserTenant::class);
+                    $join->on('doctors.id', '=', 'profiles.profileable_id')
+                         ->where('profiles.profileable_type', '=', (new Doctor())->getMorphClass());
                 })
                 ->select(
                     'targets.id as id',
@@ -186,6 +187,11 @@ class TargetRepository extends BaseRepository implements TargetRepositoryInterfa
 
             $query->where(function ($q) use ($term, $value) {
                 $q->where(DB::raw('LOWER(COALESCE(targets.description, \'\'))'), 'LIKE', "%{$term}%")
+                  ->orWhereHas('doctor.profile', function ($pQuery) use ($term) {
+                      $pQuery->where(DB::raw('LOWER(COALESCE(firstname, \'\'))'), 'LIKE', "%{$term}%")
+                             ->orWhere(DB::raw('LOWER(COALESCE(lastname, \'\'))'), 'LIKE', "%{$term}%")
+                             ->orWhere(DB::raw("LOWER(CONCAT(COALESCE(firstname, ''), ' ', COALESCE(lastname, '')))"), 'LIKE', "%{$term}%");
+                  })
                   ->orWhereHas('doctor.user', function ($uQuery) use ($term) {
                       $uQuery->where(DB::raw('LOWER(name)'), 'LIKE', "%{$term}%")
                              ->orWhereHas('profile', function ($pQuery) use ($term) {
@@ -205,7 +211,7 @@ class TargetRepository extends BaseRepository implements TargetRepositoryInterfa
 
         $paginated = QueryBuilder::for(Target::class)
             ->where('targets.by_doctor', true)
-            ->with(['doctor.user.profile'])
+            ->with(['doctor.profile', 'doctor.user.profile'])
             ->defaultSort('-id')
             ->allowedSorts([
                 'id',

@@ -2,6 +2,9 @@
 
 namespace App\Providers;
 
+use App\Models\Tenant\Doctor;
+use App\Models\UserTenant;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 use Stancl\Tenancy\Events\TenancyBootstrapped;
@@ -109,6 +112,12 @@ class AppServiceProvider extends ServiceProvider
         });
 
         Model::preventLazyLoading(! app()->isProduction());
+
+        Relation::morphMap([
+            'FWTA\\User\\Entities\\User' => UserTenant::class,
+            'FWTA\\Hospital\\Entities\\Doctor' => Doctor::class,
+        ]);
+
         Event::listen(TenancyBootstrapped::class, function (TenancyBootstrapped $event) {
             config(['permission.cache.key' => 'spatie.permission.cache.tenant.' . $event->tenancy->tenant->id]);
             app(\Spatie\Permission\PermissionRegistrar::class)->cacheKey = 'spatie.permission.cache.tenant.' . $event->tenancy->tenant->id;

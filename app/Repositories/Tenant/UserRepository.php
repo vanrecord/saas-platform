@@ -263,8 +263,7 @@ class UserRepository implements TenantUserRepositoryInterface
 
     public function getRoles(): array
     {
-        return Role::where('guard_name', 'tenant')
-            ->orderBy('name')
+        return Role::orderBy('name')
             ->pluck('name', 'name')
             ->toArray();
     }

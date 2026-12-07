@@ -25,7 +25,13 @@ class DoctorRepository implements DoctorRepositoryInterface
         $globalSearch = AllowedFilter::callback('global', function ($query, $value) {
             $term = strtolower(trim((string) $value));
             $query->where(function ($query) use ($term, $value) {
-                $query->whereHas('user', function ($uq) use ($term) {
+                $query->whereHas('profile', function ($pq) use ($term) {
+                    $pq->where(DB::raw('LOWER(firstname)'), 'LIKE', "%{$term}%")
+                        ->orWhere(DB::raw('LOWER(lastname)'), 'LIKE', "%{$term}%")
+                        ->orWhere(DB::raw("LOWER(CONCAT(firstname, ' ', lastname))"), 'LIKE', "%{$term}%")
+                        ->orWhere(DB::raw('LOWER(gender)'), 'LIKE', "%{$term}%")
+                        ->orWhere(DB::raw('LOWER(primary_mobile)'), 'LIKE', "%{$term}%");
+                })->orWhereHas('user', function ($uq) use ($term) {
                     $uq->where(DB::raw('LOWER(users.email)'), 'LIKE', "%{$term}%")
                         ->orWhere(DB::raw('LOWER(users.name)'), 'LIKE', "%{$term}%")
                         ->orWhereHas('profile', function ($pq) use ($term) {
@@ -43,16 +49,17 @@ class DoctorRepository implements DoctorRepositoryInterface
             });
         });
 
-        $doctors = QueryBuilder::for(Doctor::query()->with(['user.profile']))
+        $doctorMorphType = (new Doctor())->getMorphClass();
+
+        $doctors = QueryBuilder::for(Doctor::query()->with(['user.profile', 'profile']))
             ->defaultSort('-id')
             ->allowedSorts([
                 'id',
-                AllowedSort::callback('fullname', function ($query, $descending) {
+                AllowedSort::callback('fullname', function ($query, $descending) use ($doctorMorphType) {
                     $direction = $descending ? 'DESC' : 'ASC';
-                    $query->leftJoin('users', 'doctors.user_id', '=', 'users.id')
-                        ->leftJoin('profiles', function ($join) {
-                            $join->on('profiles.profileable_id', '=', 'users.id')
-                                ->where('profiles.profileable_type', '=', UserTenant::class);
+                    $query->leftJoin('profiles', function ($join) use ($doctorMorphType) {
+                            $join->on('profiles.profileable_id', '=', 'doctors.id')
+                                ->where('profiles.profileable_type', '=', $doctorMorphType);
                         })
                         ->orderBy(DB::raw("CONCAT(profiles.firstname, ' ', profiles.lastname)"), $direction)
                         ->select('doctors.*');
@@ -63,12 +70,11 @@ class DoctorRepository implements DoctorRepositoryInterface
                         ->orderBy('users.email', $direction)
                         ->select('doctors.*');
                 }),
-                AllowedSort::callback('gender', function ($query, $descending) {
+                AllowedSort::callback('gender', function ($query, $descending) use ($doctorMorphType) {
                     $direction = $descending ? 'DESC' : 'ASC';
-                    $query->leftJoin('users', 'doctors.user_id', '=', 'users.id')
-                        ->leftJoin('profiles', function ($join) {
-                            $join->on('profiles.profileable_id', '=', 'users.id')
-                                ->where('profiles.profileable_type', '=', UserTenant::class);
+                    $query->leftJoin('profiles', function ($join) use ($doctorMorphType) {
+                            $join->on('profiles.profileable_id', '=', 'doctors.id')
+                                ->where('profiles.profileable_type', '=', $doctorMorphType);
                         })
                         ->orderBy('profiles.gender', $direction)
                         ->select('doctors.*');
@@ -82,10 +88,16 @@ class DoctorRepository implements DoctorRepositoryInterface
                 }),
                 AllowedFilter::callback('fullname', function ($query, $value) {
                     $term = strtolower(trim((string) $value));
-                    $query->whereHas('user.profile', function ($q) use ($term) {
-                        $q->where(DB::raw('LOWER(firstname)'), 'LIKE', "%{$term}%")
-                            ->orWhere(DB::raw('LOWER(lastname)'), 'LIKE', "%{$term}%")
-                            ->orWhere(DB::raw("LOWER(CONCAT(firstname, ' ', lastname))"), 'LIKE', "%{$term}%");
+                    $query->where(function ($outer) use ($term) {
+                        $outer->whereHas('profile', function ($q) use ($term) {
+                            $q->where(DB::raw('LOWER(firstname)'), 'LIKE', "%{$term}%")
+                                ->orWhere(DB::raw('LOWER(lastname)'), 'LIKE', "%{$term}%")
+                                ->orWhere(DB::raw("LOWER(CONCAT(firstname, ' ', lastname))"), 'LIKE', "%{$term}%");
+                        })->orWhereHas('user.profile', function ($q) use ($term) {
+                            $q->where(DB::raw('LOWER(firstname)'), 'LIKE', "%{$term}%")
+                                ->orWhere(DB::raw('LOWER(lastname)'), 'LIKE', "%{$term}%")
+                                ->orWhere(DB::raw("LOWER(CONCAT(firstname, ' ', lastname))"), 'LIKE', "%{$term}%");
+                        });
                     });
                 }),
                 AllowedFilter::callback('email', function ($query, $value) {
@@ -96,8 +108,12 @@ class DoctorRepository implements DoctorRepositoryInterface
                 }),
                 AllowedFilter::callback('gender', function ($query, $value) {
                     $term = strtolower(trim((string) $value));
-                    $query->whereHas('user.profile', function ($q) use ($term) {
-                        $q->where(DB::raw('LOWER(gender)'), 'LIKE', "%{$term}%");
+                    $query->where(function ($outer) use ($term) {
+                        $outer->whereHas('profile', function ($q) use ($term) {
+                            $q->where(DB::raw('LOWER(gender)'), 'LIKE', "%{$term}%");
+                        })->orWhereHas('user.profile', function ($q) use ($term) {
+                            $q->where(DB::raw('LOWER(gender)'), 'LIKE', "%{$term}%");
+                        });
                     });
                 }),
                 $globalSearch,
@@ -122,7 +138,7 @@ class DoctorRepository implements DoctorRepositoryInterface
 
     public function find(int $id): ?Doctor
     {
-        return Doctor::with(['user.profile'])->find($id);
+        return Doctor::with(['user.profile', 'profile'])->find($id);
     }
 
     public function findWithRelations(int $id): ?Doctor
@@ -139,13 +155,19 @@ class DoctorRepository implements DoctorRepositoryInterface
             $email = !empty($data['email']) ? trim($data['email']) : (Str::slug($username, '') . '@doctor.local');
 
             // Find or create Doctor role for tenant guard
-            $doctorRole = Role::firstOrCreate(
-                ['name' => 'Doctor', 'guard_name' => 'tenant']
-            );
+            $doctorRole = Role::firstOrNew([
+                'name' => 'Doctor',
+            ]);
+
+            if (empty($doctorRole->guard_name)) {
+                $doctorRole->guard_name = 'tenant';
+                $doctorRole->save();
+            }
 
             // Create UserTenant
             $user = UserTenant::create([
-                'name' => $username,
+                'name' => $data['firstname'] ?? '' .''.$data['lastname'] ?? '',
+                'username' => $username,
                 'email' => $email,
                 'password' => Hash::make($data['password'] ?? 'password123'),
                 'active' => true,
@@ -164,7 +186,7 @@ class DoctorRepository implements DoctorRepositoryInterface
             ]);
 
             // Create Profile
-            $profile = $user->profile()->create([
+            $profile = $doctor->profile()->create([
                 'firstname' => $data['firstname'] ?? '',
                 'lastname' => $data['lastname'] ?? '',
                 'gender' => $this->normalizeGender($data['gender'] ?? 'F'),
@@ -188,7 +210,7 @@ class DoctorRepository implements DoctorRepositoryInterface
                 $profile->updateQuietly(['avatar' => $newFileName]);
             }
 
-            return $doctor->load(['user.profile']);
+            return $doctor->load(['user', 'profile']);
         });
     }
 
@@ -214,7 +236,7 @@ class DoctorRepository implements DoctorRepositoryInterface
             }
 
             // Profile update
-            $profile = $user?->profile;
+            $profile = $doctor->profile ?? $user?->profile;
             $removeAvatar = !empty($data['remove_avatar']);
 
             $profileData = [
@@ -229,8 +251,8 @@ class DoctorRepository implements DoctorRepositoryInterface
 
             if ($profile) {
                 $profile->update($profileData);
-            } elseif ($user) {
-                $profile = $user->profile()->create(array_merge($profileData, ['is_completed' => true, 'is_publish' => true]));
+            } else {
+                $profile = $doctor->profile()->create(array_merge($profileData, ['is_completed' => true, 'is_publish' => true]));
             }
 
             // Handle avatar using Spatie MediaLibrary
@@ -257,7 +279,7 @@ class DoctorRepository implements DoctorRepositoryInterface
                 }
             }
 
-            return $doctor->load(['user.profile']);
+            return $doctor->load(['user.profile', 'profile']);
         });
     }
 
@@ -266,18 +288,19 @@ class DoctorRepository implements DoctorRepositoryInterface
         return DB::transaction(function () use ($doctor) {
             $user = $doctor->user;
 
-            if ($user && $user->profile) {
-                $user->profile->clearMediaCollection('avatar');
-                if ($user->profile->avatar && Storage::disk('public')->exists($user->profile->avatar)) {
-                    Storage::disk('public')->delete($user->profile->avatar);
+            $profile = $doctor->profile ?? $user?->profile;
+            if ($profile) {
+                $profile->clearMediaCollection('avatar');
+                if ($profile->avatar && Storage::disk('public')->exists($profile->avatar)) {
+                    Storage::disk('public')->delete($profile->avatar);
                 }
+                $profile->delete();
             }
 
             $doctor->delete();
 
             if ($user) {
                 $user->roles()->detach();
-                $user->profile()?->delete();
                 $user->delete();
             }
 
