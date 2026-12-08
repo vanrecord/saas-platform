@@ -50,18 +50,23 @@ class DoctorRepository implements DoctorRepositoryInterface
         });
 
         $doctorMorphType = (new Doctor())->getMorphClass();
+        $userMorphType = (new UserTenant())->getMorphClass();
 
         $doctors = QueryBuilder::for(Doctor::query()->with(['user.profile', 'profile']))
             ->defaultSort('-id')
             ->allowedSorts([
                 'id',
-                AllowedSort::callback('fullname', function ($query, $descending) use ($doctorMorphType) {
+                AllowedSort::callback('fullname', function ($query, $descending) use ($doctorMorphType, $userMorphType) {
                     $direction = $descending ? 'DESC' : 'ASC';
-                    $query->leftJoin('profiles', function ($join) use ($doctorMorphType) {
-                            $join->on('profiles.profileable_id', '=', 'doctors.id')
-                                ->where('profiles.profileable_type', '=', $doctorMorphType);
+                    $query->leftJoin('profiles as dp', function ($join) use ($doctorMorphType) {
+                            $join->on('dp.profileable_id', '=', 'doctors.id')
+                                ->where('dp.profileable_type', '=', $doctorMorphType);
                         })
-                        ->orderBy(DB::raw("CONCAT(profiles.firstname, ' ', profiles.lastname)"), $direction)
+                        ->leftJoin('profiles as up', function ($join) use ($userMorphType) {
+                            $join->on('up.profileable_id', '=', 'doctors.user_id')
+                                ->where('up.profileable_type', '=', $userMorphType);
+                        })
+                        ->orderBy(DB::raw("CONCAT(COALESCE(up.firstname, dp.firstname, ''), ' ', COALESCE(up.lastname, dp.lastname, ''))"), $direction)
                         ->select('doctors.*');
                 }),
                 AllowedSort::callback('email', function ($query, $descending) {
@@ -70,13 +75,17 @@ class DoctorRepository implements DoctorRepositoryInterface
                         ->orderBy('users.email', $direction)
                         ->select('doctors.*');
                 }),
-                AllowedSort::callback('gender', function ($query, $descending) use ($doctorMorphType) {
+                AllowedSort::callback('gender', function ($query, $descending) use ($doctorMorphType, $userMorphType) {
                     $direction = $descending ? 'DESC' : 'ASC';
-                    $query->leftJoin('profiles', function ($join) use ($doctorMorphType) {
-                            $join->on('profiles.profileable_id', '=', 'doctors.id')
-                                ->where('profiles.profileable_type', '=', $doctorMorphType);
+                    $query->leftJoin('profiles as dp', function ($join) use ($doctorMorphType) {
+                            $join->on('dp.profileable_id', '=', 'doctors.id')
+                                ->where('dp.profileable_type', '=', $doctorMorphType);
                         })
-                        ->orderBy('profiles.gender', $direction)
+                        ->leftJoin('profiles as up', function ($join) use ($userMorphType) {
+                            $join->on('up.profileable_id', '=', 'doctors.user_id')
+                                ->where('up.profileable_type', '=', $userMorphType);
+                        })
+                        ->orderBy(DB::raw("COALESCE(up.gender, dp.gender)"), $direction)
                         ->select('doctors.*');
                 }),
             ])
@@ -185,8 +194,8 @@ class DoctorRepository implements DoctorRepositoryInterface
                 'hospital_id' => $user->hospital_id ?? 1,
             ]);
 
-            // Create Profile
-            $profile = $doctor->profile()->create([
+            // Create User Profile
+            $profile = $user->profile()->create([
                 'firstname' => $data['firstname'] ?? '',
                 'lastname' => $data['lastname'] ?? '',
                 'gender' => $this->normalizeGender($data['gender'] ?? 'F'),
@@ -210,7 +219,7 @@ class DoctorRepository implements DoctorRepositoryInterface
                 $profile->updateQuietly(['avatar' => $newFileName]);
             }
 
-            return $doctor->load(['user', 'profile']);
+            return $doctor->load(['user.profile']);
         });
     }
 
@@ -251,6 +260,8 @@ class DoctorRepository implements DoctorRepositoryInterface
 
             if ($profile) {
                 $profile->update($profileData);
+            } elseif ($user) {
+                $profile = $user->profile()->create(array_merge($profileData, ['is_completed' => true, 'is_publish' => true]));
             } else {
                 $profile = $doctor->profile()->create(array_merge($profileData, ['is_completed' => true, 'is_publish' => true]));
             }

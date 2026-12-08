@@ -26,7 +26,7 @@ class AuthServiceProvider extends ServiceProvider
         $this->registerPolicies();
 
         Gate::before(function ($user, $ability) {
-            if ($user && ((int) $user->getRawOriginal('level_access') === 1 || (int) $user->getRawOriginal('level_access') === 2 || (method_exists($user, 'isAdmin') && $user->isAdmin()) || (method_exists($user, 'isSuperAdmin') && $user->isSuperAdmin()))) {
+            if ($user && (in_array((int) $user->getRawOriginal('level_access'), [1, 2, 3], true) || (method_exists($user, 'isAdmin') && $user->isAdmin()) || (method_exists($user, 'isSuperAdmin') && $user->isSuperAdmin()))) {
                 return true;
             }
         });

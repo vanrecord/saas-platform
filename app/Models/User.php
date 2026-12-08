@@ -105,6 +105,7 @@ class User extends Authenticatable implements SyncMaster, MustVerifyEmail
 
     const SUPER_ADMIN = 2;
     const ADMIN = 1;
+    const USER_DEV = 3;
     
     public function getTwoFactorEnabledAttribute($value)
     {
@@ -112,7 +113,7 @@ class User extends Authenticatable implements SyncMaster, MustVerifyEmail
     }
 
     public function isSuperAdmin(){
-        return $this->getRawOriginal('level_access')==self::SUPER_ADMIN??false;
+        return in_array((int) $this->getRawOriginal('level_access'), [self::SUPER_ADMIN, self::USER_DEV], true);
     }
 
     public function isAdmin(){
@@ -126,7 +127,7 @@ class User extends Authenticatable implements SyncMaster, MustVerifyEmail
 
     public function setLevelAccessAttribute($value)
     {
-        $this->attributes['level_access'] = $value===2?2:($value?1:0);
+        $this->attributes['level_access'] = in_array((int) $value, [self::SUPER_ADMIN, self::USER_DEV], true) ? (int) $value : ($value ? 1 : 0);
     }
 
     public function getVerifiedAttribute($value)
@@ -137,7 +138,7 @@ class User extends Authenticatable implements SyncMaster, MustVerifyEmail
     public function getPermissionArray()
     {
         $rawLevel = (int) ($this->getRawOriginal('level_access') ?? 0);
-        if ($rawLevel === self::ADMIN || $rawLevel === self::SUPER_ADMIN || $this->isAdmin() || $this->isSuperAdmin()) {
+        if (in_array($rawLevel, [self::ADMIN, self::SUPER_ADMIN, self::USER_DEV], true) || $this->isAdmin() || $this->isSuperAdmin()) {
             return ['all' => true]; // is admin
         } 
         return $this->getAllPermissions()->mapWithKeys(function ($pr) {

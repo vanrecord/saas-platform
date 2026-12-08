@@ -108,7 +108,8 @@ class UserRepository implements TenantUserRepositoryInterface
             $email = trim($data['email']);
 
             $user = UserTenant::create([
-                'name' => $username,
+                'name' => $data['firstname'] ?? '' .''.$data['lastname'] ?? '',
+                'username' =>$username ,
                 'email' => $email,
                 'password' => Hash::make($data['password'] ?? 'password123'),
                 'active' => isset($data['active']) ? (bool) $data['active'] : (isset($data['is_active']) ? (bool) $data['is_active'] : true),
@@ -169,7 +170,8 @@ class UserRepository implements TenantUserRepositoryInterface
             $username = trim($data['username'] ?? $data['name'] ?? $user->name);
             $email = trim($data['email'] ?? $user->email);
 
-            $user->name = $username;
+            $user->name = $data['firstname'] ?? '' .''. $data['lastname'] ?? '';
+            $user->username = $username;
             $user->email = $email;
             if (isset($data['active']) || isset($data['is_active'])) {
                 $user->active = isset($data['active']) ? (bool) $data['active'] : (bool) $data['is_active'];

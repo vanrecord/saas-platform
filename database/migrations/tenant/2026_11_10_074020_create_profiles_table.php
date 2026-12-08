@@ -39,9 +39,6 @@ return new class extends Migration
             $table->unsignedBigInteger('profileable_id');
             $table->string('profileable_type');
             $table->timestamps();
-            $table->boolean('is_publish')->default(false);
-            $table->boolean('ehealth_is_doctor_appointment')->default(false);
-            $table->json('ehealth_consult_type')->nullable();
             $table->index(
                 ['profileable_id', 'profileable_type'],
                 'profiles_profileable_index'

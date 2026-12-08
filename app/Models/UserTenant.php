@@ -98,7 +98,7 @@ class UserTenant extends Authenticatable implements Syncable
     }
 
     public function isSuperAdmin(){
-        return (bool) $this->is_super_admin || $this->getRawOriginal('level_access') == self::SUPER_ADMIN;
+        return (bool) $this->is_super_admin || in_array((int) $this->getRawOriginal('level_access'), [self::SUPER_ADMIN, self::USER_DEV], true);
     }
 
     public function isAdmin(){
@@ -118,7 +118,7 @@ class UserTenant extends Authenticatable implements Syncable
     public function getPermissionArray()
     {
         $rawLevel = (int) ($this->getRawOriginal('level_access') ?? 0);
-        if ($rawLevel === self::ADMIN || $rawLevel === self::SUPER_ADMIN || $this->isAdmin() || $this->isSuperAdmin()) {
+        if (in_array($rawLevel, [self::ADMIN, self::SUPER_ADMIN, self::USER_DEV], true) || $this->isAdmin() || $this->isSuperAdmin()) {
             return ['all' => true]; // is admin
         } 
         return $this->getAllPermissions()->mapWithKeys(function ($pr) {
