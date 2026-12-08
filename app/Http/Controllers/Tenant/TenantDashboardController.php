@@ -7,16 +7,30 @@ use App\Models\Tenant\MedicalHistory;
 use App\Models\Tenant\Patient;
 use App\Models\Tenant\Payment;
 use App\Models\Tenant\Reception;
+use App\Models\UserTenant;
+use App\Supports\TenantHomeRoute;
 use Carbon\Carbon;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class TenantDashboardController extends Controller
 {
-    public function index(Request $request): Response
+    public function index(Request $request): Response|RedirectResponse
     {
-        abort_if(!auth()->user()?->can('dashboard:view'), 403, 'Unauthorized to view dashboard.');
+        /** @var UserTenant|null $user */
+        $user = auth()->user();
+
+        if (! TenantHomeRoute::canAccessDashboard($user)) {
+            $fallbackRoute = TenantHomeRoute::resolve($user);
+
+            if ($fallbackRoute !== 'tenant.dashboard') {
+                return redirect()->route($fallbackRoute);
+            }
+
+            abort(403, 'Unauthorized to view dashboard.');
+        }
 
         $today = Carbon::today();
 

@@ -17,6 +17,7 @@ use App\Http\Controllers\DistrictController;
 use App\Http\Controllers\ProvinceController;
 use App\Http\Controllers\ClientNetworkController;
 use App\Http\Controllers\LogAccessRequestApiController;
+use App\Supports\TenantHomeRoute;
 use Stancl\Tenancy\Resolvers\DomainTenantResolver;
 
 /*
@@ -40,7 +41,10 @@ Route::middleware(['web'])->group(function () {
             }
             config(['auth.defaults.guard' => 'tenant']);
             if (auth('tenant')->check()) {
-                return redirect()->route('tenant.dashboard');
+                /** @var \App\Models\UserTenant|null $tenantUser */
+                $tenantUser = auth('tenant')->user();
+
+                return redirect()->route(TenantHomeRoute::resolve($tenantUser));
             }
             return app(TenantAuthController::class)->create();
         }

@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Tenant\Auth;
 use App\Http\Controllers\Controller;
 use App\Models\Domain;
 use App\Models\UserTenant;
+use App\Supports\TenantHomeRoute;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -23,7 +24,10 @@ class AuthenticatedSessionController extends Controller
     public function create(): Response|RedirectResponse
     {
         if (Auth::guard('tenant')->check()) {
-            return redirect()->route('tenant.dashboard');
+            /** @var UserTenant|null $user */
+            $user = Auth::guard('tenant')->user();
+
+            return redirect()->route(TenantHomeRoute::resolve($user));
         }
 
         $companyName = tenant('company') ?? tenant('name') ?? 'Dental Practice';
@@ -99,13 +103,33 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
+        $homeRoute = TenantHomeRoute::resolve($user);
+
         $intended = $request->session()->get('url.intended');
         if ($intended && (str_contains($intended, '/login') || str_contains($intended, '/logout') || str_ends_with($intended, '.test/'))) {
             $request->session()->forget('url.intended');
-            return redirect()->route('tenant.dashboard');
+
+            return redirect()->route($homeRoute);
         }
 
-        return redirect()->intended('/dashboard');
+        // Do not send the user back to the dashboard when they lack dashboard access.
+        if ($intended && ! TenantHomeRoute::canAccessDashboard($user) && $this->isDashboardUrl($intended)) {
+            $request->session()->forget('url.intended');
+
+            return redirect()->route($homeRoute);
+        }
+
+        return redirect()->intended(route($homeRoute));
+    }
+
+    /**
+     * Determine whether the intended URL points to the tenant dashboard.
+     */
+    private function isDashboardUrl(string $url): bool
+    {
+        $path = parse_url($url, PHP_URL_PATH);
+
+        return is_string($path) && rtrim($path, '/') === '/dashboard';
     }
 
     /**
