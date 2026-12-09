@@ -23,7 +23,7 @@ class PaymentMethodController extends Controller
 
     public function index(Request $request): Response
     {
-        abort_if(!auth()->user()?->can('payment-method:view'), 403, 'Unauthorized to view payment methods.');
+        authorizePermission('setting:payment-method:view');
 
         $paymentMethods = $this->paymentMethodRepository->getDataTable();
 
@@ -36,7 +36,7 @@ class PaymentMethodController extends Controller
 
     public function create(): Response
     {
-        abort_if(!auth()->user()?->can('payment-method:create'), 403, 'Unauthorized to create payment methods.');
+        authorizePermission('setting:payment-method:create');
 
         $nextOrder = $this->paymentMethodRepository->getNextOrder();
 
@@ -47,11 +47,7 @@ class PaymentMethodController extends Controller
 
     public function store(PaymentMethodRequest $request): RedirectResponse
     {
-        abort_if(
-            !auth()->user()?->can('payment-method:create') && !auth()->user()?->can('payment-method:save'),
-            403,
-            'Unauthorized to save payment methods.'
-        );
+        authorizePermission('setting:payment-method:create');
 
         $paymentInfor = $this->paymentMethodRepository->createPaymentMethod(
             $request->validated(),
@@ -80,7 +76,7 @@ class PaymentMethodController extends Controller
 
     public function edit(PaymentMethod $paymentMethod): Response
     {
-        abort_if(!auth()->user()?->can('payment-method:edit'), 403, 'Unauthorized to edit payment methods.');
+        authorizePermission('setting:payment-method:edit');
 
         return Inertia::render('Tenant/Setting/PaymentMethod/Edit', [
             'paymentMethod' => [
@@ -103,11 +99,7 @@ class PaymentMethodController extends Controller
 
     public function update(PaymentMethodRequest $request, PaymentMethod $paymentMethod): RedirectResponse
     {
-        abort_if(
-            !auth()->user()?->can('payment-method:edit') && !auth()->user()?->can('payment-method:save'),
-            403,
-            'Unauthorized to update payment methods.'
-        );
+        authorizePermission('setting:payment-method:edit');
 
         $paymentInfor = $this->paymentMethodRepository->updatePaymentMethod(
             $paymentMethod,
@@ -140,7 +132,7 @@ class PaymentMethodController extends Controller
 
     public function destroy(PaymentMethod $paymentMethod): RedirectResponse
     {
-        abort_if(!auth()->user()?->can('payment-method:delete'), 403, 'Unauthorized to delete payment methods.');
+        authorizePermission('setting:payment-method:delete');
 
         if ($paymentMethod->payments()->exists()) {
             return redirect()->back()->withErrors([

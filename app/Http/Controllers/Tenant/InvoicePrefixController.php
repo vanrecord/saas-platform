@@ -22,7 +22,7 @@ class InvoicePrefixController extends Controller
 
     public function index(): Response
     {
-        abort_if(!auth()->user()?->can('invoice-prefix:view'), 403, 'Unauthorized to view invoice prefixes.');
+        authorizePermission('accounting:prefix:view');
 
         $prefixes = $this->prefixRepository->getDataTable();
 
@@ -35,7 +35,7 @@ class InvoicePrefixController extends Controller
 
     public function store(InvoicePrefixRequest $request): RedirectResponse
     {
-        abort_if(!auth()->user()?->can('invoice-prefix:create') && !auth()->user()?->can('invoice-prefix:save'), 403, 'Unauthorized to create invoice prefixes.');
+        authorizePermission('accounting:prefix:create');
 
         $this->prefixRepository->create($request->validated());
 
@@ -45,7 +45,7 @@ class InvoicePrefixController extends Controller
 
     public function update($id, InvoicePrefixRequest $request): RedirectResponse
     {
-        abort_if(!auth()->user()?->can('invoice-prefix:edit') && !auth()->user()?->can('invoice-prefix:save'), 403, 'Unauthorized to update invoice prefixes.');
+        authorizePermission('accounting:prefix:edit');
 
         $this->prefixRepository->update($id, $request->validated());
 
@@ -55,7 +55,7 @@ class InvoicePrefixController extends Controller
 
     public function destroy($id): RedirectResponse
     {
-        abort_if(!auth()->user()?->can('invoice-prefix:delete'), 403, 'Unauthorized to delete invoice prefixes.');
+        authorizePermission('accounting:prefix:delete');
 
         $this->prefixRepository->delete($id);
 

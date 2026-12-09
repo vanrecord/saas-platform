@@ -67,7 +67,7 @@
           <div class="space-y-1">
             <!-- Dashboard -->
             <Link
-              v-if="can(['all', 'dashboard:view'])"
+              v-if="can(['all', 'setting:dashboard:view'])"
               :href="route('tenant.dashboard')"
               :class="[
                 'flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold transition-all',
@@ -85,7 +85,7 @@
 
             <!-- Register (Active in Reference Screenshot) -->
             <Link
-              v-if="can(['all', 'register:view'])"
+              v-if="can(['all', 'appointment:create'])"
               :href="route('tenant.visit.create')"
               :class="[
                 'flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold transition-all',
@@ -103,7 +103,7 @@
 
             <!-- Patients -->
             <Link
-              v-if="can(['all', 'patient:view', 'patients', 'patients.index'])"
+              v-if="can(['all', 'patient:view'])"
               :href="route('patients.index')"
               :class="[
                 'flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold transition-all',
@@ -125,7 +125,7 @@
           <div class="space-y-1">
             <!-- Quote -->
             <Link
-              v-if="can(['all', 'quotes:quotes:view', 'quote:view', 'quotes', 'quotes.index'])"
+              v-if="can(['all', 'quote:quote:view'])"
               :href="route('quotes.index')"
               :class="[
                 'flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold transition-all',
@@ -143,7 +143,7 @@
 
             <!-- Invoice -->
             <Link
-              v-if="can(['all', 'invoice:view', 'invoices', 'invoices.index'])"
+              v-if="can(['all', 'accounting:invoice:view'])"
               :href="route('invoices.index')"
               :class="[
                 'flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold transition-all',
@@ -161,7 +161,7 @@
 
             <!-- Payment -->
             <Link
-              v-if="can(['all', 'payment:view', 'payment', 'tenant.payments.index'])"
+              v-if="can(['all', 'accounting:payment:view'])"
               :href="route('tenant.payments.index')"
               :class="[
                 'flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold transition-all',
@@ -179,7 +179,7 @@
 
             <!-- Cash Deposit (Near above Prescription) -->
             <Link
-              v-if="can(['all', 'accounting:cashDeposit:view', 'cash-deposit:view', 'cash-deposits', 'cash-deposits.index'])"
+              v-if="can(['all', 'accounting:cashDeposit:view'])"
               :href="route('cash-deposits.index')"
               :class="[
                 'flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold transition-all',
@@ -197,7 +197,7 @@
 
             <!-- Prescription (Under Payment Menu) -->
             <Link
-              v-if="can(['all', 'prescription:view', 'prescriptions:prescriptions:view', 'prescriptions', 'prescriptions.index'])"
+              v-if="can(['all', 'prescription:view'])"
               :href="route('prescriptions.index')"
               :class="[
                 'flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold transition-all',
@@ -218,7 +218,7 @@
         <div>
           <div class="space-y-1">
             <!-- Conditions with Submenu -->
-            <div v-if="can(['all', 'dental-condition:view', 'dental-conditions', 'dental-conditions.index'])">
+            <div v-if="can(['all', 'setting:disease:view'])">
               <button
                 type="button"
                 @click="clinicalOpen.conditions = !clinicalOpen.conditions"
@@ -244,7 +244,7 @@
               <!-- Submenu -->
               <div v-show="!isSidebarCollapsed && clinicalOpen.conditions" class="pl-9 pr-2 py-1 space-y-1">
                 <Link
-                  v-if="can(['all', 'dental-condition:view', 'dental-conditions', 'dental-conditions.index'])"
+                  v-if="can(['all', 'setting:disease:view'])"
                   :href="route('dental-conditions.index')"
                   :class="[
                     'block px-2.5 py-1.5 rounded-md text-sm transition-colors',
@@ -258,14 +258,7 @@
 
             <!-- Hospital -->
             <div
-              v-if="can([
-                'all',
-                'service:view', 'services', 'services.index', 'services:services:view', 'services:view',
-                'service-category:view', 'service-categories', 'service_categories', 'service-categories.index', 'categories:service_categories:view', 'service_categories:view',
-                'product-category:view', 'product-categories', 'product_categories', 'product-categories.index', 'categories:product_categories:view', 'product_categories:view',
-                'supplier:view', 'suppliers', 'suppliers.index', 'suppliers:suppliers:view', 'suppliers:view',
-                'product:view', 'products', 'products.index', 'products:products:view', 'products:view'
-              ])"
+              v-if="can(['all', 'hospital:service:view', 'hospital:category-service:view', 'inventory:category-product:view'])"
             >
               <button
                 type="button"
@@ -292,7 +285,7 @@
               <!-- Submenu -->
               <div v-show="!isSidebarCollapsed && clinicalOpen.hospital" class="pl-9 pr-2 py-1 space-y-1">
                 <Link
-                  v-if="can(['all', 'service:view', 'services', 'services.index', 'services:services:view', 'services:view'])"
+                  v-if="can(['all', 'hospital:service:view'])"
                   :href="route('services.index')"
                   :class="[
                     'block px-2.5 py-1.5 rounded-md text-sm transition-colors',
@@ -303,7 +296,7 @@
                 </Link>
 
                 <Link
-                  v-if="can(['all', 'service-category:view', 'service-categories', 'service_categories', 'service-categories.index', 'categories:service_categories:view', 'service_categories:view'])"
+                  v-if="can(['all', 'hospital:category-service:view'])"
                   :href="route('service-categories.index')"
                   :class="[
                     'block px-2.5 py-1.5 rounded-md text-sm transition-colors',
@@ -314,7 +307,7 @@
                 </Link>
 
                 <Link
-                  v-if="can(['all', 'product-category:view', 'product-categories', 'product_categories', 'product-categories.index', 'categories:product_categories:view', 'product_categories:view'])"
+                  v-if="can(['all', 'inventory:category-product:view'])"
                   :href="route('product-categories.index')"
                   :class="[
                     'block px-2.5 py-1.5 rounded-md text-sm transition-colors',
@@ -325,7 +318,7 @@
                 </Link>
 
                 <Link
-                  v-if="can(['all', 'supplier:view', 'suppliers', 'suppliers.index', 'suppliers:suppliers:view', 'suppliers:view'])"
+                  v-if="can(['all', 'supplier:view'])"
                   :href="route('suppliers.index')"
                   :class="[
                     'block px-2.5 py-1.5 rounded-md text-sm transition-colors',
@@ -336,7 +329,7 @@
                 </Link>
 
                 <Link
-                  v-if="can(['all', 'product:view', 'products', 'products.index', 'products:products:view', 'products:view'])"
+                  v-if="can(['all', 'inventory:product:view'])"
                   :href="route('products.index')"
                   :class="[
                     'block px-2.5 py-1.5 rounded-md text-sm transition-colors',
@@ -350,13 +343,7 @@
 
             <!-- Target -->
             <div
-              v-if="can([
-                'all',
-                'target-clinic:view', 'targets.clinic.index', 'target-clinic',
-                'target-doctor:view', 'targets.doctor.index', 'target-doctor',
-                'target:clinic:view', 'target:doctor:view',
-                'targets:clinic:view', 'targets:doctor:view'
-              ])"
+              v-if="can(['all', 'hospital:target:view', 'hospital:doctor-target:view'])"
             >
               <button
                 type="button"
@@ -386,7 +373,7 @@
               <!-- Submenu -->
               <div v-show="!isSidebarCollapsed && clinicalOpen.target" class="pl-9 pr-2 py-1 space-y-1">
                 <Link
-                  v-if="can(['all', 'target-clinic:view', 'targets.clinic.index', 'target-clinic', 'target:clinic:view', 'targets:clinic:view'])"
+                  v-if="can(['all', 'hospital:target:view'])"
                   :href="route('targets.clinic.index')"
                   :class="[
                     'block px-2.5 py-1.5 rounded-md text-sm transition-colors',
@@ -397,7 +384,7 @@
                 </Link>
 
                 <Link
-                  v-if="can(['all', 'target-doctor:view', 'targets.doctor.index', 'target-doctor', 'target:doctor:view', 'targets:doctor:view'])"
+                  v-if="can(['all', 'hospital:doctor-target:view'])"
                   :href="route('targets.doctor.index')"
                   :class="[
                     'block px-2.5 py-1.5 rounded-md text-sm transition-colors',
@@ -414,7 +401,7 @@
         <div>
           <div class="space-y-1">
             <Link
-              v-if="can(['all', 'doctor:view', 'doctors', 'doctors.index'])"
+              v-if="can(['all', 'hospital:doctor:view'])"
               :href="route('doctors.index')"
               :class="[
                 'flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold transition-all',
@@ -431,7 +418,7 @@
             </Link>
 
             <Link
-              v-if="can(['all', 'user:view', 'users', 'users.index'])"
+              v-if="can(['all', 'user:view'])"
               :href="route('users.index')"
               :class="[
                 'flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold transition-all',
@@ -447,7 +434,7 @@
             </Link>
 
             <Link
-              v-if="can(['all', 'role:view', 'roles', 'roles.index', 'role:view'])"
+              v-if="can(['all', 'role:view'])"
               :href="route('roles.index')"
               :class="[
                 'flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold transition-all',
@@ -494,7 +481,7 @@
               <!-- Submenu -->
               <div v-show="!isSidebarCollapsed && clinicalOpen.settings" class="pl-9 pr-2 py-1 space-y-1">
                 <Link
-                  v-if="can(['all', 'settings:general:view', 'settings:general:edit', 'general:view'])"
+                  v-if="can(['all', 'setting:general:view'])"
                   :href="route('settings.general.index')"
                   :class="[
                     'block px-2.5 py-1.5 rounded-md text-sm transition-colors',
@@ -513,7 +500,7 @@
                   New Prefix Invoice
                 </Link>
                 <Link
-                  v-if="can(['all', 'medicine:view', 'medicines:medicines:view', 'medicines', 'medicines.index'])"
+                  v-if="can(['all', 'medicine:medicine:view'])"
                   :href="route('medicines.index')"
                   :class="[
                     'block px-2.5 py-1.5 rounded-md text-sm transition-colors',
@@ -523,7 +510,7 @@
                   {{ tm('Medicines') || 'Medicines' }}
                 </Link>
                 <Link
-                  v-if="can(['all', 'payment-method:view', 'payment-method:create', 'payment-method:edit'])"
+                  v-if="can(['all', 'setting:payment-method:view'])"
                   :href="route('settings.payment-methods.index')"
                   :class="[
                     'block px-2.5 py-1.5 rounded-md text-sm transition-colors',

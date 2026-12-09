@@ -129,3 +129,27 @@ if (!function_exists('get_prefix_code')) {
     }
 }
 
+if (!function_exists('authorizePermission')) {
+    function authorizePermission(array|string $permissions): void
+    {
+        $user = auth()->user();
+        if (!$user) {
+            abort(403, 'Unauthorized action.');
+        }
+
+        if ($user->can('all') || $user->is_super_admin) {
+            return;
+        }
+
+        $perms = (array) $permissions;
+        foreach ($perms as $perm) {
+            if ($user->can($perm)) {
+                return;
+            }
+        }
+
+        abort(403, 'Unauthorized to perform this action.');
+    }
+}
+
+

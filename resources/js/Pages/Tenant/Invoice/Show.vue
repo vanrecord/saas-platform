@@ -79,7 +79,7 @@
               <span>{{ tm('Print_Invoice') || 'Print Invoice' }}</span>
             </a>
             <Link
-              v-if="can(['all', 'invoice:edit', 'invoice:save'])"
+              v-if="can(['all', 'accounting:invoice:edit', 'accounting:invoice:create'])"
               :href="route('invoices.edit', invoice.id)"
               class="px-4 py-2 bg-primary hover:bg-primary-dark text-white text-xs font-bold rounded-lg transition"
             >

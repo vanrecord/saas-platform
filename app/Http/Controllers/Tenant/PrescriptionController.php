@@ -33,11 +33,7 @@ class PrescriptionController extends Controller
 
     public function index(Request $request): Response
     {
-        abort_if(
-            !auth()->user()?->can('prescription:view') && !auth()->user()?->can('prescriptions:prescriptions:view'),
-            403,
-            'Unauthorized to view prescriptions.'
-        );
+        authorizePermission('prescription:view');
 
         $prescriptions = $this->prescriptionRepository->getDataTable();
 
@@ -57,13 +53,7 @@ class PrescriptionController extends Controller
 
     public function store(PrescriptionRequest $request): RedirectResponse
     {
-        abort_if(
-            !auth()->user()?->can('prescription:create') &&
-            !auth()->user()?->can('prescription:save') &&
-            !auth()->user()?->can('prescriptions:prescriptions:create'),
-            403,
-            'Unauthorized to create prescriptions.'
-        );
+        authorizePermission('prescription:create');
 
         DB::beginTransaction();
         try {
@@ -131,11 +121,7 @@ class PrescriptionController extends Controller
 
     public function show($id): JsonResponse
     {
-        abort_if(
-            !auth()->user()?->can('prescription:view') && !auth()->user()?->can('prescriptions:prescriptions:view'),
-            403,
-            'Unauthorized.'
-        );
+        authorizePermission('prescription:view');
 
         $prescription = Prescription::with(['patient', 'prescriptionDetails.medicine', 'medicalHistory'])
             ->findOrFail($id);
@@ -145,13 +131,7 @@ class PrescriptionController extends Controller
 
     public function update(PrescriptionRequest $request, $id): RedirectResponse
     {
-        abort_if(
-            !auth()->user()?->can('prescription:edit') &&
-            !auth()->user()?->can('prescription:save') &&
-            !auth()->user()?->can('prescriptions:prescriptions:edit'),
-            403,
-            'Unauthorized to edit prescriptions.'
-        );
+        authorizePermission('prescription:edit');
 
         $prescription = Prescription::findOrFail($id);
 
@@ -223,11 +203,7 @@ class PrescriptionController extends Controller
 
     public function destroy($id): RedirectResponse
     {
-        abort_if(
-            !auth()->user()?->can('prescription:delete') && !auth()->user()?->can('prescriptions:prescriptions:delete'),
-            403,
-            'Unauthorized to delete prescriptions.'
-        );
+        authorizePermission('prescription:delete');
 
         $prescription = Prescription::findOrFail($id);
 
@@ -249,13 +225,7 @@ class PrescriptionController extends Controller
 
     public function print($id): Response
     {
-        abort_if(
-            !auth()->user()?->can('prescription:view') &&
-            !auth()->user()?->can('prescription:edit') &&
-            !auth()->user()?->can('prescriptions:prescriptions:view'),
-            403,
-            'Unauthorized.'
-        );
+        authorizePermission('prescription:view');
 
         $prescription = Prescription::with([
             'patient',

@@ -41,7 +41,7 @@
           </h4>
           <div>
             <button
-              v-if="can(['all', 'invoice-prefix:create', 'invoice-prefix:save'])"
+              v-if="can(['all', 'accounting:prefix:create'])"
               type="button"
               @click="openCreateModal"
               class="inline-flex items-center px-4 py-2 bg-primary hover:bg-primary-dark border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest transition"
@@ -90,7 +90,7 @@
             <template #cell(actions)="{ item: prefix }">
               <div class="flex items-center space-x-2">
                 <button
-                  v-if="can(['all', 'invoice-prefix:edit', 'invoice-prefix:save'])"
+                  v-if="can(['all', 'accounting:prefix:edit'])"
                   type="button"
                   @click="openEditModal(prefix)"
                   class="p-1 text-blue-600 hover:text-blue-800 rounded hover:bg-blue-50 transition"
@@ -101,7 +101,7 @@
                   </svg>
                 </button>
                 <button
-                  v-if="can(['all', 'invoice-prefix:delete']) && !prefix.default_prefix"
+                  v-if="can(['all', 'accounting:prefix:delete']) && !prefix.default_prefix"
                   type="button"
                   @click="confirmDelete(prefix)"
                   class="p-1 text-red-600 hover:text-red-800 rounded hover:bg-red-50 transition"

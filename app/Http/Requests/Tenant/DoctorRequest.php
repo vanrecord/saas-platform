@@ -33,8 +33,8 @@ class DoctorRequest extends FormRequest
                 'string',
                 'max:255',
                 $userId
-                    ? Rule::unique('users', 'name')->ignore($userId)
-                    : Rule::unique('users', 'name'),
+                    ? Rule::unique('users', 'username')->ignore($userId)
+                    : Rule::unique('users', 'username'),
             ],
             'email' => [
                 'nullable',

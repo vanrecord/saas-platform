@@ -21,7 +21,7 @@ class RoleController extends Controller
 
     public function index(): Response
     {
-        abort_if(!auth()->user()?->can('role:view'), 403, 'Unauthorized to view roles.');
+        authorizePermission('role:view');
 
         $roles = $this->role->getDataTable();
 
@@ -34,7 +34,7 @@ class RoleController extends Controller
 
     public function create(): Response
     {
-        abort_if(!auth()->user()?->can('role:create'), 403, 'Unauthorized to create roles.');
+        authorizePermission('role:create');
 
         $permissionGroups = $this->role->getAvailablePermissions();
 
@@ -45,7 +45,7 @@ class RoleController extends Controller
 
     public function store(RoleRequest $request): RedirectResponse
     {
-        abort_if(!auth()->user()?->can('role:save'), 403, 'Unauthorized to save roles.');
+        authorizePermission('role:create');
 
         $this->role->createRole($request->validated());
 
@@ -55,7 +55,7 @@ class RoleController extends Controller
 
     public function edit($id): Response
     {
-        abort_if(!auth()->user()?->can('role:edit'), 403, 'Unauthorized to edit roles.');
+        authorizePermission('role:edit');
 
         $role = $this->role->findWithPermissions((int) $id);
 
@@ -75,7 +75,7 @@ class RoleController extends Controller
 
     public function update(RoleRequest $request, $id): RedirectResponse
     {
-        abort_if(!auth()->user()?->can('role:save'), 403, 'Unauthorized to save roles.');
+        authorizePermission('role:edit');
 
         $updated = $this->role->updateRole((int) $id, $request->validated());
 
@@ -89,7 +89,7 @@ class RoleController extends Controller
 
     public function destroy($id): RedirectResponse
     {
-        abort_if(!auth()->user()?->can('role:delete'), 403, 'Unauthorized to delete roles.');
+        authorizePermission('role:delete');
 
         $deleted = $this->role->deleteRole((int) $id);
 

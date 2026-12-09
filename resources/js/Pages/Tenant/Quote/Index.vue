@@ -39,7 +39,7 @@
           </h4>
           <div class="flex items-center space-x-2">
             <Link
-              v-if="can(['all', 'quotes:quotes:create', 'quote:create'])"
+              v-if="can(['all', 'quote:quote:create'])"
               :href="route('quotes.create')"
               class="inline-flex items-center px-4 py-2 bg-primary hover:bg-primary-dark border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest transition"
             >
@@ -153,7 +153,7 @@
               <div class="flex items-center space-x-1.5 whitespace-nowrap">
                 <!-- View Quote Detail (opens modal) -->
                 <button
-                  v-if="can(['all', 'quotes:quotes:view_detail', 'quote:view_detail', 'quote:view'])"
+                  v-if="can(['all', 'quote:quote:view'])"
                   type="button"
                   @click="openQuoteDetail(quote)"
                   class="p-1 text-slate-500 hover:text-slate-800 rounded hover:bg-slate-100 transition"
@@ -167,7 +167,7 @@
 
                 <!-- Edit Quote -->
                 <Link
-                  v-if="can(['all', 'quotes:quotes:edit', 'quote:edit'])"
+                  v-if="can(['all', 'quote:quote:edit'])"
                   :href="route('quotes.edit', quote.id)"
                   class="p-1 text-blue-600 hover:text-blue-800 rounded hover:bg-blue-50 transition"
                   title="Edit Quote"
@@ -179,7 +179,7 @@
 
                 <!-- Print Quotation -->
                 <a
-                  v-if="can(['all', 'quotes:quotes:print', 'quote:print'])"
+                  v-if="can(['all', 'quote:quote:view'])"
                   :href="route('quotes.print', quote.id)"
                   target="_blank"
                   class="p-1 text-slate-600 hover:text-slate-800 rounded hover:bg-slate-100 transition"
@@ -192,7 +192,7 @@
 
                 <!-- Delete Quote -->
                 <button
-                  v-if="can(['all', 'quotes:quotes:delete', 'quote:delete'])"
+                  v-if="can(['all', 'quote:quote:delete'])"
                   type="button"
                   @click="destroy(route('quotes.destroy', quote.id))"
                   class="p-1 text-red-600 hover:text-red-800 rounded hover:bg-red-50 transition"
@@ -507,7 +507,7 @@
 
             <!-- ONE Approve Button (Green) -->
             <button
-              v-if="can(['all', 'quotes:quotes:approve', 'quote:approve'])"
+              v-if="can(['all', 'quote:quote:approved'])"
               type="button"
               @click="approveSelected"
               :disabled="isProcessingAction"
@@ -519,7 +519,7 @@
 
             <!-- ONE Reject Button (Yellow/Amber) -->
             <button
-              v-if="can(['all', 'quotes:quotes:reject', 'quote:reject'])"
+              v-if="can(['all', 'quote:quote:edit'])"
               type="button"
               @click="rejectSelected"
               :disabled="isProcessingAction"

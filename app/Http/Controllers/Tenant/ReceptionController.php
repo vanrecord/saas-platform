@@ -37,7 +37,7 @@ class ReceptionController extends Controller
      */
     public function create(Request $request): Response
     {
-        abort_if(!auth()->user()?->can('register:view'), 403, 'Unauthorized to view register.');
+        authorizePermission('appointment:create');
 
         $selectedPatient = null;
         $existingInvoices = [];

@@ -18,29 +18,9 @@ class DoctorController extends Controller
     ) {
     }
 
-    protected function authorizePermission(string $permission): void
-    {
-        $user = auth()->user();
-        if (!$user) {
-            abort(403, 'Unauthorized.');
-        }
-
-        if (method_exists($user, 'isAdmin') && $user->isAdmin()) {
-            return;
-        }
-
-        if (method_exists($user, 'isSuperAdmin') && $user->isSuperAdmin()) {
-            return;
-        }
-
-        if (!$user->can($permission)) {
-            abort(403, "Unauthorized: missing {$permission} permission.");
-        }
-    }
-
     public function index(): Response
     {
-        $this->authorizePermission('doctor:view');
+        authorizePermission('hospital:doctor:view');
 
         $doctors = $this->doctorRepository->getDataTable();
 
@@ -53,14 +33,14 @@ class DoctorController extends Controller
 
     public function create(): Response
     {
-        $this->authorizePermission('doctor:create');
+        authorizePermission('hospital:doctor:create');
 
         return Inertia::render('Tenant/Doctor/Create');
     }
 
     public function store(DoctorRequest $request): RedirectResponse
     {
-        $this->authorizePermission('doctor:save');
+        authorizePermission('hospital:doctor:create');
 
         $this->doctorRepository->createDoctor(
             $request->validated(),
@@ -78,7 +58,7 @@ class DoctorController extends Controller
 
     public function edit(int $id): Response
     {
-        $this->authorizePermission('doctor:edit');
+        authorizePermission('hospital:doctor:edit');
 
         $doctor = $this->doctorRepository->findWithRelations($id);
 
@@ -91,7 +71,7 @@ class DoctorController extends Controller
 
         $doctorData = [
             'id' => $doctor->id,
-            'username' => $user?->name ?? '',
+            'username' => $user?->username ?? '',
             'email' => $user?->email ?? '',
             'firstname' => $profile?->firstname ?? '',
             'lastname' => $profile?->lastname ?? '',
@@ -110,7 +90,7 @@ class DoctorController extends Controller
 
     public function update(DoctorRequest $request, int $id): RedirectResponse
     {
-        $this->authorizePermission('doctor:save');
+        authorizePermission('hospital:doctor:edit');
 
         $doctor = $this->doctorRepository->find($id);
 
@@ -135,7 +115,7 @@ class DoctorController extends Controller
 
     public function destroy(int $id): RedirectResponse
     {
-        $this->authorizePermission('doctor:delete');
+        authorizePermission('hospital:doctor:delete');
 
         $doctor = $this->doctorRepository->find($id);
 

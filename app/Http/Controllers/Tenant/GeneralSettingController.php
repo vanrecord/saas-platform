@@ -14,34 +14,11 @@ use Inertia\Response;
 class GeneralSettingController extends Controller
 {
     /**
-     * Authorize user permission.
-     */
-    protected function authorizePermission(string $permission): void
-    {
-        $user = auth()->user();
-        if (!$user) {
-            abort(403, 'Unauthorized.');
-        }
-
-        if (method_exists($user, 'isAdmin') && $user->isAdmin()) {
-            return;
-        }
-
-        if (method_exists($user, 'isSuperAdmin') && $user->isSuperAdmin()) {
-            return;
-        }
-
-        if (!$user->can($permission) && !$user->can('all') && !$user->can('settings:general:view')) {
-            abort(403, "Unauthorized: missing {$permission} permission.");
-        }
-    }
-
-    /**
      * Display the General Settings page.
      */
     public function index(Request $request): Response
     {
-        $this->authorizePermission('settings:general:view');
+        authorizePermission('setting:general:view');
 
         $allSettings = Setting::getAll();
 
@@ -130,7 +107,7 @@ class GeneralSettingController extends Controller
      */
     public function updateClinicInfo(Request $request): RedirectResponse
     {
-        $this->authorizePermission('settings:general:edit');
+        authorizePermission('setting:general:edit');
 
         $request->validate([
             'titlekh' => 'nullable|string|max:255',
@@ -203,7 +180,7 @@ class GeneralSettingController extends Controller
      */
     public function updateDoctorExcept(Request $request): RedirectResponse
     {
-        $this->authorizePermission('settings:general:edit');
+        authorizePermission('setting:general:edit');
 
         $request->validate([
             'doctor_except' => 'nullable|array',

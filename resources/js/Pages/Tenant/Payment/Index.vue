@@ -201,7 +201,7 @@
               <div class="flex items-center space-x-1.5 whitespace-nowrap">
                 <!-- Print Button -->
                 <button
-                  v-if="can(['all', 'payment:print'])"
+                  v-if="can(['all', 'accounting:payment:receipt.print'])"
                   type="button"
                   @click="printReceipt(payment)"
                   class="p-1.5 text-slate-600 hover:text-primary rounded-md hover:bg-slate-100 dark:hover:bg-slate-700 transition"
@@ -214,7 +214,7 @@
 
                 <!-- Delete Button -->
                 <button
-                  v-if="can(['all', 'payment:delete'])"
+                  v-if="can(['all', 'accounting:payment:delete'])"
                   type="button"
                   @click="deletePayment(payment)"
                   class="p-1.5 text-red-600 hover:text-red-800 rounded-md hover:bg-red-50 dark:hover:bg-red-900/20 transition"

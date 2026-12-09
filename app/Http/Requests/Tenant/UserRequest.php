@@ -22,7 +22,7 @@ class UserRequest extends FormRequest
                 'required',
                 'string',
                 'max:255',
-                Rule::unique('users', 'name')->ignore($userId),
+                Rule::unique('users', 'username')->ignore($userId),
             ],
             'email' => [
                 'required',

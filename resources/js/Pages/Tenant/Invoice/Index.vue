@@ -34,7 +34,7 @@
           </h4>
           <div class="flex items-center space-x-2">
             <Link
-              v-if="can(['all', 'invoice:create', 'invoice:save', 'invoices.create'])"
+              v-if="can(['all', 'accounting:invoice:create'])"
               :href="route('invoices.create')"
               class="inline-flex items-center px-4 py-2 bg-primary hover:bg-primary-dark border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest transition"
             >
@@ -131,7 +131,7 @@
               <div class="flex items-center space-x-1.5 whitespace-nowrap">
                 <!-- Pay -->
                 <button
-                  v-if="can(['all', 'invoice:pay'])"
+                  v-if="can(['all', 'accounting:payment:create'])"
                   type="button"
                   @click="openPaymentModal(invoice)"
                   class="inline-flex items-center gap-1 px-2 py-1 text-xs font-semibold rounded bg-emerald-50 text-emerald-700 hover:bg-emerald-100 hover:text-emerald-800 border border-emerald-200 transition shadow-2xs"
@@ -145,7 +145,7 @@
 
                 <!-- View -->
                 <Link
-                  v-if="can(['all', 'invoice:view-detail', 'invoice:view_detail', 'invoice:view'])"
+                  v-if="can(['all', 'accounting:invoice:view'])"
                   :href="route('invoices.show', invoice.id)"
                   class="p-1 text-slate-500 hover:text-slate-800 rounded hover:bg-slate-100 transition"
                   title="View Invoice"
@@ -158,7 +158,7 @@
 
                 <!-- Edit -->
                 <Link
-                  v-if="can(['all', 'invoice:edit', 'invoice:save'])"
+                  v-if="can(['all', 'accounting:invoice:edit', 'accounting:invoice:create'])"
                   :href="route('invoices.edit', invoice.id)"
                   class="p-1 text-blue-600 hover:text-blue-800 rounded hover:bg-blue-50 transition"
                   title="Edit Invoice"
@@ -170,7 +170,7 @@
 
                 <!-- Print -->
                 <a
-                  v-if="can(['all', 'invoice:print'])"
+                  v-if="can(['all', 'accounting:invoice:view'])"
                   :href="route('invoices.print', invoice.id)"
                   target="_blank"
                   class="p-1 text-slate-600 hover:text-slate-800 rounded hover:bg-slate-100 transition"
@@ -183,7 +183,7 @@
 
                 <!-- Delete -->
                 <button
-                  v-if="can(['all', 'invoice:delete'])"
+                  v-if="can(['all', 'accounting:invoice:delete'])"
                   type="button"
                   @click="destroy(route('invoices.destroy', invoice.id))"
                   class="p-1 text-red-600 hover:text-red-800 rounded hover:bg-red-50 transition"

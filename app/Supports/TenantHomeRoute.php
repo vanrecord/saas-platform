@@ -20,11 +20,11 @@ class TenantHomeRoute
     private const DESTINATIONS = [
         [
             'route' => 'tenant.dashboard',
-            'permissions' => ['dashboard:view'],
+            'permissions' => ['setting:dashboard:view'],
         ],
         [
             'route' => 'tenant.visit.create',
-            'permissions' => ['register:view'],
+            'permissions' => ['appointment:create'],
         ],
         [
             'route' => 'patients.index',
@@ -32,39 +32,39 @@ class TenantHomeRoute
         ],
         [
             'route' => 'quotes.index',
-            'permissions' => ['quotes:quotes:view', 'quote:view'],
+            'permissions' => ['quote:quote:view'],
         ],
         [
             'route' => 'invoices.index',
-            'permissions' => ['invoice:view'],
+            'permissions' => ['accounting:invoice:view'],
         ],
         [
             'route' => 'tenant.payments.index',
-            'permissions' => ['payment:view'],
+            'permissions' => ['accounting:payment:view'],
         ],
         [
             'route' => 'cash-deposits.index',
-            'permissions' => ['accounting:cashDeposit:view', 'cash-deposit:view'],
+            'permissions' => ['accounting:cashDeposit:view'],
         ],
         [
             'route' => 'prescriptions.index',
-            'permissions' => ['prescription:view', 'prescriptions:prescriptions:view'],
+            'permissions' => ['prescription:view'],
         ],
         [
             'route' => 'dental-conditions.index',
-            'permissions' => ['dental-condition:view'],
+            'permissions' => ['setting:disease:view'],
         ],
         [
             'route' => 'services.index',
-            'permissions' => ['service:view'],
+            'permissions' => ['hospital:service:view'],
         ],
         [
             'route' => 'service-categories.index',
-            'permissions' => ['service-category:view'],
+            'permissions' => ['hospital:category-service:view'],
         ],
         [
             'route' => 'product-categories.index',
-            'permissions' => ['product-category:view'],
+            'permissions' => ['inventory:category-product:view'],
         ],
         [
             'route' => 'suppliers.index',
@@ -72,19 +72,19 @@ class TenantHomeRoute
         ],
         [
             'route' => 'products.index',
-            'permissions' => ['product:view'],
+            'permissions' => ['inventory:product:view'],
         ],
         [
             'route' => 'targets.clinic.index',
-            'permissions' => ['target-clinic:view', 'target:clinic:view', 'targets.clinic.index', 'target-clinic'],
+            'permissions' => ['hospital:target:view'],
         ],
         [
             'route' => 'targets.doctor.index',
-            'permissions' => ['target-doctor:view', 'target:doctor:view', 'targets.doctor.index', 'target-doctor'],
+            'permissions' => ['hospital:doctor-target:view'],
         ],
         [
             'route' => 'doctors.index',
-            'permissions' => ['doctor:view'],
+            'permissions' => ['hospital:doctor:view'],
         ],
         [
             'route' => 'users.index',
@@ -96,19 +96,19 @@ class TenantHomeRoute
         ],
         [
             'route' => 'settings.general.index',
-            'permissions' => ['settings:general:view'],
+            'permissions' => ['setting:general:view'],
         ],
         [
             'route' => 'settings.invoice-prefixes.index',
-            'permissions' => ['invoice-prefix:view'],
+            'permissions' => ['accounting:prefix:view'],
         ],
         [
             'route' => 'medicines.index',
-            'permissions' => ['medicine:view', 'medicines:medicines:view'],
+            'permissions' => ['medicine:medicine:view'],
         ],
         [
             'route' => 'settings.payment-methods.index',
-            'permissions' => ['payment-method:view'],
+            'permissions' => ['setting:payment-method:view'],
         ],
     ];
 
@@ -141,6 +141,6 @@ class TenantHomeRoute
      */
     public static function canAccessDashboard(?UserTenant $user): bool
     {
-        return (bool) $user?->can('dashboard:view');
+        return (bool) $user?->can('setting:dashboard:view');
     }
 }

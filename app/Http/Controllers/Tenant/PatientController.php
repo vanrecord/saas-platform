@@ -25,7 +25,7 @@ class PatientController extends Controller
 
     public function index(): Response
     {
-        abort_if(!auth()->user()?->can('patient:view'), 403, 'Unauthorized to view patients.');
+        authorizePermission('patient:view');
 
         $patients = $this->patient->getDataTable();
         $view = 'Tenant/Patient/Index';
@@ -39,7 +39,7 @@ class PatientController extends Controller
 
     public function create(Request $request): Response
     {
-        abort_if(!auth()->user()?->can('patient:create'), 403, 'Unauthorized to create patients.');
+        authorizePermission('patient:create');
 
         $patient_id = 0;
         $IdPatient = $this->patient->getLatestId();
@@ -58,7 +58,7 @@ class PatientController extends Controller
 
     public function store(PatientRequest $request): RedirectResponse
     {
-        abort_if(!auth()->user()?->can('patient:save'), 403, 'Unauthorized to save patients.');
+        authorizePermission('patient:create');
 
         $data = $request->validated();
 
@@ -113,7 +113,7 @@ class PatientController extends Controller
 
     public function show($id): Response
     {
-        abort_if(!auth()->user()?->can('patient:view'), 403, 'Unauthorized to view patients.');
+        authorizePermission('patient:view');
 
         $patient = $this->patient->findWithDetails($id);
 
@@ -128,7 +128,7 @@ class PatientController extends Controller
 
     public function edit($id): Response
     {
-        abort_if(!auth()->user()?->can('patient:edit'), 403, 'Unauthorized to edit patients.');
+        authorizePermission('patient:edit');
 
         $patient = $this->patient->find($id);
 
@@ -143,7 +143,7 @@ class PatientController extends Controller
 
     public function update(PatientRequest $request, $id): RedirectResponse
     {
-        abort_if(!auth()->user()?->can('patient:save'), 403, 'Unauthorized to save patients.');
+        authorizePermission('patient:edit');
 
         $patient = $this->patient->find($id);
 
@@ -204,7 +204,7 @@ class PatientController extends Controller
 
     public function destroy($id): RedirectResponse
     {
-        abort_if(!auth()->user()?->can('patient:delete'), 403, 'Unauthorized to delete patients.');
+        authorizePermission('patient:delete');
 
         $patient = $this->patient->find($id);
 

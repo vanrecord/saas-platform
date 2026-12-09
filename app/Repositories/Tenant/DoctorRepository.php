@@ -231,7 +231,7 @@ class DoctorRepository implements DoctorRepositoryInterface
             if ($user) {
                 $userUpdates = [];
                 if (isset($data['username'])) {
-                    $userUpdates['name'] = trim($data['username']);
+                    $userUpdates['username'] = trim($data['username']);
                 }
                 if (!empty($data['email'])) {
                     $userUpdates['email'] = trim($data['email']);

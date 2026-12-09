@@ -24,7 +24,7 @@ class PaymentController extends Controller
 
     public function index(Request $request): Response
     {
-        abort_if(!auth()->user()?->can('payment:view'), 403, 'Unauthorized to view payments.');
+        authorizePermission('accounting:payment:view');
 
         $payments = $this->paymentRepository->getDataTable();
 
@@ -43,7 +43,7 @@ class PaymentController extends Controller
 
     public function searchPatients(Request $request): JsonResponse
     {
-        abort_if(!auth()->user()?->can('payment:view'), 403, 'Unauthorized.');
+        authorizePermission('accounting:payment:view');
 
         $query = trim((string) $request->input('q', ''));
 
@@ -59,7 +59,7 @@ class PaymentController extends Controller
 
     public function printReceipt($id): Response
     {
-        abort_if(!auth()->user()?->can('payment:print'), 403, 'Unauthorized to print payments.');
+        authorizePermission('accounting:payment:receipt.print');
 
         $payment = $this->paymentRepository->findForReceipt($id);
 
@@ -76,7 +76,7 @@ class PaymentController extends Controller
 
     public function destroy($id): RedirectResponse
     {
-        abort_if(!auth()->user()?->can('payment:delete'), 403, 'Unauthorized to delete payments.');
+        authorizePermission('accounting:payment:delete');
 
         $result = $this->paymentRepository->deletePayment((int) $id);
 

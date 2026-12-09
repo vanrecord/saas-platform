@@ -47,7 +47,7 @@ class InvoiceController extends Controller
 
     public function index(): Response
     {
-        abort_if(!auth()->user()?->can('invoice:view'), 403, 'Unauthorized to view invoices.');
+        authorizePermission('accounting:invoice:view');
 
         $invoices = $this->invoiceRepository->getDataTable();
 
@@ -74,7 +74,7 @@ class InvoiceController extends Controller
 
     public function create(): Response
     {
-        abort_if(!auth()->user()?->can('invoice:create'), 403, 'Unauthorized to create invoices.');
+        authorizePermission('accounting:invoice:create');
 
         $defaultPrefix = $this->prefixRepository->getDefault();
         $nextInvoiceInfo = $this->invoiceRepository->generateNextInvoiceNumber(
@@ -157,7 +157,7 @@ class InvoiceController extends Controller
 
     public function store(InvoiceRequest $request): RedirectResponse
     {
-        abort_if(!auth()->user()?->can('invoice:save') && !auth()->user()?->can('invoice:create'), 403, 'Unauthorized to save invoices.');
+        authorizePermission('accounting:invoice:create');
 
         $this->invoiceRepository->createInvoice($request->validated());
 
@@ -167,7 +167,7 @@ class InvoiceController extends Controller
 
     public function edit($id): Response
     {
-        abort_if(!auth()->user()?->can('invoice:edit'), 403, 'Unauthorized to edit invoices.');
+        authorizePermission('accounting:invoice:edit');
 
         $invoice = $this->invoiceRepository->findWithDetails($id);
 
@@ -245,7 +245,7 @@ class InvoiceController extends Controller
 
     public function update(InvoiceRequest $request, $id): RedirectResponse
     {
-        abort_if(!auth()->user()?->can('invoice:save') && !auth()->user()?->can('invoice:edit'), 403, 'Unauthorized to update invoices.');
+        authorizePermission('accounting:invoice:edit');
 
         $this->invoiceRepository->updateInvoice($id, $request->validated());
 
@@ -255,7 +255,7 @@ class InvoiceController extends Controller
 
     public function show($id): Response
     {
-        abort_if(!auth()->user()?->can('invoice:view') && !auth()->user()?->can('invoice:view-detail') && !auth()->user()?->can('invoice:view_detail'), 403, 'Unauthorized to view invoices.');
+        authorizePermission('accounting:invoice:view');
 
         $invoice = $this->invoiceRepository->findWithDetails($id);
 
@@ -266,7 +266,7 @@ class InvoiceController extends Controller
 
     public function destroy($id): RedirectResponse
     {
-        abort_if(!auth()->user()?->can('invoice:delete'), 403, 'Unauthorized to delete invoices.');
+        authorizePermission('accounting:invoice:delete');
 
         $this->invoiceRepository->deleteInvoice($id);
 
@@ -276,7 +276,7 @@ class InvoiceController extends Controller
 
     public function paymentHistory($id): JsonResponse
     {
-        abort_if(!auth()->user()?->can('invoice:view') && !auth()->user()?->can('invoice:pay'), 403, 'Unauthorized to view invoice payment history.');
+        authorizePermission('accounting:invoice:view');
 
         $invoice = MedicalHistory::with([
             'patient',
@@ -488,7 +488,7 @@ class InvoiceController extends Controller
 
     public function storePayment(Request $request, $id): JsonResponse
     {
-        abort_if(!auth()->user()?->can('invoice:pay') && !auth()->user()?->can('invoice:save') && !auth()->user()?->can('invoice:edit') && !auth()->user()?->can('payment:create'), 403, 'Unauthorized to add payments.');
+        authorizePermission('accounting:payment:create');
 
         $request->validate([
             'payment_method_id' => 'nullable|exists:payment_methods,id',
@@ -615,7 +615,7 @@ class InvoiceController extends Controller
 
     public function statement($id): Response
     {
-        abort_if(!auth()->user()?->can('invoice:view'), 403, 'Unauthorized.');
+        authorizePermission('accounting:invoice:view');
 
         $invoice = MedicalHistory::with([
             'patient',
@@ -640,7 +640,7 @@ class InvoiceController extends Controller
      */
     public function print($id): Response
     {
-        abort_if(!auth()->user()?->can('invoice:print') && !auth()->user()?->can('invoice:view') && !auth()->user()?->can('invoice:edit'), 403, 'Unauthorized.');
+        authorizePermission('accounting:invoice:view');
 
         $invoice = MedicalHistory::with([
             'patient.addressRecord.province',

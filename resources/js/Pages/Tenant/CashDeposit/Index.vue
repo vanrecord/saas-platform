@@ -51,7 +51,7 @@
           <div class="flex items-center gap-2">
             <!-- Create Cash Deposit Button -->
             <button
-              v-if="can(['all', 'accounting:cashDeposit:create', 'cash-deposit:create', 'cash-deposit:save'])"
+              v-if="can(['all', 'accounting:cashDeposit:create'])"
               type="button"
               @click="openCreateModal"
               class="inline-flex items-center gap-1.5 px-4 py-2 bg-[#0D63D6] hover:bg-blue-700 border border-transparent rounded-lg font-bold text-xs text-white uppercase tracking-wider shadow-sm transition cursor-pointer"

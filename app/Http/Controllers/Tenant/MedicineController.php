@@ -21,11 +21,7 @@ class MedicineController extends Controller
 
     public function index(): Response
     {
-        abort_if(
-            !auth()->user()?->can('medicine:view') && !auth()->user()?->can('medicines:medicines:view'),
-            403,
-            'Unauthorized to view medicines.'
-        );
+        authorizePermission('medicine:medicine:view');
 
         $medicines = $this->medicine->getDataTable();
 
@@ -38,24 +34,14 @@ class MedicineController extends Controller
 
     public function create(): Response
     {
-        abort_if(
-            !auth()->user()?->can('medicine:create') && !auth()->user()?->can('medicines:medicines:create'),
-            403,
-            'Unauthorized to create medicines.'
-        );
+        authorizePermission('medicine:medicine:create');
 
         return Inertia::render('Tenant/Medicine/Create');
     }
 
     public function store(MedicineRequest $request): RedirectResponse
     {
-        abort_if(
-            !auth()->user()?->can('medicine:create') &&
-            !auth()->user()?->can('medicine:save') &&
-            !auth()->user()?->can('medicines:medicines:create'),
-            403,
-            'Unauthorized to save medicines.'
-        );
+        authorizePermission('medicine:medicine:create');
 
         $this->medicine->create($request->validated());
 
@@ -65,11 +51,7 @@ class MedicineController extends Controller
 
     public function edit($id): Response
     {
-        abort_if(
-            !auth()->user()?->can('medicine:edit') && !auth()->user()?->can('medicines:medicines:edit'),
-            403,
-            'Unauthorized to edit medicines.'
-        );
+        authorizePermission('medicine:medicine:edit');
 
         $medicine = $this->medicine->find($id);
 
@@ -84,13 +66,7 @@ class MedicineController extends Controller
 
     public function update(MedicineRequest $request, $id): RedirectResponse
     {
-        abort_if(
-            !auth()->user()?->can('medicine:edit') &&
-            !auth()->user()?->can('medicine:save') &&
-            !auth()->user()?->can('medicines:medicines:edit'),
-            403,
-            'Unauthorized to save medicines.'
-        );
+        authorizePermission('medicine:medicine:edit');
 
         $medicine = $this->medicine->find($id);
 
@@ -106,11 +82,7 @@ class MedicineController extends Controller
 
     public function destroy($id): RedirectResponse
     {
-        abort_if(
-            !auth()->user()?->can('medicine:delete') && !auth()->user()?->can('medicines:medicines:delete'),
-            403,
-            'Unauthorized to delete medicines.'
-        );
+        authorizePermission('medicine:medicine:delete');
 
         $medicine = $this->medicine->find($id);
 

@@ -27,38 +27,13 @@ class CashDepositController extends Controller
     }
 
     /**
-     * Authorize user access against permissions.
-     */
-    protected function authorizePermission(array|string $permissions): void
-    {
-        $user = auth()->user();
-        if (!$user) {
-            abort(403, 'Unauthorized action.');
-        }
-
-        if ($user->can('all') || ($user->is_super_admin ?? false)) {
-            return;
-        }
-
-        $perms = (array) $permissions;
-        foreach ($perms as $perm) {
-            if ($user->can($perm)) {
-                return;
-            }
-        }
-
-        abort(403, 'Unauthorized to perform this action.');
-    }
-
-    /**
      * Display grouped cash deposits list.
      */
     public function index(Request $request): Response|JsonResponse
     {
-        $this->authorizePermission([
+        authorizePermission([
             'all',
             'accounting:cashDeposit:view',
-            'cash-deposit:view',
         ]);
 
         $deposits = $this->fundTransferRepository->getDataTable();
@@ -81,11 +56,9 @@ class CashDepositController extends Controller
      */
     public function store(CashDepositRequest $request): JsonResponse
     {
-        $this->authorizePermission([
+        authorizePermission([
             'all',
             'accounting:cashDeposit:create',
-            'cash-deposit:create',
-            'cash-deposit:save',
         ]);
 
         $data = $request->validated();
@@ -120,10 +93,9 @@ class CashDepositController extends Controller
      */
     public function show($id): JsonResponse
     {
-        $this->authorizePermission([
+        authorizePermission([
             'all',
             'accounting:cashDeposit:view',
-            'cash-deposit:view',
         ]);
 
         $deposit = FundTransfer::with(['patient', 'creator', 'verifier'])->findOrFail($id);
@@ -160,11 +132,9 @@ class CashDepositController extends Controller
      */
     public function update(CashDepositRequest $request, $id): JsonResponse
     {
-        $this->authorizePermission([
+        authorizePermission([
             'all',
             'accounting:cashDeposit:edit',
-            'cash-deposit:edit',
-            'cash-deposit:save',
         ]);
 
         $deposit = FundTransfer::findOrFail($id);
@@ -195,10 +165,9 @@ class CashDepositController extends Controller
      */
     public function destroy($id): JsonResponse
     {
-        $this->authorizePermission([
+        authorizePermission([
             'all',
             'accounting:cashDeposit:delete',
-            'cash-deposit:delete',
         ]);
 
         $result = $this->fundTransferRepository->delete((int) $id);
@@ -221,12 +190,9 @@ class CashDepositController extends Controller
      */
     public function verify($id): JsonResponse
     {
-        $this->authorizePermission([
+        authorizePermission([
             'all',
-            'accounting:cashDeposit:edit',
-            'cash-deposit:edit',
-            'accounting:cashDeposit:view',
-            'cash-deposit:view',
+            'accounting:cashDeposit:verify',
         ]);
 
         $result = $this->fundTransferRepository->verify((int) $id);
@@ -249,10 +215,9 @@ class CashDepositController extends Controller
      */
     public function patientDetails($patient_id): JsonResponse
     {
-        $this->authorizePermission([
+        authorizePermission([
             'all',
             'accounting:cashDeposit:view',
-            'cash-deposit:view',
         ]);
 
         $patient = Patient::findOrFail($patient_id);
@@ -333,12 +298,10 @@ class CashDepositController extends Controller
      */
     public function print($id): Response
     {
-        $this->authorizePermission([
+        authorizePermission([
             'all',
             'accounting:cashDeposit:print',
-            'cash-deposit:print',
             'accounting:cashDeposit:view',
-            'cash-deposit:view',
         ]);
 
         $deposit = FundTransfer::with(['patient', 'creator', 'verifier'])->findOrFail($id);

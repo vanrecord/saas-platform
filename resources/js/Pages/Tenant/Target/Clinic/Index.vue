@@ -47,7 +47,7 @@
           <div class="flex items-center space-x-2">
             <!-- Create Clinic Target Button -->
             <button
-              v-if="can(['all', 'target-clinic:create', 'target-clinic:save', 'target:clinic:create', 'targets:clinic:create'])"
+              v-if="can(['all', 'hospital:target:create'])"
               type="button"
               @click="openCreateModal"
               class="inline-flex items-center px-4 py-2 bg-primary hover:bg-primary-dark border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest active:bg-gray-900 focus:outline-none focus:border-gray-900 focus:ring focus:ring-primary focus:ring-offset-1 dark:focus:ring-offset-darker shadow-sm transition cursor-pointer"
@@ -64,7 +64,7 @@
               <div v-if="!target.is_verified" class="flex items-center gap-1.5">
                 <!-- Edit Action -->
                 <button
-                  v-if="can(['all', 'target-clinic:edit', 'target-clinic:save', 'target:clinic:edit', 'targets:clinic:edit'])"
+                  v-if="can(['all', 'hospital:target:edit', 'hospital:target:create'])"
                   type="button"
                   @click="openEditModal(target)"
                   class="inline-flex items-center gap-1 px-2 py-1 text-xs font-semibold text-indigo-700 hover:text-indigo-900 bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/40 dark:text-indigo-300 rounded transition cursor-pointer"
@@ -76,7 +76,7 @@
 
                 <!-- Delete Action -->
                 <button
-                  v-if="can(['all', 'target-clinic:delete', 'target:clinic:delete', 'targets:clinic:delete'])"
+                  v-if="can(['all', 'hospital:target:delete'])"
                   type="button"
                   @click="destroy(route('targets.clinic.destroy', target.id))"
                   class="inline-flex items-center gap-1 px-2 py-1 text-xs font-semibold text-red-700 hover:text-red-900 bg-red-50 hover:bg-red-100 dark:bg-red-950/40 dark:text-red-300 rounded transition cursor-pointer"

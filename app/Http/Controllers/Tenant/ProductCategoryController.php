@@ -21,7 +21,7 @@ class ProductCategoryController extends Controller
 
     public function index(): Response
     {
-        abort_if(!auth()->user()?->can('product-category:view'), 403, 'Unauthorized to view product categories.');
+        authorizePermission('inventory:category-product:view');
 
         $categories = $this->category->getDataTable('product');
 
@@ -34,14 +34,14 @@ class ProductCategoryController extends Controller
 
     public function create(): Response
     {
-        abort_if(!auth()->user()?->can('product-category:create'), 403, 'Unauthorized to create product categories.');
+        authorizePermission('inventory:category-product:create');
 
         return Inertia::render('Tenant/ProductCategory/Create');
     }
 
     public function store(CategoryRequest $request): RedirectResponse
     {
-        abort_if(!auth()->user()?->can('product-category:save'), 403, 'Unauthorized to save product categories.');
+        authorizePermission('inventory:category-product:create');
 
         $this->category->createForType('product', $request->validated());
 
@@ -51,7 +51,7 @@ class ProductCategoryController extends Controller
 
     public function edit($id): Response
     {
-        abort_if(!auth()->user()?->can('product-category:edit'), 403, 'Unauthorized to edit product categories.');
+        authorizePermission('inventory:category-product:edit');
 
         $category = $this->category->findForType((int) $id, 'product');
 
@@ -66,7 +66,7 @@ class ProductCategoryController extends Controller
 
     public function update(CategoryRequest $request, $id): RedirectResponse
     {
-        abort_if(!auth()->user()?->can('product-category:save'), 403, 'Unauthorized to save product categories.');
+        authorizePermission('inventory:category-product:edit');
 
         $updated = $this->category->updateForType((int) $id, 'product', $request->validated());
 
@@ -80,7 +80,7 @@ class ProductCategoryController extends Controller
 
     public function destroy($id): RedirectResponse
     {
-        abort_if(!auth()->user()?->can('product-category:delete'), 403, 'Unauthorized to delete product categories.');
+        authorizePermission('inventory:category-product:delete');
 
         $deleted = $this->category->deleteForType((int) $id, 'product');
 

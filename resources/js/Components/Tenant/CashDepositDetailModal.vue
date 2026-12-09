@@ -28,7 +28,7 @@
           <div class="flex items-center gap-2">
             <!-- Add New Deposit Button -->
             <button
-              v-if="can(['all', 'accounting:cashDeposit:create', 'cash-deposit:create', 'cash-deposit:save'])"
+              v-if="can(['all', 'accounting:cashDeposit:create'])"
               type="button"
               @click="openAddDeposit"
               class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-white bg-[#0D63D6] hover:bg-blue-700 rounded-lg shadow-sm transition cursor-pointer"
@@ -155,7 +155,7 @@
 
                       <!-- Edit Button (Only for Draft / Unverified) -->
                       <button
-                        v-if="!row.is_verify && can(['all', 'accounting:cashDeposit:edit', 'cash-deposit:edit', 'cash-deposit:save'])"
+                        v-if="!row.is_verify && can(['all', 'accounting:cashDeposit:edit', 'accounting:cashDeposit:create'])"
                         type="button"
                         @click="editDeposit(row)"
                         title="Edit Deposit"
@@ -168,7 +168,7 @@
 
                       <!-- Delete Button (Only for Draft / Unverified) -->
                       <button
-                        v-if="!row.is_verify && can(['all', 'accounting:cashDeposit:delete', 'cash-deposit:delete'])"
+                        v-if="!row.is_verify && can(['all', 'accounting:cashDeposit:delete'])"
                         type="button"
                         @click="deleteDeposit(row)"
                         title="Delete Deposit"
@@ -181,7 +181,7 @@
 
                       <!-- Print Button (Only for Verified records) -->
                       <button
-                        v-if="row.is_verify && can(['all', 'accounting:cashDeposit:print', 'cash-deposit:print', 'accounting:cashDeposit:view'])"
+                        v-if="row.is_verify && can(['all', 'accounting:cashDeposit:print', 'accounting:cashDeposit:view'])"
                         type="button"
                         @click="printDeposit(row)"
                         title="Print Receipt"

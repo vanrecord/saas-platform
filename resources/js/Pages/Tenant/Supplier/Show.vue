@@ -71,7 +71,7 @@
 
           <div class="flex items-center space-x-2 flex-wrap">
             <Link
-              v-if="can(['all', 'suppliers', 'suppliers.edit', 'suppliers:suppliers:edit', 'suppliers:edit'])"
+              v-if="can(['all', 'supplier:edit'])"
               :href="route('suppliers.edit', supplier.id)"
               class="inline-flex items-center px-3.5 py-1.5 bg-primary hover:bg-primary-dark text-white text-xs font-semibold rounded-md shadow-sm transition"
             >
@@ -82,7 +82,7 @@
             </Link>
 
             <button
-              v-if="can(['all', 'suppliers', 'suppliers.delete', 'suppliers:suppliers:delete', 'suppliers:destroy'])"
+              v-if="can(['all', 'supplier:delete'])"
               type="button"
               @click="confirmDelete"
               class="inline-flex items-center px-3.5 py-1.5 bg-red-600 hover:bg-red-700 text-white text-xs font-semibold rounded-md shadow-sm transition"

@@ -21,7 +21,7 @@ class UserController extends Controller
 
     public function index(): Response
     {
-        $this->authorizePermission('user:view');
+        authorizePermission('user:view');
 
         $users = $this->userRepository->getDataTable();
 
@@ -34,7 +34,7 @@ class UserController extends Controller
 
     public function create(): Response
     {
-        $this->authorizePermission('user:create');
+        authorizePermission('user:create');
 
         $roles = $this->userRepository->getRoles();
 
@@ -45,7 +45,7 @@ class UserController extends Controller
 
     public function store(UserRequest $request): RedirectResponse
     {
-        $this->authorizePermission('user:save');
+        authorizePermission('user:create');
 
         $this->userRepository->createUser(
             $request->validated(),
@@ -58,7 +58,7 @@ class UserController extends Controller
 
     public function edit($id): Response
     {
-        $this->authorizePermission('user:edit');
+        authorizePermission('user:edit');
 
         $user = $this->userRepository->findWithProfile((int) $id);
 
@@ -88,7 +88,7 @@ class UserController extends Controller
 
         $userData = [
             'id' => $user->id,
-            'username' => $user->name,
+            'username' => $user->username ?? '',
             'email' => $user->email,
             'role' => $user->roles->first()?->name ?? null,
             'active' => (bool) ($user->is_active ?? true),
@@ -123,7 +123,7 @@ class UserController extends Controller
 
     public function update(UserRequest $request, $id): RedirectResponse
     {
-        $this->authorizePermission('user:save');
+        authorizePermission('user:edit');
 
         $updated = $this->userRepository->updateUser(
             (int) $id,
@@ -142,7 +142,7 @@ class UserController extends Controller
 
     public function destroy($id): RedirectResponse
     {
-        $this->authorizePermission('user:delete');
+        authorizePermission('user:delete');
 
         $currentUserId = auth()->user()?->id ?? auth('tenant')->user()?->id;
         if ($currentUserId === (int) $id) {
@@ -158,11 +158,5 @@ class UserController extends Controller
 
         return redirect()->back()
             ->with('success', 'User deleted successfully.');
-    }
-
-    protected function authorizePermission(string $permission): void
-    {
-        $user = auth()->user() ?? auth('tenant')->user();
-        abort_if(!$user || !$user->can($permission), 403, "Unauthorized access to {$permission}.");
     }
 }

@@ -21,7 +21,7 @@ class ServiceController extends Controller
 
     public function index(): Response
     {
-        abort_if(!auth()->user()?->can('service:view'), 403, 'Unauthorized to view services.');
+        authorizePermission('hospital:service:view');
 
         $services = $this->service->getDataTable();
 
@@ -34,7 +34,7 @@ class ServiceController extends Controller
 
     public function create(): Response
     {
-        abort_if(!auth()->user()?->can('service:create'), 403, 'Unauthorized to create services.');
+        authorizePermission('hospital:service:create');
 
         $categories = $this->service->getServiceCategories();
 
@@ -45,7 +45,7 @@ class ServiceController extends Controller
 
     public function store(ServiceRequest $request): RedirectResponse
     {
-        abort_if(!auth()->user()?->can('service:save'), 403, 'Unauthorized to save services.');
+        authorizePermission('hospital:service:create');
 
         $this->service->createService($request->validated());
 
@@ -55,7 +55,7 @@ class ServiceController extends Controller
 
     public function show($id): Response
     {
-        abort_if(!auth()->user()?->can('service:view'), 403, 'Unauthorized to view services.');
+        authorizePermission('hospital:service:view');
 
         $service = $this->service->findWithDetails((int) $id);
 
@@ -70,7 +70,7 @@ class ServiceController extends Controller
 
     public function edit($id): Response
     {
-        abort_if(!auth()->user()?->can('service:edit'), 403, 'Unauthorized to edit services.');
+        authorizePermission('hospital:service:edit');
 
         $service = $this->service->findWithDetails((int) $id);
 
@@ -88,7 +88,7 @@ class ServiceController extends Controller
 
     public function update(ServiceRequest $request, $id): RedirectResponse
     {
-        abort_if(!auth()->user()?->can('service:save'), 403, 'Unauthorized to save services.');
+        authorizePermission('hospital:service:edit');
 
         $updated = $this->service->updateService((int) $id, $request->validated());
 
@@ -102,7 +102,7 @@ class ServiceController extends Controller
 
     public function destroy($id): RedirectResponse
     {
-        abort_if(!auth()->user()?->can('service:delete'), 403, 'Unauthorized to delete services.');
+        authorizePermission('hospital:service:delete');
 
         $deleted = $this->service->deleteService((int) $id);
 

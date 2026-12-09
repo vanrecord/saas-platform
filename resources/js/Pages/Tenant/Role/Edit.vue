@@ -145,15 +145,15 @@
                     </div>
                     <label
                       class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border cursor-pointer transition select-none"
-                      :class="hasPermission('dashboard:view')
+                      :class="hasPermission('setting:dashboard:view')
                         ? 'bg-blue-50/60 dark:bg-blue-900/20 border-primary/40 text-primary dark:text-blue-300 font-semibold shadow-2xs'
                         : 'bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700'"
                     >
                       <input
                         type="checkbox"
                         class="w-4 h-4 rounded border-gray-300 text-primary focus:ring-primary dark:border-gray-600 dark:bg-gray-700 dark:ring-offset-gray-800 focus:ring-2 cursor-pointer"
-                        :checked="hasPermission('dashboard:view')"
-                        @change="togglePermission('dashboard:view')"
+                        :checked="hasPermission('setting:dashboard:view')"
+                        @change="togglePermission('setting:dashboard:view')"
                       />
                       <span class="text-xs">{{ tm('View') }}</span>
                     </label>
@@ -178,15 +178,15 @@
                     </div>
                     <label
                       class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border cursor-pointer transition select-none"
-                      :class="hasPermission('register:view')
+                      :class="hasPermission('appointment:create')
                         ? 'bg-blue-50/60 dark:bg-blue-900/20 border-primary/40 text-primary dark:text-blue-300 font-semibold shadow-2xs'
                         : 'bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700'"
                     >
                       <input
                         type="checkbox"
                         class="w-4 h-4 rounded border-gray-300 text-primary focus:ring-primary dark:border-gray-600 dark:bg-gray-700 dark:ring-offset-gray-800 focus:ring-2 cursor-pointer"
-                        :checked="hasPermission('register:view')"
-                        @change="togglePermission('register:view')"
+                        :checked="hasPermission('appointment:create')"
+                        @change="togglePermission('appointment:create')"
                       />
                       <span class="text-xs">{{ tm('View') }}</span>
                     </label>
@@ -211,15 +211,15 @@
                     </div>
                     <label
                       class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border cursor-pointer transition select-none"
-                      :class="hasPermission('payment:view')
+                      :class="hasPermission('accounting:payment:view')
                         ? 'bg-blue-50/60 dark:bg-blue-900/20 border-primary/40 text-primary dark:text-blue-300 font-semibold shadow-2xs'
                         : 'bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700'"
                     >
                       <input
                         type="checkbox"
                         class="w-4 h-4 rounded border-gray-300 text-primary focus:ring-primary dark:border-gray-600 dark:bg-gray-700 dark:ring-offset-gray-800 focus:ring-2 cursor-pointer"
-                        :checked="hasPermission('payment:view')"
-                        @change="togglePermission('payment:view')"
+                        :checked="hasPermission('accounting:payment:view')"
+                        @change="togglePermission('accounting:payment:view')"
                       />
                       <span class="text-xs">{{ tm('View') }}</span>
                     </label>
@@ -1051,51 +1051,46 @@ export default defineComponent({
             { permission: 'patient:create', label: this.tm('Create') },
             { permission: 'patient:edit', label: this.tm('Edit') },
             { permission: 'patient:delete', label: this.tm('Delete') },
-            { permission: 'patient:save', label: this.tm('Save') },
           ],
         },
         {
           id: 'service',
           title: this.tm('Service'),
           actions: [
-            { permission: 'service:view', label: this.tm('View') },
-            { permission: 'service:create', label: this.tm('Create') },
-            { permission: 'service:edit', label: this.tm('Edit') },
-            { permission: 'service:delete', label: this.tm('Delete') },
-            { permission: 'service:save', label: this.tm('Save') },
+            { permission: 'hospital:service:view', label: this.tm('View') },
+            { permission: 'hospital:service:create', label: this.tm('Create') },
+            { permission: 'hospital:service:edit', label: this.tm('Edit') },
+            { permission: 'hospital:service:delete', label: this.tm('Delete') },
           ],
         },
         {
           id: 'product',
           title: this.tm('Product'),
           actions: [
-            { permission: 'product:view', label: this.tm('View') },
-            { permission: 'product:create', label: this.tm('Create') },
-            { permission: 'product:edit', label: this.tm('Edit') },
-            { permission: 'product:delete', label: this.tm('Delete') },
-            { permission: 'product:save', label: this.tm('Save') },
+            { permission: 'inventory:product:view', label: this.tm('View') },
+            { permission: 'inventory:product:create', label: this.tm('Create') },
+            { permission: 'inventory:product:edit', label: this.tm('Edit') },
+            { permission: 'inventory:product:delete', label: this.tm('Delete') },
           ],
         },
         {
           id: 'service_category',
           title: this.tm('Service_Category'),
           actions: [
-            { permission: 'service-category:view', label: this.tm('View') },
-            { permission: 'service-category:create', label: this.tm('Create') },
-            { permission: 'service-category:edit', label: this.tm('Edit') },
-            { permission: 'service-category:delete', label: this.tm('Delete') },
-            { permission: 'service-category:save', label: this.tm('Save') },
+            { permission: 'hospital:category-service:view', label: this.tm('View') },
+            { permission: 'hospital:category-service:create', label: this.tm('Create') },
+            { permission: 'hospital:category-service:edit', label: this.tm('Edit') },
+            { permission: 'hospital:category-service:delete', label: this.tm('Delete') },
           ],
         },
         {
           id: 'product_category',
           title: this.tm('Product_Category'),
           actions: [
-            { permission: 'product-category:view', label: this.tm('View') },
-            { permission: 'product-category:create', label: this.tm('Create') },
-            { permission: 'product-category:edit', label: this.tm('Edit') },
-            { permission: 'product-category:delete', label: this.tm('Delete') },
-            { permission: 'product-category:save', label: this.tm('Save') },
+            { permission: 'inventory:category-product:view', label: this.tm('View') },
+            { permission: 'inventory:category-product:create', label: this.tm('Create') },
+            { permission: 'inventory:category-product:edit', label: this.tm('Edit') },
+            { permission: 'inventory:category-product:delete', label: this.tm('Delete') },
           ],
         },
         {
@@ -1106,7 +1101,6 @@ export default defineComponent({
             { permission: 'supplier:create', label: this.tm('Create') },
             { permission: 'supplier:edit', label: this.tm('Edit') },
             { permission: 'supplier:delete', label: this.tm('Delete') },
-            { permission: 'supplier:save', label: this.tm('Save') },
           ],
         },
       ]
@@ -1116,11 +1110,10 @@ export default defineComponent({
         id: 'dental-condition',
         title: this.tm('Diagnostic_Legend') || 'Diagnostic Legend',
         actions: [
-          { permission: 'dental-condition:view', label: this.tm('View') },
-          { permission: 'dental-condition:create', label: this.tm('Create') },
-          { permission: 'dental-condition:edit', label: this.tm('Edit') },
-          { permission: 'dental-condition:delete', label: this.tm('Delete') },
-          { permission: 'dental-condition:save', label: this.tm('Save') },
+          { permission: 'setting:disease:view', label: this.tm('View') },
+          { permission: 'setting:disease:create', label: this.tm('Create') },
+          { permission: 'setting:disease:view', label: this.tm('Edit') },
+          { permission: 'setting:disease:delete', label: this.tm('Delete') },
         ],
       }
     },
@@ -1129,14 +1122,11 @@ export default defineComponent({
         id: 'quote',
         title: this.tm('Quote') || 'Quote',
         actions: [
-          { permission: 'quotes:quotes:view', label: this.tm('View') },
-          { permission: 'quotes:quotes:create', label: this.tm('Create') },
-          { permission: 'quotes:quotes:edit', label: this.tm('Edit') },
-          { permission: 'quotes:quotes:delete', label: this.tm('Delete') },
-          { permission: 'quotes:quotes:view_detail', label: this.tm('View_Detail') || 'View Detail' },
-          { permission: 'quotes:quotes:approve', label: this.tm('Approve') || 'Approve' },
-          { permission: 'quotes:quotes:reject', label: this.tm('Reject') || 'Reject' },
-          { permission: 'quotes:quotes:print', label: this.tm('Print') || 'Print' },
+          { permission: 'quote:quote:view', label: this.tm('View') },
+          { permission: 'quote:quote:create', label: this.tm('Create') },
+          { permission: 'quote:quote:edit', label: this.tm('Edit') },
+          { permission: 'quote:quote:delete', label: this.tm('Delete') },
+          { permission: 'quote:quote:approved', label: this.tm('Approve') || 'Approve' },
         ],
       }
     },
@@ -1146,22 +1136,20 @@ export default defineComponent({
           id: 'target-clinic',
           title: this.tm('Clinic_Target') || 'Clinic Target',
           actions: [
-            { permission: 'target-clinic:view', label: this.tm('View') },
-            { permission: 'target-clinic:create', label: this.tm('Create') },
-            { permission: 'target-clinic:edit', label: this.tm('Edit') },
-            { permission: 'target-clinic:save', label: this.tm('Save') },
-            { permission: 'target-clinic:delete', label: this.tm('Delete') },
+            { permission: 'hospital:target:view', label: this.tm('View') },
+            { permission: 'hospital:target:create', label: this.tm('Create') },
+            { permission: 'hospital:target:edit', label: this.tm('Edit') },
+            { permission: 'hospital:target:delete', label: this.tm('Delete') },
           ],
         },
         {
           id: 'target-doctor',
           title: this.tm('Doctor_Target') || 'Doctor Target',
           actions: [
-            { permission: 'target-doctor:view', label: this.tm('View') },
-            { permission: 'target-doctor:create', label: this.tm('Create') },
-            { permission: 'target-doctor:edit', label: this.tm('Edit') },
-            { permission: 'target-doctor:save', label: this.tm('Save') },
-            { permission: 'target-doctor:delete', label: this.tm('Delete') },
+            { permission: 'hospital:doctor-target:view', label: this.tm('View') },
+            { permission: 'hospital:doctor-target:create', label: this.tm('Create') },
+            { permission: 'hospital:doctor-target:edit', label: this.tm('Edit') },
+            { permission: 'hospital:doctor-target:delete', label: this.tm('Delete') },
           ],
         },
       ]
@@ -1171,14 +1159,11 @@ export default defineComponent({
         id: 'invoice',
         title: this.tm('Invoice') || 'Invoice',
         actions: [
-          { permission: 'invoice:view', label: this.tm('View') },
-          { permission: 'invoice:create', label: this.tm('Create') },
-          { permission: 'invoice:edit', label: this.tm('Edit') },
-          { permission: 'invoice:delete', label: this.tm('Delete') },
-          { permission: 'invoice:save', label: this.tm('Save') },
-          { permission: 'invoice:view-detail', label: this.tm('View_Detail') || 'View Detail' },
-          { permission: 'invoice:print', label: this.tm('Print') || 'Print' },
-          { permission: 'invoice:pay', label: this.tm('Pay') || 'Pay' },
+          { permission: 'accounting:invoice:view', label: this.tm('View') },
+          { permission: 'accounting:invoice:create', label: this.tm('Create') },
+          { permission: 'accounting:invoice:edit', label: this.tm('Edit') },
+          { permission: 'accounting:invoice:delete', label: this.tm('Delete') },
+          { permission: 'accounting:payment:create', label: this.tm('Pay') || 'Pay' },
         ],
       }
     },
@@ -1204,7 +1189,6 @@ export default defineComponent({
           { permission: 'role:create', label: this.tm('Create') },
           { permission: 'role:edit', label: this.tm('Edit') },
           { permission: 'role:delete', label: this.tm('Delete') },
-          { permission: 'role:save', label: this.tm('Save') },
         ],
       }
     },
@@ -1213,11 +1197,10 @@ export default defineComponent({
         id: 'doctor',
         title: this.tm('Doctor') || 'Doctor',
         actions: [
-          { permission: 'doctor:view', label: this.tm('View') },
-          { permission: 'doctor:create', label: this.tm('Create') },
-          { permission: 'doctor:edit', label: this.tm('Edit') },
-          { permission: 'doctor:delete', label: this.tm('Delete') },
-          { permission: 'doctor:save', label: this.tm('Save') },
+          { permission: 'hospital:doctor:view', label: this.tm('View') },
+          { permission: 'hospital:doctor:create', label: this.tm('Create') },
+          { permission: 'hospital:doctor:edit', label: this.tm('Edit') },
+          { permission: 'hospital:doctor:delete', label: this.tm('Delete') },
         ],
       }
     },
@@ -1230,7 +1213,6 @@ export default defineComponent({
           { permission: 'user:create', label: this.tm('Create') },
           { permission: 'user:edit', label: this.tm('Edit') },
           { permission: 'user:delete', label: this.tm('Delete') },
-          { permission: 'user:save', label: this.tm('Save') },
         ],
       }
     },
@@ -1239,11 +1221,10 @@ export default defineComponent({
         id: 'medicine',
         title: this.tm('Medicines') || 'Medicines',
         actions: [
-          { permission: 'medicine:view', label: this.tm('View') },
-          { permission: 'medicine:create', label: this.tm('Create') },
-          { permission: 'medicine:edit', label: this.tm('Edit') },
-          { permission: 'medicine:delete', label: this.tm('Delete') },
-          { permission: 'medicine:save', label: this.tm('Save') },
+          { permission: 'medicine:medicine:view', label: this.tm('View') },
+          { permission: 'medicine:medicine:create', label: this.tm('Create') },
+          { permission: 'medicine:medicine:edit', label: this.tm('Edit') },
+          { permission: 'medicine:medicine:delete', label: this.tm('Delete') },
         ],
       }
     },
@@ -1256,7 +1237,6 @@ export default defineComponent({
           { permission: 'prescription:create', label: this.tm('Create') },
           { permission: 'prescription:edit', label: this.tm('Edit') },
           { permission: 'prescription:delete', label: this.tm('Delete') },
-          { permission: 'prescription:save', label: this.tm('Save') },
         ],
       }
     },
@@ -1265,11 +1245,10 @@ export default defineComponent({
         id: 'payment-method',
         title: this.tm('Payment_Methods') || 'Payment Methods',
         actions: [
-          { permission: 'payment-method:view', label: this.tm('View') },
-          { permission: 'payment-method:create', label: this.tm('Create') },
-          { permission: 'payment-method:edit', label: this.tm('Edit') },
-          { permission: 'payment-method:delete', label: this.tm('Delete') },
-          { permission: 'payment-method:save', label: this.tm('Save') },
+          { permission: 'setting:payment-method:view', label: this.tm('View') },
+          { permission: 'setting:payment-method:create', label: this.tm('Create') },
+          { permission: 'setting:payment-method:edit', label: this.tm('Edit') },
+          { permission: 'setting:payment-method:delete', label: this.tm('Delete') },
         ],
       }
     },
@@ -1278,134 +1257,30 @@ export default defineComponent({
         id: 'general',
         title: this.tm('General_Settings') || 'General Settings',
         actions: [
-          { permission: 'settings:general:view', label: this.tm('View') },
-          { permission: 'settings:general:edit', label: this.tm('Edit') },
+          { permission: 'setting:general:view', label: this.tm('View') },
+          { permission: 'setting:general:edit', label: this.tm('Edit') },
         ],
       }
     },
     allPermissionNames() {
-      const list = ['dashboard:view', 'register:view', 'payment:view']
+      const list = ['setting:dashboard:view', 'appointment:create', 'accounting:payment:view']
       this.conditionMenu.actions.forEach((a) => list.push(a.permission))
-      this.hospitalMenus.forEach((m) => {
-        m.actions.forEach((a) => list.push(a.permission))
-      })
-      this.quoteMenu.actions.forEach((a) => {
-        list.push(a.permission)
-        if (a.permission === 'quotes:quotes:view') list.push('quote:view')
-        if (a.permission === 'quotes:quotes:create') list.push('quote:create')
-        if (a.permission === 'quotes:quotes:edit') list.push('quote:edit')
-        if (a.permission === 'quotes:quotes:delete') list.push('quote:delete')
-        if (a.permission === 'quotes:quotes:view_detail') list.push('quote:view-detail', 'quote:view_detail')
-        if (a.permission === 'quotes:quotes:approve') list.push('quote:approve')
-        if (a.permission === 'quotes:quotes:reject') list.push('quote:reject')
-        if (a.permission === 'quotes:quotes:print') list.push('quote:print')
-      })
-      this.targetMenus.forEach((m) => {
-        m.actions.forEach((a) => {
-          list.push(a.permission)
-          if (a.permission.startsWith('target-')) {
-            list.push(a.permission.replace('target-', 'targets:'))
-          }
-        })
-      })
-      this.invoiceMenu.actions.forEach((a) => {
-        list.push(a.permission)
-        if (a.permission === 'invoice:view-detail') list.push('invoice:view_detail')
-      })
-      this.cashDepositMenu.actions.forEach((a) => {
-        list.push(a.permission)
-        if (a.permission === 'accounting:cashDeposit:view') list.push('cash-deposit:view')
-        if (a.permission === 'accounting:cashDeposit:create') list.push('cash-deposit:create', 'cash-deposit:save')
-        if (a.permission === 'accounting:cashDeposit:edit') list.push('cash-deposit:edit')
-        if (a.permission === 'accounting:cashDeposit:delete') list.push('cash-deposit:delete')
-        if (a.permission === 'accounting:cashDeposit:print') list.push('cash-deposit:print')
-      })
+      this.hospitalMenus.forEach((m) => m.actions.forEach((a) => list.push(a.permission)))
+      this.quoteMenu.actions.forEach((a) => list.push(a.permission))
+      this.targetMenus.forEach((m) => m.actions.forEach((a) => list.push(a.permission)))
+      this.invoiceMenu.actions.forEach((a) => list.push(a.permission))
+      this.cashDepositMenu.actions.forEach((a) => list.push(a.permission))
       this.roleMenu.actions.forEach((a) => list.push(a.permission))
       this.doctorMenu.actions.forEach((a) => list.push(a.permission))
       this.userMenu.actions.forEach((a) => list.push(a.permission))
-      this.generalMenu.actions.forEach((a) => {
-        list.push(a.permission)
-        if (a.permission === 'settings:general:view') list.push('general:view')
-        if (a.permission === 'settings:general:edit') list.push('general:edit')
-      })
-      this.medicineMenu.actions.forEach((a) => {
-        list.push(a.permission)
-        if (a.permission === 'medicine:view') list.push('medicines:medicines:view')
-        if (a.permission === 'medicine:create') list.push('medicines:medicines:create')
-        if (a.permission === 'medicine:edit') list.push('medicines:medicines:edit')
-        if (a.permission === 'medicine:delete') list.push('medicines:medicines:delete')
-      })
-      this.prescriptionMenu.actions.forEach((a) => {
-        list.push(a.permission)
-        if (a.permission === 'prescription:view') list.push('prescriptions:prescriptions:view')
-        if (a.permission === 'prescription:create') list.push('prescriptions:prescriptions:create')
-        if (a.permission === 'prescription:edit') list.push('prescriptions:prescriptions:edit')
-        if (a.permission === 'prescription:delete') list.push('prescriptions:prescriptions:delete')
-      })
+      this.generalMenu.actions.forEach((a) => list.push(a.permission))
+      this.medicineMenu.actions.forEach((a) => list.push(a.permission))
+      this.prescriptionMenu.actions.forEach((a) => list.push(a.permission))
       this.paymentMethodMenu.actions.forEach((a) => list.push(a.permission))
-      return list
+      return [...new Set(list)]
     },
     permissionAliases() {
-      return {
-        'settings:general:view': 'general:view',
-        'settings:general:edit': 'general:edit',
-        'medicine:view': 'medicines:medicines:view',
-        'medicine:create': 'medicines:medicines:create',
-        'medicine:edit': 'medicines:medicines:edit',
-        'medicine:delete': 'medicines:medicines:delete',
-        'prescription:view': 'prescriptions:prescriptions:view',
-        'prescription:create': 'prescriptions:prescriptions:create',
-        'prescription:edit': 'prescriptions:prescriptions:edit',
-        'prescription:delete': 'prescriptions:prescriptions:delete',
-        'invoice:view-detail': 'invoice:view_detail',
-        'accounting:cashDeposit:view': 'cash-deposit:view',
-        'cash-deposit:view': 'accounting:cashDeposit:view',
-        'accounting:cashDeposit:create': 'cash-deposit:create',
-        'cash-deposit:create': 'accounting:cashDeposit:create',
-        'accounting:cashDeposit:edit': 'cash-deposit:edit',
-        'cash-deposit:edit': 'accounting:cashDeposit:edit',
-        'accounting:cashDeposit:delete': 'cash-deposit:delete',
-        'cash-deposit:delete': 'accounting:cashDeposit:delete',
-        'accounting:cashDeposit:print': 'cash-deposit:print',
-        'cash-deposit:print': 'accounting:cashDeposit:print',
-        'quotes:quotes:view': 'quote:view',
-        'quote:view': 'quotes:quotes:view',
-        'quotes:quotes:create': 'quote:create',
-        'quote:create': 'quotes:quotes:create',
-        'quotes:quotes:edit': 'quote:edit',
-        'quote:edit': 'quotes:quotes:edit',
-        'quotes:quotes:delete': 'quote:delete',
-        'quote:delete': 'quotes:quotes:delete',
-        'quotes:quotes:view_detail': 'quote:view_detail',
-        'quote:view-detail': 'quotes:quotes:view_detail',
-        'quote:view_detail': 'quotes:quotes:view_detail',
-        'quotes:quotes:approve': 'quote:approve',
-        'quote:approve': 'quotes:quotes:approve',
-        'quotes:quotes:reject': 'quote:reject',
-        'quote:reject': 'quotes:quotes:reject',
-        'quotes:quotes:print': 'quote:print',
-        'quote:print': 'quotes:quotes:print',
-        'target-clinic:view': 'targets:clinic:view',
-        'targets:clinic:view': 'target-clinic:view',
-        'target-clinic:create': 'targets:clinic:create',
-        'targets:clinic:create': 'target-clinic:create',
-        'target-clinic:edit': 'targets:clinic:edit',
-        'targets:clinic:edit': 'target-clinic:edit',
-        'target-clinic:save': 'targets:clinic:save',
-        'targets:clinic:save': 'target-clinic:save',
-        'target-clinic:delete': 'targets:clinic:delete',
-        'targets:clinic:delete': 'target-clinic:delete',
-        'target-doctor:view': 'targets:doctor:view',
-        'targets:doctor:view': 'target-doctor:view',
-        'target-doctor:create': 'targets:doctor:create',
-        'targets:doctor:create': 'target-doctor:create',
-        'target-doctor:edit': 'targets:doctor:edit',
-        'targets:doctor:edit': 'target-doctor:edit',
-        'target-doctor:save': 'targets:doctor:save',
-        'targets:doctor:save': 'target-doctor:save',
-        'target-doctor:delete': 'targets:doctor:delete',
-        'targets:doctor:delete': 'target-doctor:delete',
-      }
+      return {}
     },
   },
   methods: {

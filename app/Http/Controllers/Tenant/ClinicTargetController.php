@@ -21,35 +21,11 @@ class ClinicTargetController extends Controller
         $this->targetRepository = $targetRepository;
     }
 
-    protected function authorizePermission(array|string $permissions): void
-    {
-        $user = auth()->user();
-        if (!$user) {
-            abort(403, 'Unauthorized action.');
-        }
-
-        if ($user->can('all') || $user->is_super_admin) {
-            return;
-        }
-
-        $perms = (array) $permissions;
-        foreach ($perms as $perm) {
-            if ($user->can($perm)) {
-                return;
-            }
-        }
-
-        abort(403, 'Unauthorized to perform this action.');
-    }
-
     public function index(Request $request): Response|JsonResponse
     {
-        $this->authorizePermission([
+        authorizePermission([
             'all',
-            'target-clinic:view',
-            'target:clinic:view',
-            'targets.clinic.index',
-            'target-clinic',
+            'hospital:target:view',
         ]);
 
         $targets = $this->targetRepository->getClinicDataTable();
@@ -67,12 +43,9 @@ class ClinicTargetController extends Controller
 
     public function store(ClinicTargetRequest $request): RedirectResponse|JsonResponse
     {
-        $this->authorizePermission([
+        authorizePermission([
             'all',
-            'target-clinic:create',
-            'target-clinic:save',
-            'target:clinic:create',
-            'target:clinic:save',
+            'hospital:target:create',
         ]);
 
         $target = $this->targetRepository->createClinicTarget($request->validated());
@@ -91,12 +64,9 @@ class ClinicTargetController extends Controller
 
     public function update(ClinicTargetRequest $request, int $id): RedirectResponse|JsonResponse
     {
-        $this->authorizePermission([
+        authorizePermission([
             'all',
-            'target-clinic:edit',
-            'target-clinic:save',
-            'target:clinic:edit',
-            'target:clinic:save',
+            'hospital:target:edit',
         ]);
 
         $target = $this->targetRepository->updateClinicTarget($id, $request->validated());
@@ -115,11 +85,9 @@ class ClinicTargetController extends Controller
 
     public function destroy(Request $request, int $id): RedirectResponse|JsonResponse
     {
-        $this->authorizePermission([
+        authorizePermission([
             'all',
-            'target-clinic:delete',
-            'target:clinic:delete',
-            'target-clinic:destroy',
+            'hospital:target:delete',
         ]);
 
         $this->targetRepository->deleteTarget($id, false);

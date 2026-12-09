@@ -21,7 +21,7 @@ class ProductController extends Controller
 
     public function index(): Response
     {
-        abort_if(!auth()->user()?->can('product:view'), 403, 'Unauthorized to view products.');
+        authorizePermission('inventory:product:view');
 
         $products = $this->product->getDataTable();
 
@@ -34,7 +34,7 @@ class ProductController extends Controller
 
     public function create(): Response
     {
-        abort_if(!auth()->user()?->can('product:create'), 403, 'Unauthorized to create products.');
+        authorizePermission('inventory:product:create');
 
         $suppliers = $this->product->getSuppliers();
         $categories = $this->product->getProductCategories();
@@ -47,7 +47,7 @@ class ProductController extends Controller
 
     public function store(ProductRequest $request): RedirectResponse
     {
-        abort_if(!auth()->user()?->can('product:save'), 403, 'Unauthorized to save products.');
+        authorizePermission('inventory:product:create');
 
         $this->product->createProduct($request->validated());
 
@@ -57,7 +57,7 @@ class ProductController extends Controller
 
     public function show($id): Response
     {
-        abort_if(!auth()->user()?->can('product:view'), 403, 'Unauthorized to view products.');
+        authorizePermission('inventory:product:view');
 
         $product = $this->product->findWithDetails((int) $id);
 
@@ -72,7 +72,7 @@ class ProductController extends Controller
 
     public function edit($id): Response
     {
-        abort_if(!auth()->user()?->can('product:edit'), 403, 'Unauthorized to edit products.');
+        authorizePermission('inventory:product:edit');
 
         $product = $this->product->findWithDetails((int) $id);
 
@@ -92,7 +92,7 @@ class ProductController extends Controller
 
     public function update(ProductRequest $request, $id): RedirectResponse
     {
-        abort_if(!auth()->user()?->can('product:save'), 403, 'Unauthorized to save products.');
+        authorizePermission('inventory:product:edit');
 
         $updated = $this->product->updateProduct((int) $id, $request->validated());
 
@@ -106,7 +106,7 @@ class ProductController extends Controller
 
     public function destroy($id): RedirectResponse
     {
-        abort_if(!auth()->user()?->can('product:delete'), 403, 'Unauthorized to delete products.');
+        authorizePermission('inventory:product:delete');
 
         $deleted = $this->product->deleteProduct((int) $id);
 

@@ -21,7 +21,7 @@ class ServiceCategoryController extends Controller
 
     public function index(): Response
     {
-        abort_if(!auth()->user()?->can('service-category:view'), 403, 'Unauthorized to view service categories.');
+        authorizePermission('hospital:category-service:view');
 
         $categories = $this->category->getDataTable('service');
 
@@ -34,14 +34,14 @@ class ServiceCategoryController extends Controller
 
     public function create(): Response
     {
-        abort_if(!auth()->user()?->can('service-category:create'), 403, 'Unauthorized to create service categories.');
+        authorizePermission('hospital:category-service:create');
 
         return Inertia::render('Tenant/ServiceCategory/Create');
     }
 
     public function store(CategoryRequest $request): RedirectResponse
     {
-        abort_if(!auth()->user()?->can('service-category:save'), 403, 'Unauthorized to save service categories.');
+        authorizePermission('hospital:category-service:create');
 
         $this->category->createForType('service', $request->validated());
 
@@ -51,7 +51,7 @@ class ServiceCategoryController extends Controller
 
     public function edit($id): Response
     {
-        abort_if(!auth()->user()?->can('service-category:edit'), 403, 'Unauthorized to edit service categories.');
+        authorizePermission('hospital:category-service:edit');
 
         $category = $this->category->findForType((int) $id, 'service');
 
@@ -66,7 +66,7 @@ class ServiceCategoryController extends Controller
 
     public function update(CategoryRequest $request, $id): RedirectResponse
     {
-        abort_if(!auth()->user()?->can('service-category:save'), 403, 'Unauthorized to save service categories.');
+        authorizePermission('hospital:category-service:edit');
 
         $updated = $this->category->updateForType((int) $id, 'service', $request->validated());
 
@@ -80,7 +80,7 @@ class ServiceCategoryController extends Controller
 
     public function destroy($id): RedirectResponse
     {
-        abort_if(!auth()->user()?->can('service-category:delete'), 403, 'Unauthorized to delete service categories.');
+        authorizePermission('hospital:category-service:delete');
 
         $deleted = $this->category->deleteForType((int) $id, 'service');
 

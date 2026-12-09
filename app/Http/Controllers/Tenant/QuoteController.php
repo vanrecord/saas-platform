@@ -36,7 +36,7 @@ class QuoteController extends Controller
 
     public function index(Request $request): Response
     {
-        $this->authorizeAccess(['quotes:quotes:view', 'quote:view']);
+        $this->authorizeAccess(['quote:quote:view']);
 
         $quotes = $this->estimateRepository->getDataTable();
 
@@ -64,7 +64,7 @@ class QuoteController extends Controller
 
     public function create(): Response
     {
-        $this->authorizeAccess(['quotes:quotes:create', 'quote:create']);
+        $this->authorizeAccess(['quote:quote:create']);
 
         $patients = Patient::query()
             ->select('id', 'firstname', 'lastname', 'id_number', 'phone', 'gender', 'age', 'dob')
@@ -139,7 +139,7 @@ class QuoteController extends Controller
 
     public function store(QuoteRequest $request): RedirectResponse
     {
-        $this->authorizeAccess(['quotes:quotes:create', 'quotes:quotes:save', 'quote:create', 'quote:save']);
+        $this->authorizeAccess(['quote:quote:create']);
 
         $estimate = $this->estimateRepository->createEstimate($request->validated());
 
@@ -148,7 +148,7 @@ class QuoteController extends Controller
 
     public function edit(int $id): Response
     {
-        $this->authorizeAccess(['quotes:quotes:edit', 'quote:edit']);
+        $this->authorizeAccess(['quote:quote:edit']);
 
         $quote = $this->estimateRepository->findWithDetails($id);
 
@@ -224,7 +224,7 @@ class QuoteController extends Controller
 
     public function update(QuoteRequest $request, int $id): RedirectResponse
     {
-        $this->authorizeAccess(['quotes:quotes:edit', 'quotes:quotes:save', 'quote:edit', 'quote:save']);
+        $this->authorizeAccess(['quote:quote:edit']);
 
         $this->estimateRepository->updateEstimate($id, $request->validated());
 
@@ -233,7 +233,7 @@ class QuoteController extends Controller
 
     public function destroy(int $id): RedirectResponse|JsonResponse
     {
-        $this->authorizeAccess(['quotes:quotes:delete', 'quote:delete']);
+        $this->authorizeAccess(['quote:quote:delete']);
 
         try {
             $this->estimateRepository->deleteEstimate($id);
@@ -254,7 +254,7 @@ class QuoteController extends Controller
 
     public function show(int $id): JsonResponse
     {
-        $this->authorizeAccess(['quotes:quotes:view', 'quotes:quotes:view_detail', 'quote:view', 'quote:view-detail']);
+        $this->authorizeAccess(['quote:quote:view']);
 
         $quote = Estimate::with([
             'patient',
@@ -274,7 +274,7 @@ class QuoteController extends Controller
 
     public function approveItem(Request $request, int $id, int $itemId): JsonResponse
     {
-        $this->authorizeAccess(['quotes:quotes:approve', 'quote:approve']);
+        $this->authorizeAccess(['quote:quote:approved']);
 
         $result = $this->estimateRepository->approveItem($id, $itemId);
 
@@ -288,7 +288,7 @@ class QuoteController extends Controller
 
     public function rejectItem(Request $request, int $id, int $itemId): JsonResponse
     {
-        $this->authorizeAccess(['quotes:quotes:reject', 'quote:reject']);
+        $this->authorizeAccess(['quote:quote:edit']);
 
         $reason = $request->input('reason') ?: $request->input('rejected_note') ?: 'Rejected by user';
         $result = $this->estimateRepository->rejectItem($id, $itemId, $reason);
@@ -303,7 +303,7 @@ class QuoteController extends Controller
 
     public function approveSelectedItems(Request $request, int $id): JsonResponse
     {
-        $this->authorizeAccess(['quotes:quotes:approve', 'quote:approve']);
+        $this->authorizeAccess(['quote:quote:approved']);
 
         $itemIds = $request->input('item_ids', []);
         if (empty($itemIds) || !is_array($itemIds)) {
@@ -332,7 +332,7 @@ class QuoteController extends Controller
 
     public function rejectSelectedItems(Request $request, int $id): JsonResponse
     {
-        $this->authorizeAccess(['quotes:quotes:reject', 'quote:reject']);
+        $this->authorizeAccess(['quote:quote:edit']);
 
         $itemIds = $request->input('item_ids', []);
         if (empty($itemIds) || !is_array($itemIds)) {
@@ -406,7 +406,7 @@ class QuoteController extends Controller
 
     public function addItem(Request $request, int $id): JsonResponse
     {
-        $this->authorizeAccess(['quotes:quotes:create', 'quotes:quotes:edit', 'quote:create', 'quote:edit']);
+        $this->authorizeAccess(['quote:quote:create', 'quote:quote:edit']);
 
         $request->validate([
             'service_id' => ['nullable'],
@@ -429,7 +429,7 @@ class QuoteController extends Controller
 
     public function print(int $id): Response
     {
-        $this->authorizeAccess(['quotes:quotes:print', 'quotes:quotes:view', 'quote:print', 'quote:view']);
+        $this->authorizeAccess(['quote:quote:view']);
 
         $estimate = Estimate::with([
             'patient.addressRecord.province',

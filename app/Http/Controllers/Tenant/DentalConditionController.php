@@ -12,29 +12,9 @@ use Inertia\Response;
 
 class DentalConditionController extends Controller
 {
-    protected function authorizePermission(string $permission): void
-    {
-        $user = auth()->user();
-        if (!$user) {
-            abort(403, 'Unauthorized.');
-        }
-
-        if (method_exists($user, 'isAdmin') && $user->isAdmin()) {
-            return;
-        }
-
-        if (method_exists($user, 'isSuperAdmin') && $user->isSuperAdmin()) {
-            return;
-        }
-
-        if (!$user->can($permission)) {
-            abort(403, "Unauthorized: missing {$permission} permission.");
-        }
-    }
-
     public function index(Request $request): Response
     {
-        $this->authorizePermission('dental-condition:view');
+        authorizePermission('setting:disease:view');
 
         $conditions = DentalCondition::query()
             ->withCount('findings')
@@ -48,14 +28,14 @@ class DentalConditionController extends Controller
 
     public function create(): Response
     {
-        $this->authorizePermission('dental-condition:create');
+        authorizePermission('setting:disease:create');
 
         return Inertia::render('Tenant/DentalCondition/Create');
     }
 
     public function store(DentalConditionRequest $request): RedirectResponse
     {
-        $this->authorizePermission('dental-condition:save');
+        authorizePermission('setting:disease:create');
 
         $data = $request->validated();
         if ($request->user()) {
@@ -70,7 +50,7 @@ class DentalConditionController extends Controller
 
     public function edit(DentalCondition $dentalCondition): Response
     {
-        $this->authorizePermission('dental-condition:edit');
+        authorizePermission('setting:disease:view');
 
         return Inertia::render('Tenant/DentalCondition/Edit', [
             'dentalCondition' => $dentalCondition,
@@ -79,7 +59,7 @@ class DentalConditionController extends Controller
 
     public function update(DentalConditionRequest $request, DentalCondition $dentalCondition): RedirectResponse
     {
-        $this->authorizePermission('dental-condition:save');
+        authorizePermission('setting:disease:create');
 
         $dentalCondition->update($request->validated());
 
@@ -89,7 +69,7 @@ class DentalConditionController extends Controller
 
     public function destroy(DentalCondition $dentalCondition): RedirectResponse
     {
-        $this->authorizePermission('dental-condition:delete');
+        authorizePermission('setting:disease:delete');
 
         $dentalCondition->delete();
 

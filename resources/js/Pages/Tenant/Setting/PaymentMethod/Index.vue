@@ -48,7 +48,7 @@
           <div class="flex items-center space-x-2">
             <!-- Create Button -->
             <Link
-              v-if="can(['all', 'payment-method:create', 'settings.payment-methods.create'])"
+              v-if="can(['all', 'setting:payment-method:create'])"
               preserve-scroll
               :href="route('settings.payment-methods.create')"
               class="inline-flex items-center px-4 py-2 bg-primary hover:bg-primary-dark border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest active:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-1 transition"
@@ -74,7 +74,7 @@
                       <div class="flex justify-between items-center px-2 border dark:border-transparent dark:shadow-dark bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-200 p-1 radius-3">
                         <!-- Edit -->
                         <div
-                          v-if="can(['all', 'payment-method:edit', 'settings.payment-methods.edit'])"
+                          v-if="can(['all', 'setting:payment-method:edit'])"
                           class="hover:bg-indigo-100 hover:text-indigo-500 dark:hover:text-gray-200 dark:hover:bg-indigo-500 dark:hover:bg-opacity-75 cursor-pointer text-sm px-2 radius-3"
                         >
                           <jet-nav-link :href="route('settings.payment-methods.edit', method.id)">
@@ -86,7 +86,7 @@
                         </div>
                         <!-- Delete -->
                         <div
-                          v-if="can(['all', 'payment-method:delete', 'settings.payment-methods.destroy'])"
+                          v-if="can(['all', 'setting:payment-method:delete'])"
                           class="hover:bg-red-100 hover:text-red-500 dark:hover:text-gray-200 dark:hover:bg-red-500 dark:hover:bg-opacity-75 cursor-pointer text-sm px-2 radius-3"
                         >
                           <div class="flex items-center h-6" @click="destroy(route('settings.payment-methods.destroy', method.id))">
@@ -105,7 +105,7 @@
             <template #cell(name)="{ item: method }">
               <div class="flex items-center">
                 <Link
-                  v-if="can(['all', 'payment-method:edit', 'settings.payment-methods.edit'])"
+                  v-if="can(['all', 'setting:payment-method:edit'])"
                   :href="route('settings.payment-methods.edit', method.id)"
                   class="font-semibold text-primary hover:underline text-xs"
                 >
