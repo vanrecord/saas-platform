@@ -152,16 +152,6 @@ return [
                         ['key' => 'accounting:paymentMethod:delete', 'action' => 'delete', 'label' => 'Delete'],
                     ],
                 ],
-                [
-                    'id' => 'prefix',
-                    'title' => 'Prefix',
-                    'permissions' => [
-                        ['key' => 'accounting:prefix:create', 'action' => 'create', 'label' => 'Create'],
-                        ['key' => 'accounting:prefix:view', 'action' => 'view', 'label' => 'View'],
-                        ['key' => 'accounting:prefix:edit', 'action' => 'edit', 'label' => 'Edit'],
-                        ['key' => 'accounting:prefix:delete', 'action' => 'delete', 'label' => 'Delete'],
-                    ],
-                ],
             ],
         ],
 
@@ -757,10 +747,10 @@ return [
                     'id' => 'prefix',
                     'title' => 'Prefix',
                     'permissions' => [
-                        ['key' => 'setting:prefix:create', 'action' => 'create', 'label' => 'Create'],
-                        ['key' => 'setting:prefix:view', 'action' => 'view', 'label' => 'View'],
-                        ['key' => 'setting:prefix:edit', 'action' => 'edit', 'label' => 'Edit'],
-                        ['key' => 'setting:prefix:delete', 'action' => 'delete', 'label' => 'Delete'],
+                        ['key' => 'accounting:prefix:create', 'action' => 'create', 'label' => 'Create'],
+                        ['key' => 'accounting:prefix:view', 'action' => 'view', 'label' => 'View'],
+                        ['key' => 'accounting:prefix:edit', 'action' => 'edit', 'label' => 'Edit'],
+                        ['key' => 'accounting:prefix:delete', 'action' => 'delete', 'label' => 'Delete'],
                     ],
                 ],
                 [

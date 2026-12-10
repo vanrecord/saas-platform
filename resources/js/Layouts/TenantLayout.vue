@@ -491,13 +491,14 @@
                   {{ tm('General') || 'General' }}
                 </Link>
                 <Link
+                  v-if="can(['all', 'accounting:prefix:view'])"
                   :href="route('settings.invoice-prefixes.index')"
                   :class="[
                     'block px-2.5 py-1.5 rounded-md text-sm transition-colors',
                     route().current('settings.invoice-prefixes.*') ? 'text-[#0D63D6] font-bold bg-blue-50/70' : 'text-slate-500 hover:text-slate-800'
                   ]"
                 >
-                  New Prefix Invoice
+                {{ tm('Invoice_Prefix') || 'Invoice Prefix' }}
                 </Link>
                 <Link
                   v-if="can(['all', 'medicine:medicine:view'])"

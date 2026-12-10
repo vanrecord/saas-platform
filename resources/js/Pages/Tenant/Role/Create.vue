@@ -596,6 +596,65 @@
                   </div>
                 </div>
               </div>
+              <!-- Prescriptions Card -->
+              <div class="mb-6">
+                <div class="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-3">
+                  {{ tm('Prescriptions') || 'Prescriptions' }}
+                </div>
+                <div class="space-y-3">
+                  <div class="p-4 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-dark hover:border-gray-300 dark:hover:border-gray-600 transition">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-gray-100 dark:border-gray-700/60 gap-2 mb-3">
+                      <div class="flex items-center gap-2">
+                        <span class="text-sm font-semibold text-gray-800 dark:text-gray-100">
+                          {{ tm('Prescriptions') || 'Prescriptions' }}
+                        </span>
+                        <span class="text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-300 font-mono">
+                          {{ getSelectedCount(prescriptionMenu.actions) }}/{{ prescriptionMenu.actions.length }}
+                        </span>
+                      </div>
+                      <div class="flex items-center gap-2 text-xs">
+                        <button
+                          type="button"
+                          @click="selectMenuAll(prescriptionMenu.actions)"
+                          class="text-primary hover:underline font-medium"
+                        >
+                          {{ tm('Select_All') }}
+                        </button>
+                        <span class="text-gray-300 dark:text-gray-600">|</span>
+                        <button
+                          type="button"
+                          @click="clearMenuAll(prescriptionMenu.actions)"
+                          class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 font-medium"
+                        >
+                          {{ tm('Clear_All') }}
+                        </button>
+                      </div>
+                    </div>
+
+                    <!-- 4-col Action Checkboxes -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
+                      <label
+                        v-for="action in prescriptionMenu.actions"
+                        :key="action.permission"
+                        class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg border cursor-pointer transition select-none"
+                        :class="hasPermission(action.permission)
+                          ? 'bg-blue-50/60 dark:bg-blue-900/20 border-primary/40 text-primary dark:text-blue-300 font-semibold shadow-2xs'
+                          : 'bg-gray-50/80 dark:bg-gray-800/60 border-gray-200/80 dark:border-gray-700/60 text-gray-700 dark:text-gray-300 hover:bg-gray-100/80 dark:hover:bg-gray-800 hover:border-gray-300 dark:hover:border-gray-600'"
+                      >
+                        <input
+                          type="checkbox"
+                          class="w-4 h-4 rounded border-gray-300 text-primary focus:ring-primary dark:border-gray-600 dark:bg-gray-700 dark:ring-offset-gray-800 focus:ring-2 cursor-pointer"
+                          :checked="hasPermission(action.permission)"
+                          @change="togglePermission(action.permission)"
+                        />
+                        <span class="text-xs">
+                          {{ action.label }}
+                        </span>
+                      </label>
+                    </div>
+                  </div>
+                </div>
+              </div>
 
               <!-- Subsection 5: Administration (Roles, Doctor & Users) -->
               <div>
@@ -823,6 +882,59 @@
                     </div>
                   </div>
 
+                  <!-- Prefix Invoice Card -->
+                  <div class="p-4 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-dark hover:border-gray-300 dark:hover:border-gray-600 transition">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-gray-100 dark:border-gray-700/60 gap-2 mb-3">
+                      <div class="flex items-center gap-2">
+                        <span class="text-sm font-semibold text-gray-800 dark:text-gray-100">
+                          {{ prefixMenu.title }}
+                        </span>
+                        <span class="text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-300 font-mono">
+                          {{ getSelectedCount(prefixMenu.actions) }}/{{ prefixMenu.actions.length }}
+                        </span>
+                      </div>
+                      <div class="flex items-center gap-2 text-xs">
+                        <button
+                          type="button"
+                          @click="selectMenuAll(prefixMenu.actions)"
+                          class="text-primary hover:underline font-medium"
+                        >
+                          {{ tm('Select_All') }}
+                        </button>
+                        <span class="text-gray-300 dark:text-gray-600">|</span>
+                        <button
+                          type="button"
+                          @click="clearMenuAll(prefixMenu.actions)"
+                          class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 font-medium"
+                        >
+                          {{ tm('Clear_All') }}
+                        </button>
+                      </div>
+                    </div>
+
+                    <!-- 4-col Action Checkboxes -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
+                      <label
+                        v-for="action in prefixMenu.actions"
+                        :key="action.permission"
+                        class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg border cursor-pointer transition select-none"
+                        :class="hasPermission(action.permission)
+                          ? 'bg-blue-50/60 dark:bg-blue-900/20 border-primary/40 text-primary dark:text-blue-300 font-semibold shadow-2xs'
+                          : 'bg-gray-50/80 dark:bg-gray-800/60 border-gray-200/80 dark:border-gray-700/60 text-gray-700 dark:text-gray-300 hover:bg-gray-100/80 dark:hover:bg-gray-800 hover:border-gray-300 dark:hover:border-gray-600'"
+                      >
+                        <input
+                          type="checkbox"
+                          class="w-4 h-4 rounded border-gray-300 text-primary focus:ring-primary dark:border-gray-600 dark:bg-gray-700 dark:ring-offset-gray-800 focus:ring-2 cursor-pointer"
+                          :checked="hasPermission(action.permission)"
+                          @change="togglePermission(action.permission)"
+                        />
+                        <span class="text-xs">
+                          {{ action.label }}
+                        </span>
+                      </label>
+                    </div>
+                  </div>
+
                   <!-- Medicines Card -->
                   <div class="p-4 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-dark hover:border-gray-300 dark:hover:border-gray-600 transition">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-gray-100 dark:border-gray-700/60 gap-2 mb-3">
@@ -857,59 +969,6 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
                       <label
                         v-for="action in medicineMenu.actions"
-                        :key="action.permission"
-                        class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg border cursor-pointer transition select-none"
-                        :class="hasPermission(action.permission)
-                          ? 'bg-blue-50/60 dark:bg-blue-900/20 border-primary/40 text-primary dark:text-blue-300 font-semibold shadow-2xs'
-                          : 'bg-gray-50/80 dark:bg-gray-800/60 border-gray-200/80 dark:border-gray-700/60 text-gray-700 dark:text-gray-300 hover:bg-gray-100/80 dark:hover:bg-gray-800 hover:border-gray-300 dark:hover:border-gray-600'"
-                      >
-                        <input
-                          type="checkbox"
-                          class="w-4 h-4 rounded border-gray-300 text-primary focus:ring-primary dark:border-gray-600 dark:bg-gray-700 dark:ring-offset-gray-800 focus:ring-2 cursor-pointer"
-                          :checked="hasPermission(action.permission)"
-                          @change="togglePermission(action.permission)"
-                        />
-                        <span class="text-xs">
-                          {{ action.label }}
-                        </span>
-                      </label>
-                    </div>
-                  </div>
-
-                  <!-- Prescriptions Card -->
-                  <div class="p-4 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-dark hover:border-gray-300 dark:hover:border-gray-600 transition">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-gray-100 dark:border-gray-700/60 gap-2 mb-3">
-                      <div class="flex items-center gap-2">
-                        <span class="text-sm font-semibold text-gray-800 dark:text-gray-100">
-                          {{ tm('Prescriptions') || 'Prescriptions' }}
-                        </span>
-                        <span class="text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-300 font-mono">
-                          {{ getSelectedCount(prescriptionMenu.actions) }}/{{ prescriptionMenu.actions.length }}
-                        </span>
-                      </div>
-                      <div class="flex items-center gap-2 text-xs">
-                        <button
-                          type="button"
-                          @click="selectMenuAll(prescriptionMenu.actions)"
-                          class="text-primary hover:underline font-medium"
-                        >
-                          {{ tm('Select_All') }}
-                        </button>
-                        <span class="text-gray-300 dark:text-gray-600">|</span>
-                        <button
-                          type="button"
-                          @click="clearMenuAll(prescriptionMenu.actions)"
-                          class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 font-medium"
-                        >
-                          {{ tm('Clear_All') }}
-                        </button>
-                      </div>
-                    </div>
-
-                    <!-- 4-col Action Checkboxes -->
-                    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
-                      <label
-                        v-for="action in prescriptionMenu.actions"
                         :key="action.permission"
                         class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg border cursor-pointer transition select-none"
                         :class="hasPermission(action.permission)
@@ -1260,6 +1319,18 @@ export default defineComponent({
         ],
       }
     },
+    prefixMenu() {
+      return {
+        id: 'prefix',
+        title: this.tm('Invoice_Prefix') || 'Invoice Prefix',
+        actions: [
+          { permission: 'accounting:prefix:create', label: this.tm('Create') },
+          { permission: 'accounting:prefix:view', label: this.tm('View') },
+          { permission: 'accounting:prefix:edit', label: this.tm('Edit') },
+          { permission: 'accounting:prefix:delete', label: this.tm('Delete') },
+        ],
+      }
+    },
     allPermissionNames() {
       const list = ['setting:dashboard:view', 'appointment:create', 'accounting:payment:view']
       this.conditionMenu.actions.forEach((a) => list.push(a.permission))
@@ -1272,6 +1343,7 @@ export default defineComponent({
       this.doctorMenu.actions.forEach((a) => list.push(a.permission))
       this.userMenu.actions.forEach((a) => list.push(a.permission))
       this.generalMenu.actions.forEach((a) => list.push(a.permission))
+      this.prefixMenu.actions.forEach((a) => list.push(a.permission))
       this.medicineMenu.actions.forEach((a) => list.push(a.permission))
       this.prescriptionMenu.actions.forEach((a) => list.push(a.permission))
       this.paymentMethodMenu.actions.forEach((a) => list.push(a.permission))

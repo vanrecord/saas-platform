@@ -119,7 +119,7 @@ class UserRepository implements TenantUserRepositoryInterface
 
             // Assign role (stored in user_has_roles)
             if (!empty($data['role'])) {
-                $role = Role::where('name', $data['role'])->where('guard_name', 'tenant')->first();
+                $role = $this->resolveRole($data['role']);
                 if ($role) {
                     $user->syncRoles([$role]);
                 }
@@ -182,13 +182,9 @@ class UserRepository implements TenantUserRepositoryInterface
             $user->save();
 
             // Sync role (stored in user_has_roles)
-            if (isset($data['role'])) {
-                if (!empty($data['role'])) {
-                    $role = Role::where('name', $data['role'])->where('guard_name', 'tenant')->first();
-                    $user->syncRoles($role ? [$role] : []);
-                } else {
-                    $user->syncRoles([]);
-                }
+            if (array_key_exists('role', $data)) {
+                $role = $this->resolveRole($data['role']);
+                $user->syncRoles($role ? [$role] : []);
                 app(PermissionRegistrar::class)->forgetCachedPermissions();
             }
 
@@ -268,6 +264,33 @@ class UserRepository implements TenantUserRepositoryInterface
         return Role::orderBy('name')
             ->pluck('name', 'name')
             ->toArray();
+    }
+
+    /**
+     * Resolve a tenant role by name.
+     *
+     * Legacy tenant roles were stored with a null guard_name, so a strict
+     * "guard_name = tenant" lookup misses them. Accept both, and normalise the
+     * guard before the role is synced (Spatie rejects a null guard).
+     */
+    protected function resolveRole(?string $roleName): ?Role
+    {
+        if (empty($roleName)) {
+            return null;
+        }
+
+        $role = Role::where('name', $roleName)
+            ->where(function ($query) {
+                $query->where('guard_name', 'tenant')->orWhereNull('guard_name');
+            })
+            ->first();
+
+        if ($role && empty($role->guard_name)) {
+            $role->guard_name = 'tenant';
+            $role->save();
+        }
+
+        return $role;
     }
 
     protected function formatConsultType(array $data): string
