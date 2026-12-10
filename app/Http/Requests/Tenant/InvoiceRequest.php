@@ -15,6 +15,7 @@ class InvoiceRequest extends FormRequest
     {
         $this->merge([
             'patient_id' => !empty($this->patient_id) ? (int) $this->patient_id : null,
+            'reception_id' => !empty($this->reception_id) ? (int) $this->reception_id : null,
             'doctor_id' => !empty($this->doctor_id) ? (int) $this->doctor_id : null,
             'user_id' => !empty($this->user_id) ? (int) $this->user_id : null,
             'assistant_id' => !empty($this->assistant_id) ? (int) $this->assistant_id : null,
@@ -29,6 +30,7 @@ class InvoiceRequest extends FormRequest
     {
         return [
             'patient_id' => ['required', 'exists:patients,id'],
+            'reception_id' => ['nullable', 'integer', 'exists:receptions,id'],
             'doctor_id' => ['nullable', 'exists:doctors,id'],
             'user_id' => ['nullable', 'exists:users,id'],
             'assistant_id' => ['nullable', 'exists:users,id'],

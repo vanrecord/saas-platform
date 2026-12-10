@@ -445,6 +445,21 @@ return [
             ],
         ],
 
+        'visit' => [
+            'id' => 'visit',
+            'title' => 'Visit',
+            'type' => 'group',
+            'menus' => [
+                [
+                    'id' => 'visit',
+                    'title' => 'Visit',
+                    'permissions' => [
+                        ['key' => 'visit:view', 'action' => 'view', 'label' => 'View'],
+                    ],
+                ],
+            ],
+        ],
+
         'payroll' => [
             'id' => 'payroll',
             'title' => 'Payroll',

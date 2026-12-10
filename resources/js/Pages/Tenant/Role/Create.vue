@@ -125,7 +125,7 @@
                 <div class="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-3">
                   {{ tm('Overview_and_Registration') }}
                 </div>
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                   <!-- Dashboard Card (View Only) -->
                   <div class="flex items-center justify-between p-4 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50/50 dark:bg-dark">
                     <div class="flex items-center gap-3">
@@ -187,6 +187,39 @@
                         class="w-4 h-4 rounded border-gray-300 text-primary focus:ring-primary dark:border-gray-600 dark:bg-gray-700 dark:ring-offset-gray-800 focus:ring-2 cursor-pointer"
                         :checked="hasPermission('appointment:create')"
                         @change="togglePermission('appointment:create')"
+                      />
+                      <span class="text-xs">{{ tm('View') }}</span>
+                    </label>
+                  </div>
+
+                  <!-- Visit Card (View Only) -->
+                  <div class="flex items-center justify-between p-4 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50/50 dark:bg-dark">
+                    <div class="flex items-center gap-3">
+                      <div class="w-8 h-8 rounded-lg bg-sky-50 text-sky-600 dark:bg-sky-900/30 dark:text-sky-400 flex items-center justify-center font-bold text-xs">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                        </svg>
+                      </div>
+                      <div>
+                        <div class="text-sm font-semibold text-gray-800 dark:text-gray-200">
+                          {{ tm('Visit') || 'Visit' }}
+                        </div>
+                        <div class="text-xs text-gray-500 dark:text-gray-400">
+                          {{ tm('View_only_access') }}
+                        </div>
+                      </div>
+                    </div>
+                    <label
+                      class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border cursor-pointer transition select-none"
+                      :class="hasPermission('visit:view')
+                        ? 'bg-blue-50/60 dark:bg-blue-900/20 border-primary/40 text-primary dark:text-blue-300 font-semibold shadow-2xs'
+                        : 'bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700'"
+                    >
+                      <input
+                        type="checkbox"
+                        class="w-4 h-4 rounded border-gray-300 text-primary focus:ring-primary dark:border-gray-600 dark:bg-gray-700 dark:ring-offset-gray-800 focus:ring-2 cursor-pointer"
+                        :checked="hasPermission('visit:view')"
+                        @change="togglePermission('visit:view')"
                       />
                       <span class="text-xs">{{ tm('View') }}</span>
                     </label>
@@ -1332,7 +1365,7 @@ export default defineComponent({
       }
     },
     allPermissionNames() {
-      const list = ['setting:dashboard:view', 'appointment:create', 'accounting:payment:view']
+      const list = ['setting:dashboard:view', 'appointment:create', 'visit:view', 'accounting:payment:view']
       this.conditionMenu.actions.forEach((a) => list.push(a.permission))
       this.hospitalMenus.forEach((m) => m.actions.forEach((a) => list.push(a.permission)))
       this.quoteMenu.actions.forEach((a) => list.push(a.permission))

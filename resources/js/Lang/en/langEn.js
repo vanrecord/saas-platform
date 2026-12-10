@@ -1128,6 +1128,9 @@ const langEn = {
     Cash_deposit_deleted_successfully: "Cash deposit deleted successfully.",
     Cash_deposit_verified_successfully: "Cash deposit verified successfully.",
     Search_patient_placeholder: "Search patient (min 2 chars)...",
+    Visit:'Visit',
+    Appointment:'Appointment',
+    Treatment_Procedure:"Treatment Procedure"
 };
 
 export default langEn;

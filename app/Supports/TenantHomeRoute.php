@@ -23,6 +23,10 @@ class TenantHomeRoute
             'permissions' => ['setting:dashboard:view'],
         ],
         [
+            'route' => 'tenant.visits.index',
+            'permissions' => ['visit:view'],
+        ],
+        [
             'route' => 'tenant.visit.create',
             'permissions' => ['appointment:create'],
         ],

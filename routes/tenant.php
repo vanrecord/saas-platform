@@ -8,6 +8,7 @@ use Stancl\Tenancy\Middleware\PreventAccessFromCentralDomains;
 use App\Http\Controllers\Tenant\Auth\AuthenticatedSessionController as TenantAuthController;
 use App\Http\Controllers\Tenant\TenantDashboardController;
 use App\Http\Controllers\Tenant\ReceptionController;
+use App\Http\Controllers\Tenant\IntakeFormController;
 use App\Http\Controllers\Tenant\DentalViewController;
 use App\Http\Controllers\Tenant\DentalConditionController;
 use App\Http\Controllers\Tenant\PatientController;
@@ -63,8 +64,15 @@ Route::middleware([
         Route::get('/logs', [\Rap2hpoutre\LaravelLogViewer\LogViewerController::class, 'index'])->name('tenant.logs');
 
         // Patient Visit Registration (Main Reference UI)
+        Route::get('/visits', [ReceptionController::class, 'index'])->name('tenant.visits.index');
+        Route::get('/visits/{reception}', [ReceptionController::class, 'show'])->name('tenant.visits.show');
         Route::get('/register', [ReceptionController::class, 'create'])->name('tenant.visit.create');
         Route::post('/register', [ReceptionController::class, 'store'])->name('tenant.visit.store');
+
+        // Medical Intake Form (linked to the reception created during registration)
+        Route::get('/receptions/{reception}/intake-form', [IntakeFormController::class, 'edit'])->name('tenant.intake-forms.edit');
+        Route::put('/receptions/{reception}/intake-form', [IntakeFormController::class, 'update'])->name('tenant.intake-forms.update');
+        Route::post('/receptions/{reception}/intake-form', [IntakeFormController::class, 'update'])->name('tenant.intake-forms.update-post');
 
         // Interactive Odontogram
         Route::get('/dental', [DentalViewController::class, 'index'])->name('dental.index');

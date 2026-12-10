@@ -1,0 +1,408 @@
+<template>
+  <TenantLayout>
+    <Head :title="`Visit ${reception.reception_number || reception.id}`" />
+
+    <div class="px-4 py-4 max-w-7xl mx-auto">
+      <jet-banner />
+
+      <!-- Breadcrumb -->
+      <nav class="flex pt-4 mb-6" aria-label="Breadcrumb">
+        <ol class="inline-flex items-center space-x-1 md:space-x-3">
+          <li class="inline-flex items-center">
+            <Link :href="route('tenant.dashboard')" class="inline-flex items-center text-sm font-medium text-gray-700 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white">
+              <svg class="mr-2 w-4 h-4" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"></path>
+              </svg>
+              {{ tm('Home') || 'Home' }}
+            </Link>
+          </li>
+          <li>
+            <div class="flex items-center">
+              <svg class="w-6 h-6 text-gray-400" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"></path>
+              </svg>
+              <Link :href="route('tenant.visits.index')" class="ml-1 text-sm font-medium text-gray-700 hover:text-gray-900 md:ml-2 dark:text-gray-400 dark:hover:text-white">
+                {{ tm('Visit') || 'Visit' }}
+              </Link>
+            </div>
+          </li>
+          <li>
+            <div class="flex items-center">
+              <svg class="w-6 h-6 text-gray-400" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"></path>
+              </svg>
+              <span class="ml-1 text-sm font-medium text-gray-500 md:ml-2 dark:text-gray-300">
+                {{ reception.reception_number || ('Visit #' + reception.id) }}
+              </span>
+            </div>
+          </li>
+        </ol>
+      </nav>
+
+      <!-- Patient Information -->
+      <section class="bg-white dark:bg-darker rounded-xl shadow-xs border border-slate-200 dark:border-slate-700 overflow-hidden mb-5">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 px-5 py-4 border-b border-slate-100 dark:border-slate-700 bg-slate-50/70 dark:bg-dark/60">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-11 h-11 rounded-full bg-[#0D63D6] text-white flex items-center justify-center font-bold text-sm flex-shrink-0 shadow-xs">
+              {{ patientInitials }}
+            </div>
+            <div class="min-w-0">
+              <h1 class="text-lg sm:text-xl font-extrabold text-slate-800 dark:text-white truncate">
+                {{ patientInfo.name || '-' }}
+              </h1>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                {{ tm('Patient_Information') || 'Patient Information' }}
+              </p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 text-[11px]">
+            <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-blue-50 text-[#0D63D6] border border-blue-200 font-bold">
+              {{ reception.reception_number || ('Visit #' + reception.id) }}
+            </span>
+            <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 border border-slate-200 font-semibold">
+              {{ formatDate(reception.reception_date) }}
+            </span>
+            <span v-if="reception.visit_type" class="inline-flex items-center px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200 font-semibold">
+              {{ reception.visit_type }}
+            </span>
+          </div>
+        </div>
+        <!-- Invoice Information: rendered here by VisitInvoiceForm, outside the Invoice tab -->
+        <div v-if="showInvoiceForm" id="visit-invoice-info" class="px-5 pb-5"></div>
+      </section>
+
+      <!-- Tabs -->
+      <section class="bg-white dark:bg-darker rounded-xl shadow-xs border border-slate-200 dark:border-slate-700 overflow-hidden">
+        <div class="border-b border-gray-200 dark:border-gray-700 bg-gray-50/70 dark:bg-dark/60 px-4 sm:px-6">
+          <nav class="-mb-px flex space-x-4 sm:space-x-8 overflow-x-auto" role="tablist" aria-label="Visit tabs">
+            <button
+              type="button"
+              role="tab"
+              :aria-selected="activeTab === 'invoice'"
+              @click="activeTab = 'invoice'"
+              :class="[
+                activeTab === 'invoice'
+                  ? 'border-primary text-primary font-bold'
+                  : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-200',
+                'whitespace-nowrap py-4 px-1 border-b-2 text-sm transition-colors flex items-center gap-2 cursor-pointer'
+              ]"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+              <span>{{ tm('Invoice') || 'Invoice' }}</span>
+            </button>
+
+            <button
+              type="button"
+              role="tab"
+              :aria-selected="activeTab === 'treatment-procedure'"
+              @click="activeTab = 'treatment-procedure'"
+              :class="[
+                activeTab === 'treatment-procedure'
+                  ? 'border-primary text-primary font-bold'
+                  : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-200',
+                'whitespace-nowrap py-4 px-1 border-b-2 text-sm transition-colors flex items-center gap-2 cursor-pointer'
+              ]"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.196-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118L2.077 10.1c-.783-.57-.38-1.81.588-1.81h4.915a1 1 0 00.95-.69l1.519-4.674z" />
+              </svg>
+              <span>{{ tm('Treatment_Procedure') || 'Treatment Procedure' }}</span>
+            </button>
+
+            <button
+              type="button"
+              role="tab"
+              :aria-selected="activeTab === 'appointment'"
+              @click="activeTab = 'appointment'"
+              :class="[
+                activeTab === 'appointment'
+                  ? 'border-primary text-primary font-bold'
+                  : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-200',
+                'whitespace-nowrap py-4 px-1 border-b-2 text-sm transition-colors flex items-center gap-2 cursor-pointer'
+              ]"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
+              <span>{{ tm('Appointment') || 'Appointment' }}</span>
+            </button>
+          </nav>
+        </div>
+
+        <!-- Invoice tab (active by default) -->
+        <div v-show="activeTab === 'invoice'" class="p-4 sm:p-6" role="tabpanel">
+          <div v-if="invoice && canPayInvoice" class="flex justify-end mb-3">
+            <button
+              type="button"
+              @click="showPaymentModal = true"
+              class="inline-flex items-center gap-1.5 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg shadow-2xs transition"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
+              </svg>
+              <span>Pay / Transactions</span>
+            </button>
+          </div>
+
+          <!-- Existing invoice: reuse the existing Edit Invoice form -->
+          <VisitInvoiceForm
+            v-if="invoice && canEditInvoice"
+            :invoice="invoice"
+            :reception-id="reception.id"
+            :lock-patient="true"
+            info-target="#visit-invoice-info"
+            :patients="patients"
+            :doctors="doctors"
+            :assistants="assistants"
+            :services="services"
+            :products="products"
+            :conditions="conditions"
+            :medicines="medicines"
+          />
+
+          <!-- No invoice yet: reuse the existing Create Invoice form -->
+          <VisitInvoiceForm
+            v-else-if="!invoice && canCreateInvoice"
+            :initial-patient="patientInfo"
+            :reception-id="reception.id"
+            :initial-visit-type="reception.visit_type || 'initial'"
+            :initial-doctor-id="reception.doctor_id"
+            :initial-chief-complaint="reception.chief_complaint || ''"
+            :lock-patient="true"
+            info-target="#visit-invoice-info"
+            :suggested-invoice-number="suggestedInvoiceNumber"
+            :default-prefix="defaultPrefix"
+            :exchange-rate="exchangeRate"
+            :patients="patients"
+            :doctors="doctors"
+            :assistants="assistants"
+            :services="services"
+            :products="products"
+            :conditions="conditions"
+            :medicines="medicines"
+          />
+
+          <div v-else-if="invoice" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/40 p-6 text-center">
+            <p class="text-sm font-semibold text-slate-700 dark:text-slate-200">
+              You do not have permission to edit this invoice.
+            </p>
+            <div v-if="canViewInvoice" class="mt-3 flex items-center justify-center gap-3">
+              <Link :href="route('invoices.show', invoice.id)" class="px-3 py-1.5 rounded-lg bg-primary text-white text-xs font-bold">
+                View Invoice
+              </Link>
+              <a :href="route('invoices.print', invoice.id)" target="_blank" class="px-3 py-1.5 rounded-lg border border-slate-300 text-slate-700 text-xs font-bold">
+                Print Invoice
+              </a>
+            </div>
+          </div>
+
+          <div v-else class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/40 p-6 text-center">
+            <p class="text-sm font-semibold text-slate-700 dark:text-slate-200">
+              You do not have permission to create an invoice for this visit.
+            </p>
+          </div>
+        </div>
+
+        <!-- Treatment Procedure tab: tab only for now -->
+        <div v-show="activeTab === 'treatment-procedure'" class="p-6" role="tabpanel">
+          <div class="rounded-xl border border-dashed border-slate-300 dark:border-slate-600 bg-slate-50/60 dark:bg-slate-800/30 p-10 text-center">
+            <svg class="w-10 h-10 mx-auto text-slate-300 dark:text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.196-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118L2.077 10.1c-.783-.57-.38-1.81.588-1.81h4.915a1 1 0 00.95-.69l1.519-4.674z" />
+            </svg>
+            <h3 class="mt-3 text-sm font-bold text-slate-700 dark:text-slate-200">
+              {{ tm('Treatment_Procedure') || 'Treatment Procedure' }}
+            </h3>
+            <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
+              This tab is reserved for the future treatment procedure workflow.
+            </p>
+          </div>
+        </div>
+
+        <!-- Appointment tab: tab only for now -->
+        <div v-show="activeTab === 'appointment'" class="p-6" role="tabpanel">
+          <div class="rounded-xl border border-dashed border-slate-300 dark:border-slate-600 bg-slate-50/60 dark:bg-slate-800/30 p-10 text-center">
+            <svg class="w-10 h-10 mx-auto text-slate-300 dark:text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
+            <h3 class="mt-3 text-sm font-bold text-slate-700 dark:text-slate-200">
+              {{ tm('Appointment') || 'Appointment' }}
+            </h3>
+            <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
+              This tab is reserved for the future appointment workflow.
+            </p>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <PaymentModal
+      v-if="invoice"
+      :show="showPaymentModal"
+      :invoice-id="invoice.id"
+      @close="showPaymentModal = false"
+      @payment-saved="onPaymentSaved"
+    />
+  </TenantLayout>
+</template>
+
+<script>
+import TenantLayout from '@/Layouts/TenantLayout.vue'
+import { Head, Link } from '@inertiajs/inertia-vue3'
+import JetBanner from '@/Jetstream/Banner.vue'
+import VisitInvoiceForm from '@/Components/Tenant/VisitInvoiceForm.vue'
+import PaymentModal from '@/Components/Tenant/PaymentModal.vue'
+import { useI18n } from 'vue-i18n'
+import { lang } from '@/Lang'
+
+export default {
+  components: {
+    TenantLayout,
+    Head,
+    Link,
+    JetBanner,
+    VisitInvoiceForm,
+    PaymentModal,
+  },
+  props: {
+    reception: {
+      type: Object,
+      required: true,
+    },
+    patientInfo: {
+      type: Object,
+      required: true,
+    },
+    invoice: {
+      type: Object,
+      default: null,
+    },
+    invoiceExists: {
+      type: Boolean,
+      default: false,
+    },
+    canViewInvoice: {
+      type: Boolean,
+      default: false,
+    },
+    canEditInvoice: {
+      type: Boolean,
+      default: false,
+    },
+    canCreateInvoice: {
+      type: Boolean,
+      default: false,
+    },
+    canPayInvoice: {
+      type: Boolean,
+      default: false,
+    },
+    suggestedInvoiceNumber: {
+      type: String,
+      default: '',
+    },
+    defaultPrefix: {
+      type: Object,
+      default: null,
+    },
+    exchangeRate: {
+      type: Number,
+      default: 4050,
+    },
+    patients: {
+      type: Array,
+      default: () => [],
+    },
+    doctors: {
+      type: Array,
+      default: () => [],
+    },
+    assistants: {
+      type: Array,
+      default: () => [],
+    },
+    services: {
+      type: Array,
+      default: () => [],
+    },
+    products: {
+      type: Array,
+      default: () => [],
+    },
+    conditions: {
+      type: Array,
+      default: () => [],
+    },
+    medicines: {
+      type: Array,
+      default: () => [],
+    },
+  },
+  setup() {
+    const { tm } = useI18n({
+      inheritLocale: true,
+      messages: lang,
+    })
+    return { tm }
+  },
+  data() {
+    return {
+      // Invoice must be active by default.
+      activeTab: 'invoice',
+      showPaymentModal: false,
+    }
+  },
+  computed: {
+    // True when a VisitInvoiceForm will be rendered in the Invoice tab
+    // (either the edit or the create variant). The Invoice Information
+    // section is teleported into Patient Information, so its target
+    // element must exist at the same time.
+    showInvoiceForm() {
+      return (this.invoice && this.canEditInvoice) || (!this.invoice && this.canCreateInvoice)
+    },
+    patientInitials() {
+      const first = (this.patientInfo.firstname || '').charAt(0)
+      const last = (this.patientInfo.lastname || '').charAt(0)
+      if (first || last) return `${first}${last}`.toUpperCase()
+      const parts = String(this.patientInfo.name || '').trim().split(/\s+/)
+      return parts.length > 1
+        ? `${parts[0][0]}${parts[1][0]}`.toUpperCase()
+        : (parts[0]?.[0] || 'P').toUpperCase()
+    },
+  },
+  methods: {
+    formatGender(gender) {
+      if (!gender) return '-'
+      const g = String(gender).toLowerCase()
+      if (g === 'm' || g === 'male') return 'Male'
+      if (g === 'f' || g === 'female') return 'Female'
+      return gender
+    },
+    formatDate(value) {
+      if (!value) return '-'
+      const date = new Date(value)
+      if (Number.isNaN(date.getTime())) return value
+      const yyyy = date.getFullYear()
+      const mm = String(date.getMonth() + 1).padStart(2, '0')
+      const dd = String(date.getDate()).padStart(2, '0')
+      const hh = String(date.getHours()).padStart(2, '0')
+      const min = String(date.getMinutes()).padStart(2, '0')
+      return `${yyyy}-${mm}-${dd} ${hh}:${min}`
+    },
+    onPaymentSaved(updatedInvoice) {
+      if (updatedInvoice && this.invoice && updatedInvoice.id === this.invoice.id) {
+        this.invoice.paid_usd = updatedInvoice.paid_usd
+        this.invoice.paid_kh = updatedInvoice.paid_kh
+        this.invoice.balance = updatedInvoice.balance
+        this.invoice.status = updatedInvoice.status
+        this.invoice.status_label = updatedInvoice.status_label
+      }
+      if (this.$toast?.success) {
+        this.$toast.success('Payment recorded successfully.')
+      }
+    },
+  },
+}
+</script>

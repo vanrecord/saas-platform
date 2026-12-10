@@ -13,10 +13,12 @@ use App\Models\Tenant\Payment;
 use App\Models\Tenant\PaymentMethod;
 use App\Models\Tenant\Prefix;
 use App\Models\Tenant\Product;
+use App\Models\Tenant\Reception;
 use App\Models\Tenant\Service;
 use App\Models\UserTenant;
 use App\Repositories\InvoicePrefixRepositoryInterface;
 use App\Repositories\InvoiceRepositoryInterface;
+use App\Supports\Trait\BuildsInvoiceFormData;
 use App\Supports\Trait\ClinicInfoTrait;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
@@ -32,7 +34,7 @@ use ProtoneMedia\LaravelQueryBuilderInertiaJs\InertiaTable;
 
 class InvoiceController extends Controller
 {
-    use ClinicInfoTrait;
+    use ClinicInfoTrait, BuildsInvoiceFormData;
 
     protected InvoiceRepositoryInterface $invoiceRepository;
     protected InvoicePrefixRepositoryInterface $prefixRepository;
@@ -76,90 +78,20 @@ class InvoiceController extends Controller
     {
         authorizePermission('accounting:invoice:create');
 
-        $defaultPrefix = $this->prefixRepository->getDefault();
-        $nextInvoiceInfo = $this->invoiceRepository->generateNextInvoiceNumber(
-            $defaultPrefix?->id,
-            Carbon::today()->format('Y-m-d')
-        );
-
-        $exchangeRateSetting = \App\Models\Tenant\Setting::get('exchange_rate');
-        $exchangeRate = is_numeric($exchangeRateSetting) ? (float) $exchangeRateSetting : 4050.0;
-
-        $patients = Patient::select('id', 'id_number', 'firstname', 'lastname', 'phone', 'gender', 'dob')
-            ->orderBy('firstname')
-            ->get()
-            ->map(function ($p) {
-                return [
-                    'id' => $p->id,
-                    'id_number' => $p->id_number,
-                    'firstname' => $p->firstname,
-                    'lastname' => $p->lastname,
-                    'full_name' => trim($p->firstname . ' ' . $p->lastname),
-                    'phone' => $p->phone,
-                ];
-            });
-
-        $doctors = Doctor::with('user.profile')->get()->map(function ($d) {
-            return [
-                'id' => $d->id,
-                'name' => $d->full_name ?: ($d->user?->name ?? 'Doctor #' . $d->id),
-            ];
-        });
-        $assistants = UserTenant::query()
-            ->with(['profile'])
-            ->where(function ($query) {
-                $query->where('is_super_admin', false)
-                    ->orWhereNull('is_super_admin');
-            })
-            ->where(function ($query) {
-                $query->whereNotIn('level_access', [UserTenant::SUPER_ADMIN, UserTenant::ADMIN, UserTenant::USER_DEV])
-                    ->orWhereNull('level_access');
-            })
-            ->doesntHave('doctor')
-            ->whereDoesntHave('roles', function ($query) {
-                $query->whereRaw('LOWER(name) = ?', ['doctor']);
-            })
-            ->get()
-            ->map(function ($u) {
-                return [
-                    'id' => $u->id,
-                    'name' => $u->profile?->full_name ?: ($u->name ?? 'User #' . $u->id),
-                ];
-            });
-
-        $services = Service::where('status', true)
-            ->select('id', 'name', 'price', 'cost', 'code')
-            ->orderBy('name')
-            ->get();
-
-        $products = Product::where('status', true)
-            ->select('id', 'name', 'price', 'cost', 'code', 'qty')
-            ->orderBy('name')
-            ->get();
-
-        $conditions = DentalCondition::where('is_active', true)
-            ->select('id', 'name', 'code', 'default_color')
-            ->orderBy('id')
-            ->get();
-
-        return Inertia::render('Tenant/Invoice/Create', [
-            'suggestedInvoiceNumber' => $nextInvoiceInfo['invoice_number'],
-            'defaultPrefix' => $defaultPrefix,
-            'exchangeRate' => $exchangeRate,
-            'patients' => $patients,
-            'doctors' => $doctors,
-            'assistants' => $assistants,
-            'services' => $services,
-            'products' => $products,
-            'conditions' => $conditions,
-        ]);
+        return Inertia::render('Tenant/Invoice/Create', $this->buildInvoiceFormData());
     }
 
     public function store(InvoiceRequest $request): RedirectResponse
     {
         authorizePermission('accounting:invoice:create');
 
-        $this->invoiceRepository->createInvoice($request->validated());
+        $data = $request->validated();
+        $this->invoiceRepository->createInvoice($data);
+
+        if (!empty($data['reception_id'])) {
+            return redirect()->route('tenant.visits.show', $data['reception_id'])
+                ->with('success', 'Invoice created successfully.');
+        }
 
         return redirect()->route('invoices.index')
             ->with('success', 'Invoice created successfully.');
@@ -171,83 +103,21 @@ class InvoiceController extends Controller
 
         $invoice = $this->invoiceRepository->findWithDetails($id);
 
-        $patients = Patient::select('id', 'id_number', 'firstname', 'lastname', 'phone', 'gender', 'dob')
-            ->orderBy('firstname')
-            ->get()
-            ->map(function ($p) {
-                return [
-                    'id' => $p->id,
-                    'id_number' => $p->id_number,
-                    'firstname' => $p->firstname,
-                    'lastname' => $p->lastname,
-                    'full_name' => trim($p->firstname . ' ' . $p->lastname),
-                    'phone' => $p->phone,
-                ];
-            });
-
-        $doctors = Doctor::with('user.profile')->get()->map(function ($d) {
-            return [
-                'id' => $d->id,
-                'name' => $d->full_name ?: ($d->user?->name ?? 'Doctor #' . $d->id),
-            ];
-        });
-
-        $assistants = UserTenant::query()
-            ->with(['profile'])
-            ->where(function ($query) {
-                $query->where('is_super_admin', false)
-                    ->orWhereNull('is_super_admin');
-            })
-            ->where(function ($query) {
-                $query->whereNotIn('level_access', [UserTenant::SUPER_ADMIN, UserTenant::ADMIN, UserTenant::USER_DEV])
-                    ->orWhereNull('level_access');
-            })
-            ->doesntHave('doctor')
-            ->whereDoesntHave('roles', function ($query) {
-                $query->whereRaw('LOWER(name) = ?', ['doctor']);
-            })
-            ->get()
-            ->map(function ($u) {
-                return [
-                    'id' => $u->id,
-                    'name' => $u->profile?->full_name ?: ($u->name ?? 'User #' . $u->id),
-                ];
-            });
-
-        $services = Service::where('status', true)
-            ->select('id', 'name', 'price', 'cost', 'code')
-            ->orderBy('name')
-            ->get();
-
-        $products = Product::where('status', true)
-            ->select('id', 'name', 'price', 'cost', 'code', 'qty')
-            ->orderBy('name')
-            ->get();
-
-        $conditions = DentalCondition::where('is_active', true)
-            ->select('id', 'name', 'code', 'default_color')
-            ->orderBy('id')
-            ->get();
-
-        $medicines = Medicine::orderBy('name')->get(['id', 'name']);
-
-        return Inertia::render('Tenant/Invoice/Edit', [
-            'invoice' => $invoice,
-            'patients' => $patients,
-            'doctors' => $doctors,
-            'assistants' => $assistants,
-            'services' => $services,
-            'products' => $products,
-            'conditions' => $conditions,
-            'medicines' => $medicines,
-        ]);
+        return Inertia::render('Tenant/Invoice/Edit', $this->buildInvoiceFormData($invoice));
     }
 
     public function update(InvoiceRequest $request, $id): RedirectResponse
     {
         authorizePermission('accounting:invoice:edit');
 
-        $this->invoiceRepository->updateInvoice($id, $request->validated());
+        $data = $request->validated();
+        $this->invoiceRepository->updateInvoice($id, $data);
+
+        $visitId = !empty($data['reception_id']) ? $data['reception_id'] : null;
+        if ($visitId && Reception::whereKey($visitId)->where('invoice_id', $id)->exists()) {
+            return redirect()->route('tenant.visits.show', $visitId)
+                ->with('success', 'Invoice updated successfully.');
+        }
 
         return redirect()->route('invoices.index')
             ->with('success', 'Invoice updated successfully.');

@@ -147,6 +147,7 @@
                       'hover:bg-gray-100': striped,
                       'hover:bg-gray-50': !striped
                     }"
+                    @dblclick="emit('row-dblclick', $event, item, key)"
                   >
                     <td
                       v-for="column in queryBuilderProps.columns"
@@ -209,6 +210,8 @@ import forEach from "lodash-es/forEach";
 import isEqual from "lodash-es/isEqual";
 import map from "lodash-es/map";
 import pickBy from "lodash-es/pickBy";
+const emit = defineEmits(['row-dblclick']);
+
 const props = defineProps({
     inertia: {
         type: Object,

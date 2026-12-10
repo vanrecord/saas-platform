@@ -17,6 +17,7 @@ use App\Repositories\Base\BaseRepository;
 use Carbon\Carbon;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Spatie\QueryBuilder\AllowedFilter;
 use Spatie\QueryBuilder\AllowedSort;
 use Spatie\QueryBuilder\QueryBuilder;
@@ -314,6 +315,32 @@ class InvoiceRepository extends BaseRepository implements InvoiceRepositoryInter
     public function createInvoice(array $data)
     {
         return DB::transaction(function () use ($data) {
+            $reception = null;
+            if (!empty($data['reception_id'])) {
+                $reception = Reception::whereKey($data['reception_id'])->lockForUpdate()->first();
+
+                if (!$reception) {
+                    throw ValidationException::withMessages([
+                        'reception_id' => ['The selected visit does not exist.'],
+                    ]);
+                }
+
+                if (!empty($reception->invoice_id)) {
+                    throw ValidationException::withMessages([
+                        'reception_id' => ['This visit already has an invoice.'],
+                    ]);
+                }
+
+                if (!empty($data['patient_id']) && (int) $data['patient_id'] !== (int) $reception->patient_id) {
+                    throw ValidationException::withMessages([
+                        'patient_id' => ['The invoice patient must match the visit patient.'],
+                    ]);
+                }
+
+                // The visit is the source of truth for this invoice.
+                $data['patient_id'] = $reception->patient_id;
+            }
+
             $dailyDate = !empty($data['date']) ? Carbon::parse($data['date']) : Carbon::now();
             $prefixId = !empty($data['prefix_id']) ? (int) $data['prefix_id'] : null;
 
@@ -441,22 +468,34 @@ class InvoiceRepository extends BaseRepository implements InvoiceRepositoryInter
             // Attach any remaining odontogram findings to first detail
             $this->attachUnassignedOdontogramFindings($history, $odontogramFindings, $processedToothSurfaces);
 
-            // Create Reception linked to the new Invoice
-            $receptionDate = !empty($data['date'])
-                ? (Carbon::parse($data['date'])->isToday() ? Carbon::now() : Carbon::parse($data['date'])->setTimeFrom(Carbon::now()))
-                : Carbon::now();
+            if ($reception) {
+                // Visit Detail flow: attach the new invoice to the existing visit
+                // instead of creating a duplicate reception record.
+                $reception->update([
+                    'invoice_id' => $history->id,
+                    'patient_id' => $history->patient_id,
+                    'doctor_id' => $history->doctor_id ?: $reception->doctor_id,
+                    'visit_type' => $history->visit_type ?: $reception->visit_type,
+                    'chief_complaint' => $history->chief_complaint ?: $reception->chief_complaint,
+                ]);
+            } else {
+                // Existing invoice creation workflow: create the linked reception.
+                $receptionDate = !empty($data['date'])
+                    ? (Carbon::parse($data['date'])->isToday() ? Carbon::now() : Carbon::parse($data['date'])->setTimeFrom(Carbon::now()))
+                    : Carbon::now();
 
-            Reception::create([
-                'patient_id' => $history->patient_id,
-                'invoice_id' => $history->id,
-                'doctor_id' => $history->doctor_id,
-                'reception_date' => $receptionDate,
-                'visit_type' => $history->visit_type ?: 'initial',
-                'chief_complaint' => $data['chief_complaint'] ?? ($data['diagnosis'] ?? ($data['description'] ?? ($data['examination_notes'] ?? null))),
-                'status' => Reception::REGISTERED,
-                'notes' => $data['clinical_notes'] ?? ($data['notes'] ?? ($data['examination_notes'] ?? ($data['description'] ?? null))),
-                'created_by' => auth()->id() ?? $history->user_id,
-            ]);
+                Reception::create([
+                    'patient_id' => $history->patient_id,
+                    'invoice_id' => $history->id,
+                    'doctor_id' => $history->doctor_id,
+                    'reception_date' => $receptionDate,
+                    'visit_type' => $history->visit_type ?: 'initial',
+                    'chief_complaint' => $data['chief_complaint'] ?? ($data['diagnosis'] ?? ($data['description'] ?? ($data['examination_notes'] ?? null))),
+                    'status' => Reception::REGISTERED,
+                    'notes' => $data['clinical_notes'] ?? ($data['notes'] ?? ($data['examination_notes'] ?? ($data['description'] ?? null))),
+                    'created_by' => auth()->id() ?? $history->user_id,
+                ]);
+            }
 
             return $history;
         });

@@ -374,6 +374,25 @@
                     class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-xs sm:text-sm text-[#152B45] placeholder-slate-400 focus:border-[#0D63D6] focus:ring-2 focus:ring-blue-100 focus:outline-none transition bg-white"
                   ></textarea>
                 </div>
+
+                <!-- Use Intake Form -->
+                <div class="rounded-xl border border-[#DCE3EC] bg-[#F7F9FC]/60 p-4">
+                  <label class="flex items-start gap-3 cursor-pointer select-none">
+                    <input
+                      v-model="form.use_intake_form"
+                      type="checkbox"
+                      class="mt-0.5 w-4 h-4 rounded border-slate-300 text-[#0D63D6] focus:ring-[#0D63D6]"
+                    />
+                    <span>
+                      <span class="block text-xs sm:text-sm font-bold text-[#152B45]">
+                        Use Intake Form
+                      </span>
+                      <span class="block text-[11px] text-slate-500 mt-0.5 leading-relaxed">
+                        After registration and invoice creation, continue to the medical intake form for this reception.
+                      </span>
+                    </span>
+                  </label>
+                </div>
               </div>
 
             </div>
@@ -451,6 +470,19 @@
                 <span class="block text-[11px] text-slate-400 uppercase font-semibold">{{ tm('Reception_Type') }}</span>
                 <span class="block text-xs sm:text-sm font-medium text-slate-700 mt-0.5">
                   {{ form.workflow_option === 'new_invoice' ? 'Initial Visit (Checked In)' : 'Follow-up Consultation' }}
+                </span>
+              </div>
+
+              <!-- Intake Form -->
+              <div class="py-2.5">
+                <span class="block text-[11px] text-slate-400 uppercase font-semibold">Intake Form</span>
+                <span
+                  :class="[
+                    'inline-flex items-center gap-1.5 mt-1 px-2 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wide',
+                    form.use_intake_form ? 'bg-blue-100 text-[#0D63D6]' : 'bg-slate-100 text-slate-500'
+                  ]"
+                >
+                  {{ form.use_intake_form ? 'Yes' : 'No' }}
                 </span>
               </div>
 
@@ -552,7 +584,8 @@ const form = reactive({
   chief_complaint: '',
   clinical_notes: '',
   reception_type: 'Initial Visit (Checked In)',
-  outstanding_balance: 0.00
+  outstanding_balance: 0.00,
+  use_intake_form: false
 })
 
 const selectedDoctorName = computed(() => {
@@ -673,6 +706,7 @@ function resetForm() {
   form.doctor_name = ''
   form.chief_complaint = ''
   form.clinical_notes = ''
+  form.use_intake_form = false
 }
 
 function submitVisit() {

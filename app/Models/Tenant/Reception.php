@@ -6,6 +6,7 @@ use App\Models\UserTenant;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Reception extends Model
@@ -29,10 +30,12 @@ class Reception extends Model
         'status',
         'notes',
         'created_by',
+        'is_intake_form',
     ];
 
     protected $casts = [
         'reception_date' => 'datetime',
+        'is_intake_form' => 'boolean',
     ];
 
     public function patient(): BelongsTo
@@ -48,6 +51,11 @@ class Reception extends Model
     public function doctor(): BelongsTo
     {
         return $this->belongsTo(Doctor::class, 'doctor_id');
+    }
+
+    public function intakeForm(): HasOne
+    {
+        return $this->hasOne(IntakeForm::class, 'reception_id');
     }
 
     public function creator(): BelongsTo

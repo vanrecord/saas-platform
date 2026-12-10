@@ -11,6 +11,7 @@ use App\Models\Tenant\Reception;
 use App\Models\UserTenant;
 use App\Repositories\InvoicePrefixRepositoryInterface;
 use App\Repositories\InvoiceRepositoryInterface;
+use App\Supports\Trait\BuildsInvoiceFormData;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -18,9 +19,14 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
+use ProtoneMedia\LaravelQueryBuilderInertiaJs\InertiaTable;
+use Spatie\QueryBuilder\AllowedFilter;
+use Spatie\QueryBuilder\QueryBuilder;
 
 class ReceptionController extends Controller
 {
+    use BuildsInvoiceFormData;
+
     protected InvoiceRepositoryInterface $invoiceRepository;
     protected InvoicePrefixRepositoryInterface $prefixRepository;
 
@@ -30,6 +36,155 @@ class ReceptionController extends Controller
     ) {
         $this->invoiceRepository = $invoiceRepository;
         $this->prefixRepository = $prefixRepository;
+    }
+
+    /**
+     * Display a listing of all reception (visit) records.
+     */
+    public function index(Request $request): Response
+    {
+        authorizePermission('visit:view');
+
+        $globalSearch = AllowedFilter::callback('global', function ($query, $value) {
+            if (is_array($value)) {
+                $value = implode(',', $value);
+            }
+            $term = mb_strtolower(trim((string) $value), 'UTF-8');
+            $cleanNum = ltrim((string) preg_replace('/^vis0*/i', '', $term), '0');
+
+            $query->where(function ($q) use ($term, $cleanNum) {
+                $q->whereRaw('LOWER(CAST(reception_number AS TEXT)) LIKE ?', ["%{$term}%"])
+                    ->orWhereRaw('LOWER(COALESCE(visit_type, \'\')) LIKE ?', ["%{$term}%"])
+                    ->orWhereHas('patient', function ($pQuery) use ($term) {
+                        $pQuery->whereRaw('LOWER(COALESCE(firstname, \'\')) LIKE ?', ["%{$term}%"])
+                            ->orWhereRaw('LOWER(COALESCE(lastname, \'\')) LIKE ?', ["%{$term}%"])
+                            ->orWhereRaw("LOWER(CONCAT(COALESCE(firstname, ''), ' ', COALESCE(lastname, ''))) LIKE ?", ["%{$term}%"])
+                            ->orWhereRaw('LOWER(COALESCE(phone, \'\')) LIKE ?', ["%{$term}%"]);
+                    })
+                    ->orWhereHas('doctor.user', function ($dQuery) use ($term) {
+                        $dQuery->whereRaw('LOWER(COALESCE(name, \'\')) LIKE ?', ["%{$term}%"]);
+                    })
+                    ->orWhereHas('creator', function ($cQuery) use ($term) {
+                        $cQuery->whereRaw('LOWER(COALESCE(name, \'\')) LIKE ?', ["%{$term}%"]);
+                    });
+
+                if ($cleanNum !== '' && is_numeric($cleanNum)) {
+                    $q->orWhere('reception_number', $cleanNum);
+                }
+            });
+        });
+
+        $receptions = QueryBuilder::for(Reception::class)
+            ->with([
+                'patient',
+                'doctor.user.profile',
+                'doctor.profile',
+                'creator',
+            ])
+            ->defaultSort('-reception_date', '-id')
+            ->allowedSorts([
+                'id',
+                'reception_date',
+                'reception_number',
+                'visit_type',
+            ])
+            ->allowedFilters([
+                'reception_number',
+                'visit_type',
+                $globalSearch,
+            ])
+            ->paginate()
+            ->withQueryString();
+
+        return Inertia::render('Tenant/Visit/Index', [
+            'receptions' => $receptions,
+        ])->table(function (InertiaTable $table) {
+            $table->perPageOptions(config('core.per_page_option') ?? [10, 15, 30, 50, 100]);
+            $table->selectFilter(key: 'visit_type', label: 'Visit Type', options: [
+                'New' => 'New',
+                'Follow up' => 'Follow up',
+            ]);
+            $table->withGlobalSearch();
+            $table->column(key: 'actions', label: 'Action');
+            $table->column(key: 'id', label: 'No.');
+            $table->column(key: 'reception_date', label: 'Date', sortable: true);
+            $table->column(key: 'reception_number', label: 'Visit No.', sortable: true, searchable: true);
+            $table->column(key: 'patient_name', label: 'Patient Name');
+            $table->column(key: 'gender', label: 'Gender');
+            $table->column(key: 'age', label: 'Age');
+            $table->column(key: 'visit_type', label: 'Visit Type', sortable: true);
+            $table->column(key: 'doctor_name', label: 'Doctor Name');
+            $table->column(key: 'created_by', label: 'Register By');
+        });
+    }
+
+    /**
+     * Display the Visit Detail screen for a specific reception.
+     */
+    public function show(Reception $reception): Response
+    {
+        authorizePermission('visit:view');
+
+        $reception->load(['patient', 'doctor.user.profile', 'creator']);
+
+        $patient = $reception->patient;
+        abort_if(!$patient, 404, 'Patient not found for this visit.');
+
+        $user = auth()->user();
+        $allows = function (string $permission) use ($user): bool {
+            return $user && ($user->can('all') || $user->is_super_admin || $user->can($permission));
+        };
+
+        $canViewInvoice = $allows('accounting:invoice:view');
+        $canEditInvoice = $allows('accounting:invoice:edit');
+        $canCreateInvoice = $allows('accounting:invoice:create');
+        $canPayInvoice = $allows('accounting:payment:create');
+
+        $invoice = null;
+        if (!empty($reception->invoice_id)) {
+            $invoice = $this->invoiceRepository->findWithDetails($reception->invoice_id);
+
+            // The reception and its invoice must belong to the same patient.
+            abort_if(
+                (int) $invoice->patient_id !== (int) $reception->patient_id,
+                403,
+                'The invoice does not belong to this visit.'
+            );
+        }
+
+        $patientInfo = [
+            'id' => $patient->id,
+            'name' => $patient->full_name,
+            'full_name' => $patient->full_name,
+            'firstname' => $patient->firstname,
+            'lastname' => $patient->lastname,
+            'gender' => $patient->gender,
+            'age' => $patient->dob ? Carbon::parse($patient->dob)->age : $patient->age,
+            'patient_code' => $patient->patient_number,
+            'id_number' => $patient->id_number,
+            'dob' => $patient->date_of_birth,
+            'phone' => $patient->phone,
+            'avatar_url' => $patient->avatar_url,
+        ];
+
+        // Reuse the exact Invoice Create/Edit form data and workflow.
+        if ($invoice && ($canViewInvoice || $canEditInvoice)) {
+            $invoiceFormData = $this->buildInvoiceFormData($invoice);
+        } elseif (!$invoice && $canCreateInvoice) {
+            $invoiceFormData = $this->buildInvoiceFormData();
+        } else {
+            $invoiceFormData = [];
+        }
+
+        return Inertia::render('Tenant/Visit/Show', array_merge([
+            'reception' => $reception,
+            'patientInfo' => $patientInfo,
+            'invoiceExists' => !empty($reception->invoice_id),
+            'canViewInvoice' => $canViewInvoice,
+            'canEditInvoice' => $canEditInvoice && $invoice !== null,
+            'canCreateInvoice' => $canCreateInvoice && $invoice === null,
+            'canPayInvoice' => $canPayInvoice && $invoice !== null,
+        ], $invoiceFormData));
     }
 
     /**
@@ -93,11 +248,13 @@ class ReceptionController extends Controller
             'clinical_notes' => ['nullable', 'string', 'max:2000'],
             'reception_type' => ['nullable', 'string', 'max:255'],
             'outstanding_balance' => ['nullable', 'numeric', 'min:0'],
+            'use_intake_form' => ['nullable', 'boolean'],
         ]);
 
         $patient = Patient::findOrFail($validated['patient_id']);
+        $useIntakeForm = $request->boolean('use_intake_form');
 
-        $invoice = DB::transaction(function () use ($validated, $patient) {
+        $result = DB::transaction(function () use ($validated, $patient, $useIntakeForm) {
             $doctorId = !empty($validated['doctor_id']) ? (int) $validated['doctor_id'] : null;
 
             if ($validated['workflow_option'] === 'new_invoice') {
@@ -135,7 +292,7 @@ class ReceptionController extends Controller
                 ]);
 
                 // Create Reception linked to the new Invoice
-                Reception::create([
+                $reception = Reception::create([
                     'patient_id' => $patient->id,
                     'invoice_id' => $invoice->id,
                     'doctor_id' => $doctorId,
@@ -145,9 +302,10 @@ class ReceptionController extends Controller
                     'status' => Reception::REGISTERED,
                     'notes' => $validated['clinical_notes'] ?? null,
                     'created_by' => auth()->id(),
+                    'is_intake_form' => $useIntakeForm,
                 ]);
 
-                return $invoice;
+                return ['invoice' => $invoice, 'reception' => $reception];
             } else {
                 // Option B: Select Existing Invoice (Follow-up Visit)
                 $invoice = MedicalHistory::where('id', $validated['invoice_id'])
@@ -155,7 +313,7 @@ class ReceptionController extends Controller
                     ->firstOrFail();
 
                 // Create Reception linked to existing invoice (do NOT duplicate or alter invoice)
-                Reception::create([
+                $reception = Reception::create([
                     'patient_id' => $patient->id,
                     'invoice_id' => $invoice->id,
                     'doctor_id' => $doctorId,
@@ -165,11 +323,20 @@ class ReceptionController extends Controller
                     'status' => Reception::REGISTERED,
                     'notes' => $validated['clinical_notes'] ?? null,
                     'created_by' => auth()->id(),
+                    'is_intake_form' => $useIntakeForm,
                 ]);
 
-                return $invoice;
+                return ['invoice' => $invoice, 'reception' => $reception];
             }
         });
+
+        $invoice = $result['invoice'];
+        $reception = $result['reception'];
+
+        if ($useIntakeForm) {
+            return redirect()->route('tenant.intake-forms.edit', $reception->id)
+                ->with('success', "Patient {$patient->full_name} has been successfully registered. Please complete the intake form.");
+        }
 
         return redirect()->route('invoices.edit', $invoice->id)
             ->with('success', "Patient {$patient->full_name} has been successfully registered for visit. Redirected to Invoice #{$invoice->invoice_number_formatted}.");
