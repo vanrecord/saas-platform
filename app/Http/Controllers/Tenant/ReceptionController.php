@@ -12,6 +12,7 @@ use App\Models\Tenant\Reception;
 use App\Models\UserTenant;
 use App\Repositories\InvoicePrefixRepositoryInterface;
 use App\Repositories\InvoiceRepositoryInterface;
+use App\Repositories\PrescriptionRepositoryInterface;
 use App\Supports\Trait\BuildsInvoiceFormData;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
@@ -30,13 +31,16 @@ class ReceptionController extends Controller
 
     protected InvoiceRepositoryInterface $invoiceRepository;
     protected InvoicePrefixRepositoryInterface $prefixRepository;
+    protected PrescriptionRepositoryInterface $prescriptionRepository;
 
     public function __construct(
         InvoiceRepositoryInterface $invoiceRepository,
-        InvoicePrefixRepositoryInterface $prefixRepository
+        InvoicePrefixRepositoryInterface $prefixRepository,
+        PrescriptionRepositoryInterface $prescriptionRepository
     ) {
         $this->invoiceRepository = $invoiceRepository;
         $this->prefixRepository = $prefixRepository;
+        $this->prescriptionRepository = $prescriptionRepository;
     }
 
     /**
@@ -122,7 +126,7 @@ class ReceptionController extends Controller
     /**
      * Display the Visit Detail screen for a specific reception.
      */
-    public function show(Reception $reception): Response
+    public function show(Reception $reception, string $activeTab = 'service-product'): Response
     {
         authorizePermission('visit:view');
 
@@ -213,8 +217,13 @@ class ReceptionController extends Controller
             ->withQueryString();
 
         $appointmentStatusOptions = Appointment::statusLists()->toArray();
+        $visitAppointmentExists = Appointment::where('reception_id', $reception->id)->exists();
+        $prescriptions = $activeTab === 'prescription'
+            ? $this->prescriptionRepository->getDataTable($reception->id)
+            : null;
 
         return Inertia::render('Tenant/Visit/Show', array_merge([
+            'activeTab' => $activeTab,
             'reception' => $reception,
             'patientInfo' => $patientInfo,
             'invoiceExists' => !empty($reception->invoice_id),
@@ -222,10 +231,17 @@ class ReceptionController extends Controller
             'canEditInvoice' => $canEditInvoice && $invoice !== null,
             'canCreateInvoice' => $canCreateInvoice && $invoice === null,
             'canPayInvoice' => $canPayInvoice && $invoice !== null,
+            'prescriptions' => $prescriptions,
             'appointments' => $appointments,
+            'visitAppointmentExists' => $visitAppointmentExists,
             'appointmentStatuses' => $appointmentStatusOptions,
             'appointmentStatusConf' => Appointment::statusConf(),
-        ], $invoiceFormData))->table(function (InertiaTable $table) use ($appointmentStatusOptions) {
+        ], $invoiceFormData))->table(function (InertiaTable $table) use ($activeTab, $appointmentStatusOptions) {
+            if ($activeTab === 'prescription') {
+                $this->prescriptionRepository->columnsDataTable($table);
+                return;
+            }
+
             $table->perPageOptions(config('core.per_page_option') ?? [10, 15, 30, 50, 100]);
             $table->selectFilter(key: 'status', label: 'Status', options: $appointmentStatusOptions);
             $table->withGlobalSearch();
@@ -237,6 +253,38 @@ class ReceptionController extends Controller
             $table->column(key: 'duration', label: 'Duration');
             $table->column(key: 'description', label: 'Description');
         });
+    }
+
+    /**
+     * Display the Service/Product tab of the Visit Detail screen.
+     */
+    public function serviceProduct(Reception $reception): Response
+    {
+        return $this->show($reception, 'service-product');
+    }
+
+    /**
+     * Display the Prescription tab of the Visit Detail screen.
+     */
+    public function prescription(Reception $reception): Response
+    {
+        return $this->show($reception, 'prescription');
+    }
+
+    /**
+     * Display the Treatment Procedure tab of the Visit Detail screen.
+     */
+    public function treatmentProcedure(Reception $reception): Response
+    {
+        return $this->show($reception, 'treatment-procedure');
+    }
+
+    /**
+     * Display the Appointment tab of the Visit Detail screen.
+     */
+    public function appointment(Reception $reception): Response
+    {
+        return $this->show($reception, 'appointment');
     }
 
     /**

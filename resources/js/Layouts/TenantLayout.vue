@@ -230,6 +230,24 @@
               </svg>
               <span v-show="!isSidebarCollapsed">Prescription</span>
             </Link>
+
+            <!-- Appointment (Near Prescription) -->
+            <Link
+              v-if="can(['all', 'appointment:view', 'appointment:create'])"
+              :href="route('appointments.index')"
+              :class="[
+                'flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold transition-all',
+                route().current('appointments.*')
+                  ? 'bg-[#EBF3FE] text-[#0D63D6] border-l-4 border-[#0D63D6] font-bold shadow-xs'
+                  : 'text-slate-600 hover:text-[#0D63D6] hover:bg-slate-200/50'
+              ]"
+              :title="isSidebarCollapsed ? (tm('Appointment') || 'Appointment') : ''"
+            >
+              <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
+              <span v-show="!isSidebarCollapsed">{{ tm('Appointment') || 'Appointment' }}</span>
+            </Link>
           </div>
         </div>
 

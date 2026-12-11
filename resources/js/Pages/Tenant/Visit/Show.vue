@@ -76,13 +76,12 @@
       <section class="bg-white dark:bg-darker rounded-xl shadow-xs border border-slate-200 dark:border-slate-700 overflow-hidden">
         <div class="border-b border-gray-200 dark:border-gray-700 bg-gray-50/70 dark:bg-dark/60 px-4 sm:px-6">
           <nav class="-mb-px flex space-x-4 sm:space-x-8 overflow-x-auto" role="tablist" aria-label="Visit tabs">
-            <button
-              type="button"
+            <Link
+              :href="route('tenant.visits.service-product', reception.id)"
               role="tab"
-              :aria-selected="activeTab === 'invoice'"
-              @click="activeTab = 'invoice'"
+              :aria-selected="currentTab === 'service-product'"
               :class="[
-                activeTab === 'invoice'
+                currentTab === 'service-product'
                   ? 'border-primary text-primary font-bold'
                   : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-200',
                 'whitespace-nowrap py-4 px-1 border-b-2 text-sm transition-colors flex items-center gap-2 cursor-pointer'
@@ -92,15 +91,14 @@
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
               </svg>
               <span>{{ tm('Service')  }}/{{ tm('Product')  }}</span>
-            </button>
+            </Link>
 
-            <button
-              type="button"
+            <Link
+              :href="route('tenant.visits.prescription', reception.id)"
               role="tab"
-              :aria-selected="activeTab === 'prescription'"
-              @click="activeTab = 'prescription'"
+              :aria-selected="currentTab === 'prescription'"
               :class="[
-                activeTab === 'prescription'
+                currentTab === 'prescription'
                   ? 'border-primary text-primary font-bold'
                   : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-200',
                 'whitespace-nowrap py-4 px-1 border-b-2 text-sm transition-colors flex items-center gap-2 cursor-pointer'
@@ -110,15 +108,14 @@
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
               </svg>
               <span>{{ tm('Prescription') || 'Prescription' }}</span>
-            </button>
+            </Link>
 
-            <button
-              type="button"
+            <Link
+              :href="route('tenant.visits.treatment-procedure', reception.id)"
               role="tab"
-              :aria-selected="activeTab === 'treatment-procedure'"
-              @click="activeTab = 'treatment-procedure'"
+              :aria-selected="currentTab === 'treatment-procedure'"
               :class="[
-                activeTab === 'treatment-procedure'
+                currentTab === 'treatment-procedure'
                   ? 'border-primary text-primary font-bold'
                   : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-200',
                 'whitespace-nowrap py-4 px-1 border-b-2 text-sm transition-colors flex items-center gap-2 cursor-pointer'
@@ -128,15 +125,14 @@
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.196-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118L2.077 10.1c-.783-.57-.38-1.81.588-1.81h4.915a1 1 0 00.95-.69l1.519-4.674z" />
               </svg>
               <span>{{ tm('Treatment_Procedure') || 'Treatment Procedure' }}</span>
-            </button>
+            </Link>
 
-            <button
-              type="button"
+            <Link
+              :href="route('tenant.visits.appointment', reception.id)"
               role="tab"
-              :aria-selected="activeTab === 'appointment'"
-              @click="activeTab = 'appointment'"
+              :aria-selected="currentTab === 'appointment'"
               :class="[
-                activeTab === 'appointment'
+                currentTab === 'appointment'
                   ? 'border-primary text-primary font-bold'
                   : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-200',
                 'whitespace-nowrap py-4 px-1 border-b-2 text-sm transition-colors flex items-center gap-2 cursor-pointer'
@@ -146,12 +142,12 @@
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
               </svg>
               <span>{{ tm('Appointment') || 'Appointment' }}</span>
-            </button>
+            </Link>
           </nav>
         </div>
 
         <!-- Invoice tab (active by default) -->
-        <div v-show="activeTab === 'invoice'" class="p-4 sm:p-6" role="tabpanel">
+        <div v-show="currentTab === 'service-product'" class="p-4 sm:p-6" role="tabpanel">
           <div v-if="invoice && canPayInvoice" class="flex justify-end mb-3">
             <button
               type="button"
@@ -225,7 +221,7 @@
         </div>
 
         <!-- Prescription tab -->
-        <div v-show="activeTab === 'prescription'" class="p-4 sm:p-6" role="tabpanel">
+        <div v-show="currentTab === 'prescription'" class="p-4 sm:p-6" role="tabpanel">
           <div class="flex items-center justify-between mb-4">
             <h3 class="text-base font-bold text-slate-800 dark:text-white">
               {{ tm('Prescription') || 'Prescription' }}
@@ -242,10 +238,86 @@
               <span>{{ tm('Add_Prescription') || '+ Add Prescription' }}</span>
             </button>
           </div>
+
+          <Table v-if="currentTab === 'prescription' && prescriptions" :resource="prescriptions">
+            <!-- 1. Action Column (Print, Edit, Delete) -->
+            <template #cell(actions)="{ item: prescription }">
+              <div class="flex items-center gap-1.5">
+                <!-- Print Action -->
+                <Link
+                  :href="route('prescriptions.print', prescription.id)"
+                  class="inline-flex items-center gap-1 px-2 py-1 text-xs font-semibold text-slate-700 hover:text-blue-600 bg-slate-100 hover:bg-blue-50 dark:bg-slate-800 dark:text-slate-300 dark:hover:text-blue-400 rounded transition"
+                  title="Print Prescription"
+                >
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4H7v4a2 2 0 002 2zM7 9V5a2 2 0 012-2h6a2 2 0 012 2v4" />
+                  </svg>
+                  <span>{{ tm('Print') || 'Print' }}</span>
+                </Link>
+
+                <!-- Edit Action -->
+                <button
+                  v-if="can(['all', 'prescription:edit'])"
+                  type="button"
+                  @click="openEditPrescriptionModal(prescription)"
+                  class="inline-flex items-center gap-1 px-2 py-1 text-xs font-semibold text-indigo-700 hover:text-indigo-900 bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/40 dark:text-indigo-300 rounded transition cursor-pointer"
+                  title="Edit Prescription"
+                >
+                  <PencilAltIcon class="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
+                  <span>{{ tm('Edit') || 'Edit' }}</span>
+                </button>
+
+                <!-- Delete Action -->
+                <button
+                  v-if="can(['all', 'prescription:delete'])"
+                  type="button"
+                  @click="destroy(route('prescriptions.destroy', prescription.id))"
+                  class="inline-flex items-center gap-1 px-2 py-1 text-xs font-semibold text-red-700 hover:text-red-900 bg-red-50 hover:bg-red-100 dark:bg-red-950/40 dark:text-red-300 rounded transition cursor-pointer"
+                  title="Delete Prescription"
+                >
+                  <TrashIcon class="w-3.5 h-3.5 text-red-600 dark:text-red-400" />
+                  <span>{{ tm('Delete') || 'Delete' }}</span>
+                </button>
+              </div>
+            </template>
+
+            <!-- 2. ID Column -->
+            <template #cell(id)="{ item: prescription }">
+              <span class="font-mono text-xs font-bold text-slate-800 dark:text-slate-200">
+                #{{ prescription.id }}
+              </span>
+            </template>
+
+            <!-- 3. Patient Column -->
+            <template #cell(patient)="{ item: prescription }">
+              <div class="flex flex-col">
+                <span class="font-semibold text-slate-900 dark:text-slate-100 text-xs">
+                  {{ prescription.patient ? `${prescription.patient.firstname || ''} ${prescription.patient.lastname || ''}`.trim() : '-' }}
+                </span>
+                <span v-if="prescription.patient && prescription.patient.id_number" class="text-[11px] font-mono text-slate-500 dark:text-slate-400">
+                  ID: {{ prescription.patient.id_number }}
+                </span>
+              </div>
+            </template>
+
+            <!-- 4. Prescription Column (Information / Medicine Summary) -->
+            <template #cell(prescription)="{ item: prescription }">
+              <span class="text-xs text-slate-700 dark:text-slate-300 line-clamp-2 max-w-md font-khmer">
+                {{ prescription.summary || prescription.prescription || '-' }}
+              </span>
+            </template>
+
+            <!-- 5. Date Column -->
+            <template #cell(created_at)="{ item: prescription }">
+              <span class="text-xs text-slate-600 dark:text-slate-400 whitespace-nowrap">
+                {{ prescription.created_at ? new Date(prescription.created_at).toLocaleDateString() : '-' }}
+              </span>
+            </template>
+          </Table>
         </div>
 
         <!-- Treatment Procedure tab: tab only for now -->
-        <div v-show="activeTab === 'treatment-procedure'" class="p-6" role="tabpanel">
+        <div v-show="currentTab === 'treatment-procedure'" class="p-6" role="tabpanel">
           <div class="rounded-xl border border-dashed border-slate-300 dark:border-slate-600 bg-slate-50/60 dark:bg-slate-800/30 p-10 text-center">
             <svg class="w-10 h-10 mx-auto text-slate-300 dark:text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.196-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118L2.077 10.1c-.783-.57-.38-1.81.588-1.81h4.915a1 1 0 00.95-.69l1.519-4.674z" />
@@ -260,13 +332,13 @@
         </div>
 
         <!-- Appointment tab -->
-        <div v-show="activeTab === 'appointment'" class="p-4 sm:p-6" role="tabpanel">
+        <div v-show="currentTab === 'appointment'" class="p-4 sm:p-6" role="tabpanel">
           <div class="flex items-center justify-between mb-4">
             <h3 class="text-base font-bold text-slate-800 dark:text-white">
               {{ tm('Appointment') || 'Appointment' }}
             </h3>
             <button
-              v-if="can(['all', 'appointment:create'])"
+              v-if="can(['all', 'appointment:create']) && !visitAppointmentExists"
               type="button"
               @click="openCreateAppointmentModal"
               class="inline-flex items-center px-4 py-2 bg-primary hover:bg-primary-dark border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest focus:outline-none focus:ring focus:ring-primary shadow-sm transition cursor-pointer"
@@ -275,7 +347,7 @@
             </button>
           </div>
 
-          <Table v-if="appointments" :resource="appointments">
+          <Table v-if="currentTab === 'appointment' && appointments" :resource="appointments">
             <template #cell(actions)="{ item: appointment }">
               <div class="flex items-center gap-1.5">
                 <button
@@ -365,6 +437,7 @@
 
     <PrescriptionModal
       :show="showPrescriptionModal"
+      :prescription="selectedPrescription"
       :medicines="availableMedicines"
       :fixed-patient="patientInfo"
       :fixed-medical-history-id="invoice?.id || null"
@@ -408,6 +481,10 @@ export default {
     TrashIcon,
   },
   props: {
+    activeTab: {
+      type: String,
+      default: 'service-product',
+    },
     reception: {
       type: Object,
       required: true,
@@ -480,9 +557,17 @@ export default {
       type: Array,
       default: () => [],
     },
+    prescriptions: {
+      type: Object,
+      default: null,
+    },
     appointments: {
       type: Object,
       default: null,
+    },
+    visitAppointmentExists: {
+      type: Boolean,
+      default: false,
     },
     appointmentStatuses: {
       type: Object,
@@ -507,16 +592,19 @@ export default {
   },
   data() {
     return {
-      // Invoice must be active by default.
-      activeTab: 'invoice',
       showPaymentModal: false,
       showAppointmentModal: false,
       selectedAppointment: null,
       showPrescriptionModal: false,
+      selectedPrescription: null,
       localMedicines: [],
     }
   },
   computed: {
+    currentTab() {
+      const validTabs = ['service-product', 'prescription', 'treatment-procedure', 'appointment']
+      return validTabs.includes(this.activeTab) ? this.activeTab : 'service-product'
+    },
     // True when a VisitInvoiceForm will be rendered in the Invoice tab
     // (either the edit or the create variant). The Invoice Information
     // section is teleported into Patient Information, so its target
@@ -602,7 +690,7 @@ export default {
       if (str.includes(' ')) return str.split(' ')[0]
       return str
     },
-    async openPrescriptionModal() {
+    async ensureMedicinesLoaded() {
       if (!this.availableMedicines || this.availableMedicines.length === 0) {
         try {
           const res = await axios.get('/api/medicines')
@@ -611,14 +699,33 @@ export default {
           // silent fallback
         }
       }
+    },
+    async openPrescriptionModal() {
+      this.selectedPrescription = null
+      await this.ensureMedicinesLoaded()
+      this.showPrescriptionModal = true
+    },
+    async openEditPrescriptionModal(prescription) {
+      this.selectedPrescription = { ...prescription }
+      await this.ensureMedicinesLoaded()
       this.showPrescriptionModal = true
     },
     closePrescriptionModal() {
       this.showPrescriptionModal = false
+      this.selectedPrescription = null
     },
     onPrescriptionSaved() {
-      this.showPrescriptionModal = false
+      this.closePrescriptionModal()
+      this.$inertia.reload({ preserveScroll: true })
     },
   },
 }
 </script>
+
+<style scoped>
+@import url('https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&display=swap');
+
+.font-khmer {
+  font-family: 'Battambang', system-ui, sans-serif;
+}
+</style>

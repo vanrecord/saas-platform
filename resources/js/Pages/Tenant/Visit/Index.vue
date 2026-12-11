@@ -142,7 +142,7 @@ export default defineComponent({
         if (interactive) return
       }
 
-      this.$inertia.visit(route('tenant.visits.show', reception.id))
+      this.$inertia.visit(route('tenant.visits.service-product', reception.id))
     },
     formatDate(value) {
       if (!value) return '-'

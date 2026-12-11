@@ -18,7 +18,7 @@ class PrescriptionRepository extends BaseRepository implements PrescriptionRepos
              ->setRepositoryId('rinvex.repository.prescription');
     }
 
-    public function getDataTable()
+    public function getDataTable(?int $receptionId = null)
     {
         $globalSearch = AllowedFilter::callback('global', function ($query, $value) {
             if (is_array($value)) {
@@ -41,8 +41,14 @@ class PrescriptionRepository extends BaseRepository implements PrescriptionRepos
             });
         });
 
-        return QueryBuilder::for(Prescription::class)
-            ->with(['patient', 'prescriptionDetails.medicine', 'medicalHistory', 'user'])
+        $query = QueryBuilder::for(Prescription::class)
+            ->with(['patient', 'prescriptionDetails.medicine', 'medicalHistory', 'user']);
+
+        if ($receptionId !== null) {
+            $query->where('reception_id', $receptionId);
+        }
+
+        return $query
             ->defaultSort('-id')
             ->allowedSorts([
                 'id',

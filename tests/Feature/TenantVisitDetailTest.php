@@ -187,4 +187,25 @@ class TenantVisitDetailTest extends TestCase
 
         $response->assertSessionHasErrors('reception_id');
     }
+
+    public function test_visit_detail_tab_routes_activate_corresponding_tabs(): void
+    {
+        $tabs = [
+            'service-product',
+            'prescription',
+            'treatment-procedure',
+            'appointment',
+        ];
+
+        foreach ($tabs as $tab) {
+            $response = $this->actingAs($this->user, 'tenant')
+                ->get("http://dental.tenancy-core.test/visits/{$this->reception->id}/{$tab}");
+
+            $response->assertStatus(200)
+                ->assertInertia(fn ($page) => $page
+                    ->component('Tenant/Visit/Show')
+                    ->where('activeTab', $tab)
+                    ->where('patientInfo.name', 'Smoke Patient'));
+        }
+    }
 }

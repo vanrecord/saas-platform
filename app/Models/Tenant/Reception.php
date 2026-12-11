@@ -58,6 +58,11 @@ class Reception extends Model
         return $this->hasOne(IntakeForm::class, 'reception_id');
     }
 
+    public function appointment(): HasOne
+    {
+        return $this->hasOne(Appointment::class, 'reception_id');
+    }
+
     public function creator(): BelongsTo
     {
         return $this->belongsTo(UserTenant::class, 'created_by');

@@ -4,7 +4,7 @@ namespace App\Repositories;
 
 interface PrescriptionRepositoryInterface
 {
-    public function getDataTable();
+    public function getDataTable(?int $receptionId = null);
 
     public function columnsDataTable($table);
 

@@ -37,6 +37,28 @@
 
         <!-- Form Body -->
         <form @submit.prevent="submit" class="p-6 space-y-4">
+          <!-- Patient Select Box (Standalone mode when no receptionId) -->
+          <div v-if="!receptionId">
+            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1" for="appointment-patient-input">
+              {{ tm('Patient') || 'Patient' }} <span class="text-red-500">*</span>
+            </label>
+            <select
+              id="appointment-patient-input"
+              v-model="form.patient_id"
+              required
+              class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm text-[#152B45] focus:border-[#0D63D6] focus:ring-2 focus:ring-blue-100 focus:outline-none dark:bg-slate-800 dark:border-slate-600 dark:text-white transition"
+              :class="{ 'border-red-500 focus:border-red-500 focus:ring-red-100': form.errors.patient_id }"
+            >
+              <option value="">-- {{ tm('Select_Patient') || 'Select Patient' }} --</option>
+              <option v-for="p in patients" :key="p.id" :value="p.id">
+                {{ `${p.firstname || ''} ${p.lastname || ''}`.trim() || p.full_name || `Patient #${p.id}` }}{{ p.id_number ? ` (#${p.id_number})` : '' }}
+              </option>
+            </select>
+            <p v-if="form.errors.patient_id" class="mt-1 text-xs text-red-500">
+              {{ form.errors.patient_id }}
+            </p>
+          </div>
+
           <!-- Doctor & Status Row -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <!-- Doctor Select Box -->
@@ -196,7 +218,11 @@ export default defineComponent({
     },
     receptionId: {
       type: [Number, String],
-      required: true,
+      default: null,
+    },
+    patients: {
+      type: Array,
+      default: () => [],
     },
     appointment: {
       type: Object,
@@ -233,6 +259,7 @@ export default defineComponent({
     return {
       form: useForm({
         id: null,
+        patient_id: '',
         doctor_id: '',
         status: 0,
         title: '',
@@ -267,6 +294,7 @@ export default defineComponent({
       this.form.clearErrors()
       if (this.appointment) {
         this.form.id = this.appointment.id || null
+        this.form.patient_id = this.appointment.patient_id || ''
         this.form.doctor_id = this.appointment.doctor_id || ''
         this.form.status = this.appointment.status !== undefined && this.appointment.status !== null
           ? Number(this.appointment.status)
@@ -280,6 +308,7 @@ export default defineComponent({
       } else {
         this.form.reset()
         this.form.id = null
+        this.form.patient_id = ''
         this.form.doctor_id = this.defaultDoctorId || ''
         this.form.status = 0
         this.form.title = ''
@@ -304,7 +333,11 @@ export default defineComponent({
     },
     submit() {
       if (this.isEditing) {
-        this.form.put(route('tenant.visits.appointments.update', [this.receptionId, this.form.id]), {
+        const updateUrl = this.receptionId
+          ? route('tenant.visits.appointments.update', [this.receptionId, this.form.id])
+          : route('appointments.update', this.form.id)
+
+        this.form.put(updateUrl, {
           preserveScroll: true,
           onSuccess: () => {
             this.toast.success(this.tm('Appointment_updated_successfully') || 'Appointment updated successfully.')
@@ -319,7 +352,11 @@ export default defineComponent({
           },
         })
       } else {
-        this.form.post(route('tenant.visits.appointments.store', this.receptionId), {
+        const storeUrl = this.receptionId
+          ? route('tenant.visits.appointments.store', this.receptionId)
+          : route('appointments.store')
+
+        this.form.post(storeUrl, {
           preserveScroll: true,
           onSuccess: () => {
             this.toast.success(this.tm('Appointment_created_successfully') || 'Appointment created successfully.')

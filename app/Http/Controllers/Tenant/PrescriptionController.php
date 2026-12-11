@@ -215,11 +215,11 @@ class PrescriptionController extends Controller
 
             DB::commit();
 
-            return redirect()->route('prescriptions.index')
+            return redirect()->back()
                 ->with('success', 'Prescription deleted successfully.');
         } catch (\Throwable $e) {
             DB::rollBack();
-            return redirect()->route('prescriptions.index')
+            return redirect()->back()
                 ->with('error', 'Failed to delete prescription: ' . $e->getMessage());
         }
     }
@@ -291,7 +291,7 @@ class PrescriptionController extends Controller
         $histories = MedicalHistory::where('patient_id', $patientId)
             ->orderByDesc('date')
             ->orderByDesc('id')
-            ->get(['id', 'invoice_number', 'date', 'status', 'prefix_invoice', 'invoice_id'])
+            ->get(['id', 'date', 'status', 'prefix_invoice', 'invoice_id', 'prefix_format', 'invoice_num_year_series'])
             ->map(function ($mh) {
                 $label = $mh->invoice_number_formatted ?: ('Invoice #' . $mh->id);
                 $date = $mh->date ? Carbon::parse($mh->date)->format('Y-m-d') : '';

@@ -1135,7 +1135,9 @@ const langEn = {
     Create_Appointment:"Create Appointment",
     Duration:"Duration",
     Title:'Title',
-    "Invoice_No":"Invoice No."
+    "Invoice_No":"Invoice No.",
+    Select_Doctor:"Select Doctor",
+    Filter:"Filter"
 };
 
 export default langEn;

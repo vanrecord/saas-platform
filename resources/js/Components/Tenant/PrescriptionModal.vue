@@ -696,6 +696,17 @@ export default defineComponent({
       try {
         const res = await axios.get(route('prescriptions.patient-histories', patientId))
         this.patientHistories = res.data || []
+        if (
+          this.isEditing &&
+          this.prescription?.medical_history_id &&
+          Number(this.form.patient_id) === Number(this.prescription.patient_id)
+        ) {
+          const targetId = Number(this.prescription.medical_history_id)
+          const match = this.patientHistories.find((mh) => Number(mh.id) === targetId)
+          if (match) {
+            this.form.medical_history_id = match.id
+          }
+        }
       } catch (e) {
         this.patientHistories = []
       }
