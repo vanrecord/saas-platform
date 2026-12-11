@@ -148,19 +148,6 @@
 
         <!-- Invoice tab (active by default) -->
         <div v-show="currentTab === 'service-product'" class="p-4 sm:p-6" role="tabpanel">
-          <div v-if="invoice && canPayInvoice" class="flex justify-end mb-3">
-            <button
-              type="button"
-              @click="showPaymentModal = true"
-              class="inline-flex items-center gap-1.5 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg shadow-2xs transition"
-            >
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
-              </svg>
-              <span>Pay / Transactions</span>
-            </button>
-          </div>
-
           <!-- Existing invoice: reuse the existing Edit Invoice form -->
           <VisitInvoiceForm
             v-if="invoice && canEditInvoice"

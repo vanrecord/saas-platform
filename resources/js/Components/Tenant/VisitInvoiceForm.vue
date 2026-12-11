@@ -9,22 +9,8 @@
         </span>
       </h2>
       <div class="flex items-center space-x-2">
-        <BackButton :url="route('invoices.index')">
-          {{ tm('Cancel') || 'Cancel' }}
-        </BackButton>
-        <a
-          v-if="isEdit && (form.id || invoice.id)"
-          :href="route('invoices.print', form.id || invoice.id)"
-          target="_blank"
-          class="inline-flex items-center gap-1.5 px-4 py-2 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 text-xs font-bold rounded-lg shadow-2xs transition"
-        >
-          <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4H7v4a2 2 0 002 2zM7 9V5a2 2 0 012-2h6a2 2 0 012 2v4" />
-          </svg>
-          <span>{{ tm('Print_Invoice') || 'Print Invoice' }}</span>
-        </a>
         <SaveButton :loading="form.processing" @submit="submit">
-          {{ form.processing ? (tm('Saving') || 'Saving...') : (isEdit ? (tm('Update_Invoice') || 'Update Invoice') : (tm('Save_Invoice') || 'Save Invoice')) }}
+          {{ form.processing ? (tm('Saving') || 'Saving...') : (tm('Save')) }}
         </SaveButton>
       </div>
     </div>
@@ -144,37 +130,6 @@
               input-class="py-1 px-2 text-xs"
             />
           </div>
-
-          <!-- Exchange Rate -->
-          <div class="flex items-center space-x-1.5 bg-slate-50 dark:bg-slate-800 px-2.5 py-1 rounded border border-slate-200 dark:border-slate-700">
-            <span class="text-xs text-slate-500 font-semibold whitespace-nowrap">1$ =</span>
-            <input
-              type="number"
-              step="any"
-              v-model="form.rate"
-              class="text-xs py-1 px-2 w-20 border border-slate-300 rounded bg-white dark:bg-slate-700 dark:border-slate-600 dark:text-white text-right font-mono"
-            />
-            <span class="text-xs text-slate-600 font-bold">៛</span>
-          </div>
-
-          <!-- Overall Discount -->
-          <div class="flex items-center space-x-1.5 bg-slate-50 dark:bg-slate-800 px-2.5 py-1 rounded border border-slate-200 dark:border-slate-700">
-            <span class="text-xs text-slate-500 font-semibold whitespace-nowrap">Discount</span>
-            <input
-              type="number"
-              step="any"
-              min="0"
-              v-model="form.discount_invoice"
-              class="text-xs py-1 px-2 w-16 border border-slate-300 rounded bg-white dark:bg-slate-700 dark:border-slate-600 dark:text-white text-right font-mono"
-            />
-            <select
-              v-model="form.discount_inv_as"
-              class="text-xs py-1 px-2 border border-slate-300 rounded bg-white dark:bg-slate-700 dark:border-slate-600 dark:text-white"
-            >
-              <option value="%">%</option>
-              <option value="$">$</option>
-            </select>
-          </div>
         </div>
       </div>
 
@@ -187,11 +142,6 @@
               <th class="py-2.5 px-3 min-w-[200px]">Service</th>
               <th class="py-2.5 px-3 min-w-[160px]">Treatment teeth</th>
               <th class="py-2.5 px-3 w-20 text-center">Quantity</th>
-              <th class="py-2.5 px-3 w-24 text-right">Fee ($)</th>
-              <!-- Highlighted Cost header in orange matching screenshot -->
-              <th class="py-2.5 px-3 w-24 text-right bg-[#FF8C5A] text-white">Cost</th>
-              <th class="py-2.5 px-3 w-32 text-center">Discount</th>
-              <th class="py-2.5 px-3 w-28 text-right">Amount ($)</th>
               <th class="py-2.5 px-3 w-16 text-center">Action</th>
             </tr>
           </thead>
@@ -237,7 +187,7 @@
                   >
                     <option value="">-- Choose Service --</option>
                     <option v-for="s in services" :key="s.id" :value="s.id">
-                      {{ s.name }} (${{ s.price || 0 }})
+                      {{ s.name }}
                     </option>
                   </select>
                   <select
@@ -298,53 +248,6 @@
                 />
               </td>
 
-              <!-- 5. Fee ($) -->
-              <td class="py-2 px-3">
-                <input
-                  type="number"
-                  step="any"
-                  min="0"
-                  v-model.number="row.unit_price"
-                  class="w-full text-xs py-1 px-1.5 border border-slate-300 rounded text-right font-mono bg-white dark:bg-slate-800 dark:border-slate-600 dark:text-white"
-                />
-              </td>
-
-              <!-- 6. Cost (orange tint) -->
-              <td class="py-2 px-3 bg-amber-50/40 dark:bg-amber-900/10">
-                <input
-                  type="number"
-                  step="any"
-                  min="0"
-                  v-model.number="row.cost"
-                  class="w-full text-xs py-1 px-1.5 border border-amber-300 rounded text-right font-mono bg-white dark:bg-slate-800 dark:border-slate-600 dark:text-white"
-                />
-              </td>
-
-              <!-- 7. Discount -->
-              <td class="py-2 px-3">
-                <div class="flex items-center space-x-1">
-                  <input
-                    type="number"
-                    step="any"
-                    min="0"
-                    v-model.number="row.discount"
-                    class="w-16 text-xs py-1 px-1 border border-slate-300 rounded text-right font-mono bg-white dark:bg-slate-800 dark:border-slate-600 dark:text-white"
-                  />
-                  <select
-                    v-model="row.discount_as"
-                    class="text-xs py-1 px-1 border border-slate-300 rounded bg-white dark:bg-slate-800 dark:border-slate-600 dark:text-white"
-                  >
-                    <option value="%">%</option>
-                    <option value="$">$</option>
-                  </select>
-                </div>
-              </td>
-
-              <!-- 8. Amount ($) -->
-              <td class="py-2 px-3 text-right font-mono font-bold text-slate-800 dark:text-slate-200">
-                ${{ calculateRowAmount(row).toFixed(2) }}
-              </td>
-
               <!-- 9. Action -->
               <td class="py-2 px-3 text-center">
                 <button
@@ -362,67 +265,12 @@
 
             <!-- Empty Row Hint -->
             <tr v-if="!form.items || !form.items.length">
-              <td colspan="9" class="py-8 text-center text-slate-400">
+              <td colspan="5" class="py-8 text-center text-slate-400">
                 No items added yet. Click <span class="text-emerald-600 font-bold">+ Service</span> or <span class="text-blue-600 font-bold">+ Product</span> above to add rows.
               </td>
             </tr>
           </tbody>
         </table>
-      </div>
-
-      <!-- 7. Financial Summary Table (Right Aligned, Follows Uploaded Screenshot) -->
-      <div class="flex justify-end mt-4 border-t border-slate-200 dark:border-slate-700 pt-4">
-        <div class="w-full sm:w-80 md:w-96 text-xs">
-          <div class="border border-slate-200 dark:border-slate-700 rounded-lg overflow-hidden shadow-2xs divide-y divide-slate-100 dark:divide-slate-700">
-            <!-- 1. Total ($) -->
-            <div class="flex items-center justify-between px-4 py-2 bg-white dark:bg-slate-800 font-medium">
-              <span class="text-slate-600 dark:text-slate-300">Total($)</span>
-              <span class="font-mono font-bold text-slate-800 dark:text-white">
-                {{ totals.totalUsd.toFixed(2) }}
-              </span>
-            </div>
-
-            <!-- 2. Paid to date ($) -->
-            <div class="flex items-center justify-between px-4 py-2 bg-white dark:bg-slate-800 font-medium">
-              <span class="text-slate-600 dark:text-slate-300">Paid to date($)</span>
-              <span class="font-mono text-slate-800 dark:text-white">
-                {{ totals.paidUsd.toFixed(2) }}
-              </span>
-            </div>
-
-            <!-- 3. Paid to date (៛) -->
-            <div class="flex items-center justify-between px-4 py-2 bg-white dark:bg-slate-800 font-medium">
-              <span class="text-slate-600 dark:text-slate-300">Paid to date(៛)</span>
-              <span class="font-mono text-slate-800 dark:text-white">
-                {{ Math.round(totals.paidKh).toLocaleString() }}
-              </span>
-            </div>
-
-            <!-- 4. Refunded ($) -->
-            <div class="flex items-center justify-between px-4 py-2 bg-white dark:bg-slate-800 font-medium">
-              <span class="text-slate-600 dark:text-slate-300">Refunded($)</span>
-              <span class="font-mono text-slate-800 dark:text-white">
-                {{ totals.refundedUsd.toFixed(2) }}
-              </span>
-            </div>
-
-            <!-- 5. Balance ($) - Highlighted in Blue as in Screenshot -->
-            <div class="flex items-center justify-between px-4 py-2 bg-[#8da5e0] text-white font-bold">
-              <span>Balance($)</span>
-              <span class="font-mono text-sm">
-                {{ totals.balanceUsd.toFixed(2) }}
-              </span>
-            </div>
-
-            <!-- 6. Balance (៛) -->
-            <div class="flex items-center justify-between px-4 py-2 bg-white dark:bg-slate-800 font-medium">
-              <span class="text-slate-600 dark:text-slate-300">Balance(៛)</span>
-              <span class="font-mono text-slate-800 dark:text-white">
-                {{ Math.round(totals.balanceKh).toLocaleString() }}
-              </span>
-            </div>
-          </div>
-        </div>
       </div>
     </div>
 
@@ -1026,22 +874,8 @@
 
     <!-- Bottom Actions -->
     <div class="flex items-center justify-end space-x-3 pt-4">
-      <BackButton :url="route('invoices.index')">
-        {{ tm('Cancel') || 'Cancel' }}
-      </BackButton>
-      <a
-        v-if="isEdit && (form.id || invoice.id)"
-        :href="route('invoices.print', form.id || invoice.id)"
-        target="_blank"
-        class="inline-flex items-center gap-1.5 px-4 py-2 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 text-xs font-bold rounded-lg shadow-2xs transition"
-      >
-        <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4H7v4a2 2 0 002 2zM7 9V5a2 2 0 012-2h6a2 2 0 012 2v4" />
-        </svg>
-        <span>{{ tm('Print_Invoice') || 'Print Invoice' }}</span>
-      </a>
       <SaveButton :loading="form.processing" @submit="submit">
-        {{ form.processing ? (tm('Saving') || 'Saving...') : (isEdit ? (tm('Update_Invoice') || 'Update Invoice') : (tm('Save_Invoice') || 'Save Invoice')) }}
+        {{ form.processing ? (tm('Saving') || 'Saving...') : (tm('Save')) }}
       </SaveButton>
     </div>
   </form>

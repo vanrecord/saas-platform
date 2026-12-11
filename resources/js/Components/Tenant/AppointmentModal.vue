@@ -37,8 +37,8 @@
 
         <!-- Form Body -->
         <form @submit.prevent="submit" class="p-6 space-y-4">
-          <!-- Patient Select Box (Standalone mode when no receptionId) -->
-          <div v-if="!receptionId">
+          <!-- Patient Select Box (Standalone mode when no receptionId and not hidden) -->
+          <div v-if="!receptionId && !hidePatientSelect">
             <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1" for="appointment-patient-input">
               {{ tm('Patient') || 'Patient' }} <span class="text-red-500">*</span>
             </label>
@@ -245,6 +245,22 @@ export default defineComponent({
       type: [Number, String],
       default: '',
     },
+    fixedPatientId: {
+      type: [Number, String],
+      default: null,
+    },
+    fixedMedicalHistoryId: {
+      type: [Number, String],
+      default: null,
+    },
+    fixedReceptionId: {
+      type: [Number, String],
+      default: null,
+    },
+    hidePatientSelect: {
+      type: Boolean,
+      default: false,
+    },
   },
   emits: ['close', 'saved'],
   setup() {
@@ -266,6 +282,8 @@ export default defineComponent({
         start: '',
         duration: 10,
         description: '',
+        medical_history_id: null,
+        reception_id: null,
       }),
     }
   },
@@ -308,13 +326,15 @@ export default defineComponent({
       } else {
         this.form.reset()
         this.form.id = null
-        this.form.patient_id = ''
+        this.form.patient_id = this.fixedPatientId || ''
         this.form.doctor_id = this.defaultDoctorId || ''
         this.form.status = 0
         this.form.title = ''
         this.form.start = new Date().toISOString().split('T')[0]
         this.form.duration = 10
         this.form.description = ''
+        this.form.medical_history_id = this.fixedMedicalHistoryId || null
+        this.form.reception_id = this.fixedReceptionId || null
       }
     },
     formatDateForInput(val) {

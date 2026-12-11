@@ -49,6 +49,7 @@
         :products="products"
         :conditions="conditions"
         :medicines="medicines"
+        :appointment-statuses="appointmentStatuses"
       />
     </div>
   </TenantLayout>
@@ -82,6 +83,10 @@ export default {
     medicines: {
       type: Array,
       default: () => [],
+    },
+    appointmentStatuses: {
+      type: Object,
+      default: () => ({}),
     },
   },
 };

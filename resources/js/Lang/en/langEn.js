@@ -1130,6 +1130,7 @@ const langEn = {
     Search_patient_placeholder: "Search patient (min 2 chars)...",
     Visit:'Visit',
     Appointment:'Appointment',
+    Add_Appointment:"Add Appointment",
     Treatment_Procedure:"Treatment Procedure",
     Edit_Appointment:"Edit Appointment",
     Create_Appointment:"Create Appointment",

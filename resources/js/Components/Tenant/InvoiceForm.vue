@@ -253,16 +253,29 @@
     <div class="bg-white dark:bg-darker rounded-xl shadow-xs border border-slate-200 dark:border-slate-700 p-5">
       <!-- Row above group div button add service (Edit Invoice only) -->
       <div v-if="isEdit" class="flex items-center justify-between pb-3 mb-3 border-b border-slate-200 dark:border-slate-700">
-        <button
-          type="button"
-          @click="openPrescriptionModal"
-          class="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-[#00c0ef] hover:bg-[#00acd6] text-white text-xs font-bold rounded shadow-xs transition cursor-pointer"
-        >
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
-          </svg>
-          <span>{{ tm('Add_Prescription') || '+ Add Prescription' }}</span>
-        </button>
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            @click="openPrescriptionModal"
+            class="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-[#00c0ef] hover:bg-[#00acd6] text-white text-xs font-bold rounded shadow-xs transition cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+            </svg>
+            <span>{{ tm('Add_Prescription') || '+ Add Prescription' }}</span>
+          </button>
+
+          <button
+            type="button"
+            @click="openAppointmentModal"
+            class="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-[#0D63D6] hover:bg-[#0b54b6] text-white text-xs font-bold rounded shadow-xs transition cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
+            <span>{{ tm('Add_Appointment') || 'Add Appointment' }}</span>
+          </button>
+        </div>
       </div>
 
       <!-- 6.1 Top Control Bar -->
@@ -393,7 +406,7 @@
                   >
                     <option value="">-- Choose Service --</option>
                     <option v-for="s in services" :key="s.id" :value="s.id">
-                      {{ s.name }} (${{ s.price || 0 }})
+                      {{ s.name }}
                     </option>
                   </select>
                   <select
@@ -1213,6 +1226,22 @@
       @close="closePrescriptionModal"
       @saved="onPrescriptionSaved"
     />
+
+    <!-- Add Appointment Modal -->
+    <AppointmentModal
+      v-if="isEdit"
+      :show="showAppointmentModal"
+      :doctors="doctors"
+      :patients="patients"
+      :statuses="resolvedAppointmentStatuses"
+      :default-doctor-id="form.doctor_id || invoice?.doctor_id || ''"
+      :fixed-patient-id="currentPatientObject?.id || form.patient_id || invoice?.patient_id || null"
+      :fixed-medical-history-id="invoice?.id || null"
+      :fixed-reception-id="lastReceptionId"
+      :hide-patient-select="Boolean(currentPatientObject?.id || form.patient_id || invoice?.patient_id)"
+      @close="closeAppointmentModal"
+      @saved="onAppointmentSaved"
+    />
   </form>
 </template>
 
@@ -1222,6 +1251,7 @@ import SaveButton from "@/Components/Button/Save.vue";
 import BackButton from "@/Components/Button/Back.vue";
 import DateInput from "@/Components/Forms/DateInput.vue";
 import PrescriptionModal from "@/Components/Tenant/PrescriptionModal.vue";
+import AppointmentModal from "@/Components/Tenant/AppointmentModal.vue";
 import TextareaInput from "@/Components/Form/TextareaInput.vue";
 import axios from "axios";
 
@@ -1231,6 +1261,7 @@ export default {
     BackButton,
     DateInput,
     PrescriptionModal,
+    AppointmentModal,
     TextareaInput,
   },
   props: {
@@ -1277,6 +1308,10 @@ export default {
     medicines: {
       type: Array,
       default: () => [],
+    },
+    appointmentStatuses: {
+      type: Object,
+      default: () => ({}),
     },
   },
   data() {
@@ -1328,6 +1363,7 @@ export default {
     return {
       isEdit,
       showPrescriptionModal: false,
+      showAppointmentModal: false,
       localMedicines: [],
       selectedPatient: null,
       patientSearchQuery: "",
@@ -1427,6 +1463,28 @@ export default {
         return this.patients.find((p) => p.id === this.form.patient_id) || null;
       }
       return null;
+    },
+    lastReceptionId() {
+      const receptions = this.invoice?.receptions;
+      if (!Array.isArray(receptions) || receptions.length === 0) {
+        return null;
+      }
+      const maxId = receptions.reduce((max, reception) => {
+        const id = Number(reception?.id || 0);
+        return id > max ? id : max;
+      }, 0);
+      return maxId || null;
+    },
+    resolvedAppointmentStatuses() {
+      if (this.appointmentStatuses && Object.keys(this.appointmentStatuses).length > 0) {
+        return this.appointmentStatuses;
+      }
+      return {
+        0: "Requested",
+        1: "Scheduled",
+        2: "Completed",
+        3: "Canceled",
+      };
     },
     conditionList() {
       if (this.conditions && this.conditions.length > 0) {
@@ -2062,6 +2120,15 @@ export default {
     },
     onPrescriptionSaved() {
       this.showPrescriptionModal = false;
+    },
+    openAppointmentModal() {
+      this.showAppointmentModal = true;
+    },
+    closeAppointmentModal() {
+      this.showAppointmentModal = false;
+    },
+    onAppointmentSaved() {
+      this.showAppointmentModal = false;
     },
   },
 };

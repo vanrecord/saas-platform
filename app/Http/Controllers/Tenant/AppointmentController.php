@@ -130,8 +130,25 @@ class AppointmentController extends Controller
 
         $validated = $this->validateAppointment($request, true);
 
+        $medicalHistoryId = !empty($validated['medical_history_id'])
+            ? (int) $validated['medical_history_id']
+            : null;
+
+        $receptionId = !empty($validated['reception_id'])
+            ? (int) $validated['reception_id']
+            : null;
+
+        if ($medicalHistoryId) {
+            $latestReceptionId = Reception::where('invoice_id', $medicalHistoryId)
+                ->orderByDesc('id')
+                ->value('id');
+            $receptionId = $latestReceptionId ? (int) $latestReceptionId : null;
+        }
+
         Appointment::create($this->buildAppointmentAttributes($validated, [
             'patient_id' => (int) $validated['patient_id'],
+            'medical_history_id' => $medicalHistoryId,
+            'reception_id' => $receptionId,
         ]));
 
         return redirect()->back()->with('success', 'Appointment created successfully.');
@@ -261,6 +278,8 @@ class AppointmentController extends Controller
             'start' => ['required', 'date'],
             'duration' => ['nullable', 'integer', 'min:0'],
             'description' => ['nullable', 'string'],
+            'medical_history_id' => ['nullable', 'integer', 'exists:medical_histories,id'],
+            'reception_id' => ['nullable', 'integer', 'exists:receptions,id'],
         ];
 
         if ($requirePatient) {

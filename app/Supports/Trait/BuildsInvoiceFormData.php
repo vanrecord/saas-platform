@@ -2,6 +2,7 @@
 
 namespace App\Supports\Trait;
 
+use App\Models\Tenant\Appointment;
 use App\Models\Tenant\DentalCondition;
 use App\Models\Tenant\Doctor;
 use App\Models\Tenant\MedicalHistory;
@@ -91,6 +92,7 @@ trait BuildsInvoiceFormData
             'products' => $products,
             'conditions' => $conditions,
             'medicines' => $medicines,
+            'appointmentStatuses' => Appointment::statusLists()->toArray(),
         ];
 
         if ($invoice) {
