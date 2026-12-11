@@ -16,6 +16,7 @@ class PrescriptionRequest extends FormRequest
         return [
             'patient_id' => ['required', 'integer', 'exists:patients,id'],
             'medical_history_id' => ['nullable', 'integer'],
+            'reception_id' => ['nullable', 'integer', 'exists:receptions,id'],
             'prescription' => ['nullable', 'string'],
             'details' => ['required', 'array', 'min:1'],
             'details.*.medicine_id' => ['required', 'integer', 'exists:medicines,id'],

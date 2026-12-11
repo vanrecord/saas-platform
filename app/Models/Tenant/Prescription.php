@@ -19,12 +19,14 @@ class Prescription extends Model
         'prescription',
         'user_id',
         'medical_history_id',
+        'reception_id'
     ];
 
     protected $casts = [
         'patient_id' => 'integer',
         'user_id' => 'integer',
         'medical_history_id' => 'integer',
+        'reception_id' => 'integer',
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
     ];
@@ -43,6 +45,11 @@ class Prescription extends Model
     public function medicalHistory(): BelongsTo
     {
         return $this->belongsTo(MedicalHistory::class, 'medical_history_id');
+    }
+
+    public function reception(): BelongsTo
+    {
+        return $this->belongsTo(Reception::class, 'reception_id');
     }
 
     public function user(): BelongsTo

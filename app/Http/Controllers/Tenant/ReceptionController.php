@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Tenant;
 
 use App\Http\Controllers\Controller;
+use App\Models\Tenant\Appointment;
 use App\Models\Tenant\Doctor;
 use App\Models\Tenant\MedicalHistory;
 use App\Models\Tenant\Patient;
@@ -173,8 +174,45 @@ class ReceptionController extends Controller
         } elseif (!$invoice && $canCreateInvoice) {
             $invoiceFormData = $this->buildInvoiceFormData();
         } else {
-            $invoiceFormData = [];
+            $invoiceFormData = [
+                'doctors' => Doctor::with('user.profile')->get()->map(function ($d) {
+                    return [
+                        'id' => $d->id,
+                        'name' => $d->full_name ?: ($d->user?->name ?? 'Doctor #' . $d->id),
+                    ];
+                }),
+            ];
         }
+
+        $appointmentGlobalSearch = AllowedFilter::callback('global', function ($query, $value) {
+            if (is_array($value)) {
+                $value = implode(',', $value);
+            }
+            $term = mb_strtolower(trim((string) $value), 'UTF-8');
+
+            $query->where(function ($q) use ($term) {
+                $q->whereRaw('LOWER(COALESCE(title, \'\')) LIKE ?', ["%{$term}%"])
+                    ->orWhereRaw('LOWER(COALESCE(description, \'\')) LIKE ?', ["%{$term}%"])
+                    ->orWhereHas('doctor.user', function ($dQuery) use ($term) {
+                        $dQuery->whereRaw('LOWER(COALESCE(name, \'\')) LIKE ?', ["%{$term}%"]);
+                    });
+            });
+        });
+
+        $appointments = QueryBuilder::for(Appointment::class)
+            ->where('patient_id', $reception->patient_id)
+            ->with(['doctor.user.profile', 'doctor.profile'])
+            ->defaultSort('-start', '-id')
+            ->allowedSorts(['id', 'title', 'start', 'status'])
+            ->allowedFilters([
+                'title',
+                'status',
+                $appointmentGlobalSearch,
+            ])
+            ->paginate()
+            ->withQueryString();
+
+        $appointmentStatusOptions = Appointment::statusLists()->toArray();
 
         return Inertia::render('Tenant/Visit/Show', array_merge([
             'reception' => $reception,
@@ -184,7 +222,21 @@ class ReceptionController extends Controller
             'canEditInvoice' => $canEditInvoice && $invoice !== null,
             'canCreateInvoice' => $canCreateInvoice && $invoice === null,
             'canPayInvoice' => $canPayInvoice && $invoice !== null,
-        ], $invoiceFormData));
+            'appointments' => $appointments,
+            'appointmentStatuses' => $appointmentStatusOptions,
+            'appointmentStatusConf' => Appointment::statusConf(),
+        ], $invoiceFormData))->table(function (InertiaTable $table) use ($appointmentStatusOptions) {
+            $table->perPageOptions(config('core.per_page_option') ?? [10, 15, 30, 50, 100]);
+            $table->selectFilter(key: 'status', label: 'Status', options: $appointmentStatusOptions);
+            $table->withGlobalSearch();
+            $table->column(key: 'actions', label: 'Action');
+            $table->column(key: 'doctor', label: 'Doctor');
+            $table->column(key: 'status', label: 'Status', sortable: true);
+            $table->column(key: 'title', label: 'Title', sortable: true);
+            $table->column(key: 'start', label: 'Start', sortable: true);
+            $table->column(key: 'duration', label: 'Duration');
+            $table->column(key: 'description', label: 'Description');
+        });
     }
 
     /**

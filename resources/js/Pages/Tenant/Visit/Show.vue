@@ -91,7 +91,25 @@
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
               </svg>
-              <span>{{ tm('Invoice') || 'Invoice' }}</span>
+              <span>{{ tm('Service')  }}/{{ tm('Product')  }}</span>
+            </button>
+
+            <button
+              type="button"
+              role="tab"
+              :aria-selected="activeTab === 'prescription'"
+              @click="activeTab = 'prescription'"
+              :class="[
+                activeTab === 'prescription'
+                  ? 'border-primary text-primary font-bold'
+                  : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-200',
+                'whitespace-nowrap py-4 px-1 border-b-2 text-sm transition-colors flex items-center gap-2 cursor-pointer'
+              ]"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
+              </svg>
+              <span>{{ tm('Prescription') || 'Prescription' }}</span>
             </button>
 
             <button
@@ -206,6 +224,26 @@
           </div>
         </div>
 
+        <!-- Prescription tab -->
+        <div v-show="activeTab === 'prescription'" class="p-4 sm:p-6" role="tabpanel">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-base font-bold text-slate-800 dark:text-white">
+              {{ tm('Prescription') || 'Prescription' }}
+            </h3>
+            <button
+              v-if="can(['all', 'prescription:create'])"
+              type="button"
+              @click="openPrescriptionModal"
+              class="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-[#00c0ef] hover:bg-[#00acd6] text-white text-xs font-bold rounded shadow-xs transition cursor-pointer"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+              </svg>
+              <span>{{ tm('Add_Prescription') || '+ Add Prescription' }}</span>
+            </button>
+          </div>
+        </div>
+
         <!-- Treatment Procedure tab: tab only for now -->
         <div v-show="activeTab === 'treatment-procedure'" class="p-6" role="tabpanel">
           <div class="rounded-xl border border-dashed border-slate-300 dark:border-slate-600 bg-slate-50/60 dark:bg-slate-800/30 p-10 text-center">
@@ -221,19 +259,88 @@
           </div>
         </div>
 
-        <!-- Appointment tab: tab only for now -->
-        <div v-show="activeTab === 'appointment'" class="p-6" role="tabpanel">
-          <div class="rounded-xl border border-dashed border-slate-300 dark:border-slate-600 bg-slate-50/60 dark:bg-slate-800/30 p-10 text-center">
-            <svg class="w-10 h-10 mx-auto text-slate-300 dark:text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-            </svg>
-            <h3 class="mt-3 text-sm font-bold text-slate-700 dark:text-slate-200">
+        <!-- Appointment tab -->
+        <div v-show="activeTab === 'appointment'" class="p-4 sm:p-6" role="tabpanel">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-base font-bold text-slate-800 dark:text-white">
               {{ tm('Appointment') || 'Appointment' }}
             </h3>
-            <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
-              This tab is reserved for the future appointment workflow.
-            </p>
+            <button
+              v-if="can(['all', 'appointment:create'])"
+              type="button"
+              @click="openCreateAppointmentModal"
+              class="inline-flex items-center px-4 py-2 bg-primary hover:bg-primary-dark border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest focus:outline-none focus:ring focus:ring-primary shadow-sm transition cursor-pointer"
+            >
+              + {{ tm('Create_Appointment') || 'Create Appointment' }}
+            </button>
           </div>
+
+          <Table v-if="appointments" :resource="appointments">
+            <template #cell(actions)="{ item: appointment }">
+              <div class="flex items-center gap-1.5">
+                <button
+                  v-if="can(['all', 'appointment:edit'])"
+                  type="button"
+                  @click="openEditAppointmentModal(appointment)"
+                  class="inline-flex items-center gap-1 px-2 py-1 text-xs font-semibold text-indigo-700 hover:text-indigo-900 bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/40 dark:text-indigo-300 rounded transition cursor-pointer"
+                  title="Edit Appointment"
+                >
+                  <PencilAltIcon class="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
+                  <span>{{ tm('Edit') || 'Edit' }}</span>
+                </button>
+
+                <button
+                  v-if="can(['all', 'appointment:delete'])"
+                  type="button"
+                  @click="destroy(route('tenant.visits.appointments.destroy', [reception.id, appointment.id]))"
+                  class="inline-flex items-center gap-1 px-2 py-1 text-xs font-semibold text-red-700 hover:text-red-900 bg-red-50 hover:bg-red-100 dark:bg-red-950/40 dark:text-red-300 rounded transition cursor-pointer"
+                  title="Delete Appointment"
+                >
+                  <TrashIcon class="w-3.5 h-3.5 text-red-600 dark:text-red-400" />
+                  <span>{{ tm('Delete') || 'Delete' }}</span>
+                </button>
+              </div>
+            </template>
+
+            <template #cell(doctor)="{ item: appointment }">
+              <span class="text-xs font-medium text-slate-800 dark:text-slate-200">
+                {{ appointment.doctor_name || appointment.doctor?.full_name || '-' }}
+              </span>
+            </template>
+
+            <template #cell(status)="{ item: appointment }">
+              <span
+                class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border"
+                :class="appointmentStatusBadgeClass(appointment.status_color)"
+              >
+                {{ appointment.status_label || '-' }}
+              </span>
+            </template>
+
+            <template #cell(title)="{ item: appointment }">
+              <span class="text-xs font-semibold text-slate-800 dark:text-slate-200">
+                {{ appointment.title || '-' }}
+              </span>
+            </template>
+
+            <template #cell(start)="{ item: appointment }">
+              <span class="text-xs text-slate-600 dark:text-slate-300 font-mono">
+                {{ formatAppointmentDate(appointment.start) }}
+              </span>
+            </template>
+
+            <template #cell(duration)="{ item: appointment }">
+              <span class="text-xs text-slate-700 dark:text-slate-300 font-mono">
+                {{ appointment.duration !== null && appointment.duration !== undefined ? `${appointment.duration} min` : '-' }}
+              </span>
+            </template>
+
+            <template #cell(description)="{ item: appointment }">
+              <span class="text-xs text-slate-600 dark:text-slate-400">
+                {{ appointment.description || '-' }}
+              </span>
+            </template>
+          </Table>
         </div>
       </section>
     </div>
@@ -245,6 +352,28 @@
       @close="showPaymentModal = false"
       @payment-saved="onPaymentSaved"
     />
+
+    <AppointmentModal
+      :show="showAppointmentModal"
+      :reception-id="reception.id"
+      :appointment="selectedAppointment"
+      :doctors="doctors"
+      :statuses="appointmentStatuses"
+      :default-doctor-id="reception.doctor_id || ''"
+      @close="closeAppointmentModal"
+    />
+
+    <PrescriptionModal
+      :show="showPrescriptionModal"
+      :medicines="availableMedicines"
+      :fixed-patient="patientInfo"
+      :fixed-medical-history-id="invoice?.id || null"
+      :fixed-reception-id="reception.id"
+      :hide-medical-history="true"
+      :hide-patient-search="true"
+      @close="closePrescriptionModal"
+      @saved="onPrescriptionSaved"
+    />
   </TenantLayout>
 </template>
 
@@ -254,10 +383,17 @@ import { Head, Link } from '@inertiajs/inertia-vue3'
 import JetBanner from '@/Jetstream/Banner.vue'
 import VisitInvoiceForm from '@/Components/Tenant/VisitInvoiceForm.vue'
 import PaymentModal from '@/Components/Tenant/PaymentModal.vue'
+import AppointmentModal from '@/Components/Tenant/AppointmentModal.vue'
+import PrescriptionModal from '@/Components/Tenant/PrescriptionModal.vue'
+import { Table } from '@/Components/Datatables'
+import Destory from '@/Libs/Action/Delete.vue'
+import { PencilAltIcon, TrashIcon } from '@heroicons/vue/solid'
 import { useI18n } from 'vue-i18n'
 import { lang } from '@/Lang'
+import axios from 'axios'
 
 export default {
+  mixins: [Destory],
   components: {
     TenantLayout,
     Head,
@@ -265,6 +401,11 @@ export default {
     JetBanner,
     VisitInvoiceForm,
     PaymentModal,
+    AppointmentModal,
+    PrescriptionModal,
+    Table,
+    PencilAltIcon,
+    TrashIcon,
   },
   props: {
     reception: {
@@ -339,6 +480,23 @@ export default {
       type: Array,
       default: () => [],
     },
+    appointments: {
+      type: Object,
+      default: null,
+    },
+    appointmentStatuses: {
+      type: Object,
+      default: () => ({
+        0: 'Requested',
+        1: 'Scheduled',
+        2: 'Completed',
+        3: 'Canceled',
+      }),
+    },
+    appointmentStatusConf: {
+      type: Object,
+      default: () => ({}),
+    },
   },
   setup() {
     const { tm } = useI18n({
@@ -352,6 +510,10 @@ export default {
       // Invoice must be active by default.
       activeTab: 'invoice',
       showPaymentModal: false,
+      showAppointmentModal: false,
+      selectedAppointment: null,
+      showPrescriptionModal: false,
+      localMedicines: [],
     }
   },
   computed: {
@@ -361,6 +523,12 @@ export default {
     // element must exist at the same time.
     showInvoiceForm() {
       return (this.invoice && this.canEditInvoice) || (!this.invoice && this.canCreateInvoice)
+    },
+    availableMedicines() {
+      if (this.medicines && this.medicines.length > 0) {
+        return this.medicines
+      }
+      return this.localMedicines
     },
     patientInitials() {
       const first = (this.patientInfo.firstname || '').charAt(0)
@@ -402,6 +570,54 @@ export default {
       if (this.$toast?.success) {
         this.$toast.success('Payment recorded successfully.')
       }
+    },
+    openCreateAppointmentModal() {
+      this.selectedAppointment = null
+      this.showAppointmentModal = true
+    },
+    openEditAppointmentModal(appointment) {
+      this.selectedAppointment = appointment
+      this.showAppointmentModal = true
+    },
+    closeAppointmentModal() {
+      this.showAppointmentModal = false
+      this.selectedAppointment = null
+    },
+    appointmentStatusBadgeClass(color) {
+      switch (color) {
+        case 'warning':
+          return 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-900/30 dark:text-amber-300 dark:border-amber-800'
+        case 'success':
+          return 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-300 dark:border-emerald-800'
+        case 'danger':
+          return 'bg-red-50 text-red-700 border-red-200 dark:bg-red-900/30 dark:text-red-300 dark:border-red-800'
+        default:
+          return 'bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700'
+      }
+    },
+    formatAppointmentDate(value) {
+      if (!value) return '-'
+      const str = String(value)
+      if (str.includes('T')) return str.split('T')[0]
+      if (str.includes(' ')) return str.split(' ')[0]
+      return str
+    },
+    async openPrescriptionModal() {
+      if (!this.availableMedicines || this.availableMedicines.length === 0) {
+        try {
+          const res = await axios.get('/api/medicines')
+          this.localMedicines = res.data || []
+        } catch (e) {
+          // silent fallback
+        }
+      }
+      this.showPrescriptionModal = true
+    },
+    closePrescriptionModal() {
+      this.showPrescriptionModal = false
+    },
+    onPrescriptionSaved() {
+      this.showPrescriptionModal = false
     },
   },
 }

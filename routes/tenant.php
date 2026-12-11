@@ -8,6 +8,7 @@ use Stancl\Tenancy\Middleware\PreventAccessFromCentralDomains;
 use App\Http\Controllers\Tenant\Auth\AuthenticatedSessionController as TenantAuthController;
 use App\Http\Controllers\Tenant\TenantDashboardController;
 use App\Http\Controllers\Tenant\ReceptionController;
+use App\Http\Controllers\Tenant\AppointmentController;
 use App\Http\Controllers\Tenant\IntakeFormController;
 use App\Http\Controllers\Tenant\DentalViewController;
 use App\Http\Controllers\Tenant\DentalConditionController;
@@ -66,6 +67,9 @@ Route::middleware([
         // Patient Visit Registration (Main Reference UI)
         Route::get('/visits', [ReceptionController::class, 'index'])->name('tenant.visits.index');
         Route::get('/visits/{reception}', [ReceptionController::class, 'show'])->name('tenant.visits.show');
+        Route::post('/visits/{reception}/appointments', [AppointmentController::class, 'store'])->name('tenant.visits.appointments.store');
+        Route::put('/visits/{reception}/appointments/{appointment}', [AppointmentController::class, 'update'])->name('tenant.visits.appointments.update');
+        Route::delete('/visits/{reception}/appointments/{appointment}', [AppointmentController::class, 'destroy'])->name('tenant.visits.appointments.destroy');
         Route::get('/register', [ReceptionController::class, 'create'])->name('tenant.visit.create');
         Route::post('/register', [ReceptionController::class, 'store'])->name('tenant.visit.store');
 

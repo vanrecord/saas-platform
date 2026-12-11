@@ -428,6 +428,10 @@ export default defineComponent({
       type: [Number, String],
       default: null,
     },
+    fixedReceptionId: {
+      type: [Number, String],
+      default: null,
+    },
     hideMedicalHistory: {
       type: Boolean,
       default: false,
@@ -459,6 +463,7 @@ export default defineComponent({
       form: useForm({
         patient_id: '',
         medical_history_id: '',
+        reception_id: '',
         prescription: '',
         details: [
           this.createEmptyRow(),
@@ -570,6 +575,7 @@ export default defineComponent({
         const p = this.prescription
         this.form.patient_id = p.patient_id || ''
         this.form.medical_history_id = p.medical_history_id || ''
+        this.form.reception_id = p.reception_id || this.fixedReceptionId || ''
         this.form.prescription = p.prescription || ''
 
         if (p.patient) {
@@ -623,6 +629,7 @@ export default defineComponent({
           this.form.patient_id = ''
         }
         this.form.medical_history_id = this.fixedMedicalHistoryId || ''
+        this.form.reception_id = this.fixedReceptionId || ''
         this.form.prescription = ''
         this.form.details = [this.createEmptyRow()]
         this.patientHistories = []

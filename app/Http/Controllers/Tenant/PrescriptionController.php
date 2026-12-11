@@ -62,6 +62,7 @@ class PrescriptionController extends Controller
             $prescription = Prescription::create([
                 'patient_id' => $validated['patient_id'],
                 'medical_history_id' => $validated['medical_history_id'] ?? null,
+                'reception_id' => $validated['reception_id'] ?? null,
                 'user_id' => auth()->id(),
                 'prescription' => $validated['prescription'] ?? null,
             ]);
