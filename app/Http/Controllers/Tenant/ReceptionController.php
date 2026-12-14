@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Tenant;
 use App\Http\Controllers\Controller;
 use App\Models\Tenant\Appointment;
 use App\Models\Tenant\Doctor;
+use App\Models\Tenant\IntakeForm;
 use App\Models\Tenant\MedicalHistory;
 use App\Models\Tenant\Patient;
 use App\Models\Tenant\Prefix;
@@ -126,7 +127,7 @@ class ReceptionController extends Controller
     /**
      * Display the Visit Detail screen for a specific reception.
      */
-    public function show(Reception $reception, string $activeTab = 'service-product'): Response
+    public function show(Reception $reception, ?string $activeTab = null): Response
     {
         authorizePermission('visit:view');
 
@@ -139,6 +140,25 @@ class ReceptionController extends Controller
         $allows = function (string $permission) use ($user): bool {
             return $user && ($user->can('all') || $user->is_super_admin || $user->can($permission));
         };
+
+        // Each tab of the Visit Detail screen has its own view permission.
+        $tabPermissions = [
+            'overview' => $allows('visit:overview:view'),
+            'intake-form' => $allows('visit:intake-form:view'),
+            'assessment' => $allows('visit:assessment:view'),
+            'service-product' => $allows('visit:service-product:view'),
+            'treatment-procedure' => $allows('visit:treatment-procedure:view'),
+            'prescription' => $allows('visit:prescription:view'),
+            'billing' => $allows('visit:billing:view'),
+            'appointment' => $allows('visit:appointment:view'),
+        ];
+
+        if ($activeTab === null) {
+            // Open the first tab the user is allowed to see.
+            $activeTab = array_key_first(array_filter($tabPermissions)) ?: 'service-product';
+        } elseif (!($tabPermissions[$activeTab] ?? false)) {
+            abort(403, 'Unauthorized to view this visit tab.');
+        }
 
         $canViewInvoice = $allows('accounting:invoice:view');
         $canEditInvoice = $allows('accounting:invoice:edit');
@@ -218,6 +238,9 @@ class ReceptionController extends Controller
 
         $appointmentStatusOptions = Appointment::statusLists()->toArray();
         $visitAppointmentExists = Appointment::where('reception_id', $reception->id)->exists();
+        $intakeForm = ($tabPermissions['intake-form'] || $tabPermissions['assessment'])
+            ? IntakeForm::firstOrNew(['reception_id' => $reception->id])
+            : null;
         $prescriptions = $activeTab === 'prescription'
             ? $this->prescriptionRepository->getDataTable($reception->id)
             : null;
@@ -226,6 +249,8 @@ class ReceptionController extends Controller
             'activeTab' => $activeTab,
             'reception' => $reception,
             'patientInfo' => $patientInfo,
+            'tabPermissions' => $tabPermissions,
+            'intakeForm' => $intakeForm,
             'invoiceExists' => !empty($reception->invoice_id),
             'canViewInvoice' => $canViewInvoice,
             'canEditInvoice' => $canEditInvoice && $invoice !== null,
@@ -256,6 +281,30 @@ class ReceptionController extends Controller
     }
 
     /**
+     * Display the Overview tab of the Visit Detail screen.
+     */
+    public function overview(Reception $reception): Response
+    {
+        return $this->show($reception, 'overview');
+    }
+
+    /**
+     * Display the Intake Form tab of the Visit Detail screen.
+     */
+    public function intakeForm(Reception $reception): Response
+    {
+        return $this->show($reception, 'intake-form');
+    }
+
+    /**
+     * Display the Assessment tab of the Visit Detail screen.
+     */
+    public function assessment(Reception $reception): Response
+    {
+        return $this->show($reception, 'assessment');
+    }
+
+    /**
      * Display the Service/Product tab of the Visit Detail screen.
      */
     public function serviceProduct(Reception $reception): Response
@@ -277,6 +326,14 @@ class ReceptionController extends Controller
     public function treatmentProcedure(Reception $reception): Response
     {
         return $this->show($reception, 'treatment-procedure');
+    }
+
+    /**
+     * Display the Billing tab of the Visit Detail screen.
+     */
+    public function billing(Reception $reception): Response
+    {
+        return $this->show($reception, 'billing');
     }
 
     /**
@@ -348,13 +405,11 @@ class ReceptionController extends Controller
             'clinical_notes' => ['nullable', 'string', 'max:2000'],
             'reception_type' => ['nullable', 'string', 'max:255'],
             'outstanding_balance' => ['nullable', 'numeric', 'min:0'],
-            'use_intake_form' => ['nullable', 'boolean'],
         ]);
 
         $patient = Patient::findOrFail($validated['patient_id']);
-        $useIntakeForm = $request->boolean('use_intake_form');
 
-        $result = DB::transaction(function () use ($validated, $patient, $useIntakeForm) {
+        $result = DB::transaction(function () use ($validated, $patient) {
             $doctorId = !empty($validated['doctor_id']) ? (int) $validated['doctor_id'] : null;
 
             if ($validated['workflow_option'] === 'new_invoice') {
@@ -402,7 +457,6 @@ class ReceptionController extends Controller
                     'status' => Reception::REGISTERED,
                     'notes' => $validated['clinical_notes'] ?? null,
                     'created_by' => auth()->id(),
-                    'is_intake_form' => $useIntakeForm,
                 ]);
 
                 return ['invoice' => $invoice, 'reception' => $reception];
@@ -423,7 +477,6 @@ class ReceptionController extends Controller
                     'status' => Reception::REGISTERED,
                     'notes' => $validated['clinical_notes'] ?? null,
                     'created_by' => auth()->id(),
-                    'is_intake_form' => $useIntakeForm,
                 ]);
 
                 return ['invoice' => $invoice, 'reception' => $reception];
@@ -431,15 +484,27 @@ class ReceptionController extends Controller
         });
 
         $invoice = $result['invoice'];
-        $reception = $result['reception'];
 
-        if ($useIntakeForm) {
-            return redirect()->route('tenant.intake-forms.edit', $reception->id)
-                ->with('success', "Patient {$patient->full_name} has been successfully registered. Please complete the intake form.");
+        $user = auth()->user();
+        $can = function (string $permission) use ($user): bool {
+            return $user && ($user->can('all') || $user->is_super_admin || $user->can($permission));
+        };
+
+        $success = "Patient {$patient->full_name} has been successfully registered for visit.";
+
+        // Users who can view the Visit menu land on the visit list.
+        if ($can('visit:view')) {
+            return redirect()->route('tenant.visits.index')->with('success', $success);
         }
 
-        return redirect()->route('invoices.edit', $invoice->id)
-            ->with('success', "Patient {$patient->full_name} has been successfully registered for visit. Redirected to Invoice #{$invoice->invoice_number_formatted}.");
+        // Users who can view invoices keep the old flow and go to the invoice.
+        if ($can('accounting:invoice:view')) {
+            return redirect()->route('invoices.edit', $invoice->id)
+                ->with('success', "{$success} Redirected to Invoice #{$invoice->invoice_number_formatted}.");
+        }
+
+        // Everyone else stays on the registration page.
+        return redirect()->route('tenant.visit.create')->with('success', $success);
     }
 
     /**

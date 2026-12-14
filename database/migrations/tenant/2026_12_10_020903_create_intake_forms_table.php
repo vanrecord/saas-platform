@@ -15,8 +15,6 @@ return new class extends Migration
             $table->id();
             $table->unsignedBigInteger('reception_id')->index();
             $table->text('description')->nullable();
-            $table->text('diagnosis')->nullable();
-            $table->string('chief_complaint', 255)->nullable();
             $table->text('past_medical_history')->nullable();
             $table->json('habit')->nullable();
             $table->json('examination')->nullable();

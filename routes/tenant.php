@@ -67,9 +67,13 @@ Route::middleware([
         // Patient Visit Registration (Main Reference UI)
         Route::get('/visits', [ReceptionController::class, 'index'])->name('tenant.visits.index');
         Route::get('/visits/{reception}', [ReceptionController::class, 'show'])->name('tenant.visits.show');
+        Route::get('/visits/{reception}/overview', [ReceptionController::class, 'overview'])->name('tenant.visits.overview');
+        Route::get('/visits/{reception}/intake-form', [ReceptionController::class, 'intakeForm'])->name('tenant.visits.intake-form');
+        Route::get('/visits/{reception}/assessment', [ReceptionController::class, 'assessment'])->name('tenant.visits.assessment');
         Route::get('/visits/{reception}/service-product', [ReceptionController::class, 'serviceProduct'])->name('tenant.visits.service-product');
         Route::get('/visits/{reception}/prescription', [ReceptionController::class, 'prescription'])->name('tenant.visits.prescription');
         Route::get('/visits/{reception}/treatment-procedure', [ReceptionController::class, 'treatmentProcedure'])->name('tenant.visits.treatment-procedure');
+        Route::get('/visits/{reception}/billing', [ReceptionController::class, 'billing'])->name('tenant.visits.billing');
         Route::get('/visits/{reception}/appointment', [ReceptionController::class, 'appointment'])->name('tenant.visits.appointment');
         Route::post('/visits/{reception}/appointments', [AppointmentController::class, 'store'])->name('tenant.visits.appointments.store');
         Route::put('/visits/{reception}/appointments/{appointment}', [AppointmentController::class, 'update'])->name('tenant.visits.appointments.update');

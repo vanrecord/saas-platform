@@ -31,13 +31,6 @@
     <!-- Section 1: Invoice Information (can be teleported outside the invoice tab, e.g. into Patient Information) -->
     <Teleport :to="infoTarget || 'body'" :disabled="!infoTarget" defer>
     <div class="bg-white dark:bg-darker rounded-xl shadow-xs border border-slate-200 dark:border-slate-700 p-5">
-      <h3 class="text-sm font-bold text-slate-700 dark:text-slate-200 uppercase tracking-wider mb-4 pb-2 border-b border-slate-100 dark:border-slate-700 flex items-center">
-        <svg class="w-4 h-4 mr-2 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-        </svg>
-        1. {{ tm('Invoice_Information') || 'Invoice Information' }}
-      </h3>
-
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         <!-- Doctor -->
         <SelectInput
@@ -61,33 +54,6 @@
           :placeholder="tm('Select_Assistant') || '-- Choose Assistant --'"
           :clearable="true"
           :error="form.errors.assistant_id"
-        />
-
-        <!-- Diagnosis -->
-        <TextareaInput
-          v-model="form.diagnosis"
-          :label="tm('Diagnosis') || 'Diagnosis'"
-          :error="form.errors.diagnosis"
-          :rows="2"
-          class="lg:col-start-1 text-xs"
-        />
-
-        <!-- Medical Alert -->
-        <TextareaInput
-          v-model="form.medical_alert"
-          :label="tm('Medical_Alert') || 'Medical Alert'"
-          :error="form.errors.medical_alert"
-          :rows="2"
-          class="text-xs"
-        />
-
-        <!-- Chief Complaint -->
-        <TextareaInput
-          v-model="form.chief_complaint"
-          :label="tm('Chief_Complaint') || 'Chief Complaint'"
-          :error="form.errors.chief_complaint"
-          :rows="2"
-          class="text-xs"
         />
       </div>
     </div>

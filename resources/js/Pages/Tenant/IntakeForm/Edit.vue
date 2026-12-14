@@ -412,9 +412,9 @@ const props = defineProps({
 })
 
 const form = useForm({
-  chief_complaint: props.intakeForm.chief_complaint || '',
+  chief_complaint: props.reception.chief_complaint || '',
   description: props.intakeForm.description || '',
-  diagnosis: props.intakeForm.diagnosis || '',
+  diagnosis: props.reception.diagnosis || '',
   past_medical_history: props.intakeForm.past_medical_history || '',
   habit: {
     smoking: props.intakeForm.habit?.smoking || 'never',

@@ -207,7 +207,7 @@ class MedicalHistory extends Model
             return $this->attributes['invoice_number'];
         }
 
-        $prefix = $this->prefix_invoice ?: 'INV';
+        $prefix = trim($this->prefix_invoice?:'INV');
         if (in_array(strtolower((string) $this->prefix_format), ['year-series', 'year_series']) || ($this->invoice_num_year_series && !$this->invoice_id)) {
             $year = $this->date ? Carbon::parse($this->date)->format('Y') : date('Y');
             $num = $this->invoice_num_year_series ?: $this->invoice_id ?: $this->id;

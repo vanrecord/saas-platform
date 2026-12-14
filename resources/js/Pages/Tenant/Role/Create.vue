@@ -192,39 +192,6 @@
                     </label>
                   </div>
 
-                  <!-- Visit Card (View Only) -->
-                  <div class="flex items-center justify-between p-4 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50/50 dark:bg-dark">
-                    <div class="flex items-center gap-3">
-                      <div class="w-8 h-8 rounded-lg bg-sky-50 text-sky-600 dark:bg-sky-900/30 dark:text-sky-400 flex items-center justify-center font-bold text-xs">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                        </svg>
-                      </div>
-                      <div>
-                        <div class="text-sm font-semibold text-gray-800 dark:text-gray-200">
-                          {{ tm('Visit') || 'Visit' }}
-                        </div>
-                        <div class="text-xs text-gray-500 dark:text-gray-400">
-                          {{ tm('View_only_access') }}
-                        </div>
-                      </div>
-                    </div>
-                    <label
-                      class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border cursor-pointer transition select-none"
-                      :class="hasPermission('visit:view')
-                        ? 'bg-blue-50/60 dark:bg-blue-900/20 border-primary/40 text-primary dark:text-blue-300 font-semibold shadow-2xs'
-                        : 'bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700'"
-                    >
-                      <input
-                        type="checkbox"
-                        class="w-4 h-4 rounded border-gray-300 text-primary focus:ring-primary dark:border-gray-600 dark:bg-gray-700 dark:ring-offset-gray-800 focus:ring-2 cursor-pointer"
-                        :checked="hasPermission('visit:view')"
-                        @change="togglePermission('visit:view')"
-                      />
-                      <span class="text-xs">{{ tm('View') }}</span>
-                    </label>
-                  </div>
-
                   <!-- Payment Card (View Only) -->
                   <div class="flex items-center justify-between p-4 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50/50 dark:bg-dark">
                     <div class="flex items-center gap-3">
@@ -256,6 +223,66 @@
                       />
                       <span class="text-xs">{{ tm('View') }}</span>
                     </label>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Subsection 1.5: Visit Tabs -->
+              <div class="mb-6">
+                <div class="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-3">
+                  {{ tm('Visit') || 'Visit' }}
+                </div>
+                <div class="space-y-3">
+                  <div class="p-4 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-dark hover:border-gray-300 dark:hover:border-gray-600 transition">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-gray-100 dark:border-gray-700/60 gap-2 mb-3">
+                      <div class="flex items-center gap-2">
+                        <span class="text-sm font-semibold text-gray-800 dark:text-gray-100">
+                          {{ visitMenu.title }}
+                        </span>
+                        <span class="text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-300 font-mono">
+                          {{ getSelectedCount(visitMenu.actions) }}/{{ visitMenu.actions.length }}
+                        </span>
+                      </div>
+                      <div class="flex items-center gap-2 text-xs">
+                        <button
+                          type="button"
+                          @click="selectMenuAll(visitMenu.actions)"
+                          class="text-primary hover:underline font-medium"
+                        >
+                          {{ tm('Select_All') }}
+                        </button>
+                        <span class="text-gray-300 dark:text-gray-600">|</span>
+                        <button
+                          type="button"
+                          @click="clearMenuAll(visitMenu.actions)"
+                          class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 font-medium"
+                        >
+                          {{ tm('Clear_All') }}
+                        </button>
+                      </div>
+                    </div>
+
+                    <!-- 5-col Action Checkboxes -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-3">
+                      <label
+                        v-for="action in visitMenu.actions"
+                        :key="action.permission"
+                        class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg border cursor-pointer transition select-none"
+                        :class="hasPermission(action.permission)
+                          ? 'bg-blue-50/60 dark:bg-blue-900/20 border-primary/40 text-primary dark:text-blue-300 font-semibold shadow-2xs'
+                          : 'bg-gray-50/80 dark:bg-gray-800/60 border-gray-200/80 dark:border-gray-700/60 text-gray-700 dark:text-gray-300 hover:bg-gray-100/80 dark:hover:bg-gray-800 hover:border-gray-300 dark:hover:border-gray-600'"
+                      >
+                        <input
+                          type="checkbox"
+                          class="w-4 h-4 rounded border-gray-300 text-primary focus:ring-primary dark:border-gray-600 dark:bg-gray-700 dark:ring-offset-gray-800 focus:ring-2 cursor-pointer"
+                          :checked="hasPermission(action.permission)"
+                          @change="togglePermission(action.permission)"
+                        />
+                        <span class="text-xs">
+                          {{ action.label }}
+                        </span>
+                      </label>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -1195,6 +1222,23 @@ export default defineComponent({
         },
       ]
     },
+    visitMenu() {
+      return {
+        id: 'visit',
+        title: this.tm('Visit') || 'Visit',
+        actions: [
+          { permission: 'visit:view', label: this.tm('View') },
+          { permission: 'visit:overview:view', label: this.tm('View_Overview') || 'View Overview' },
+          { permission: 'visit:intake-form:view', label: this.tm('View_Intake_Form') || 'View Intake Form' },
+          { permission: 'visit:assessment:view', label: this.tm('View_Assessment') || 'View Assessment' },
+          { permission: 'visit:service-product:view', label: this.tm('View_Service_Product') || 'View Service/Product' },
+          { permission: 'visit:prescription:view', label: this.tm('View_Prescription') || 'View Prescription' },
+          { permission: 'visit:treatment-procedure:view', label: this.tm('View_Treatment_Procedure') || 'View Treatment Procedure' },
+          { permission: 'visit:billing:view', label: this.tm('View_Billing') || 'View Billing' },
+          { permission: 'visit:appointment:view', label: this.tm('View_Appointment') || 'View Appointment' },
+        ],
+      }
+    },
     conditionMenu() {
       return {
         id: 'dental-condition',
@@ -1365,7 +1409,8 @@ export default defineComponent({
       }
     },
     allPermissionNames() {
-      const list = ['setting:dashboard:view', 'appointment:create', 'visit:view', 'accounting:payment:view']
+      const list = ['setting:dashboard:view', 'appointment:create', 'accounting:payment:view']
+      this.visitMenu.actions.forEach((a) => list.push(a.permission))
       this.conditionMenu.actions.forEach((a) => list.push(a.permission))
       this.hospitalMenus.forEach((m) => m.actions.forEach((a) => list.push(a.permission)))
       this.quoteMenu.actions.forEach((a) => list.push(a.permission))

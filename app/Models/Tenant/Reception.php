@@ -27,6 +27,8 @@ class Reception extends Model
         'reception_date',
         'visit_type',
         'chief_complaint',
+        'medical_alert',
+        'diagnosis',
         'status',
         'notes',
         'created_by',

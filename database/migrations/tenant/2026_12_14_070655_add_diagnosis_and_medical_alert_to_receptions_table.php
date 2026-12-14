@@ -12,7 +12,8 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('receptions', function (Blueprint $table) {
-            $table->boolean('is_intake_form')->default(false);
+            $table->string('medical_alert')->nullable();
+            $table->string('diagnosis')->nullable();
         });
     }
 
@@ -22,7 +23,7 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('receptions', function (Blueprint $table) {
-            $table->dropColumn(['is_intake_form']);
+            $table->dropColumn(['medical_alert','diagnosis']);
         });
     }
 };

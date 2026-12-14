@@ -15,8 +15,6 @@ class IntakeForm extends Model
     protected $fillable = [
         'reception_id',
         'description',
-        'diagnosis',
-        'chief_complaint',
         'past_medical_history',
         'habit',
         'examination',

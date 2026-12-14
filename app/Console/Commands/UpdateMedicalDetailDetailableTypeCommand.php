@@ -7,8 +7,10 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Stancl\Tenancy\Concerns\HasATenantsOption;
+use App\Models\Tenant\MedicalDetail;
+use App\Models\Tenant\MedicalHistory;
 
-class NormalizeMedicalDetailDetailableCommand extends Command
+class UpdateMedicalDetailDetailableTypeCommand extends Command
 {
     use HasATenantsOption;
 
@@ -19,8 +21,9 @@ class NormalizeMedicalDetailDetailableCommand extends Command
      * point at Service/Product, so repoint legacy rows at their service.
      */
     protected const LEGACY_TYPE = 'FWTA\\Hospital\\Entities\\MedicalHistory';
+    protected const NEW_TYPE = MedicalHistory::class;
 
-    protected $signature = 'fwta:normalize-medical-detail-detailable {--dry-run}';
+    protected $signature = 'py:normalize-medical-detail-detailable {--dry-run}';
 
     protected $description = 'Repoint legacy medical_details.detailable_* (parent MedicalHistory) to the actual Service stored in service_id.';
 
@@ -32,44 +35,28 @@ class NormalizeMedicalDetailDetailableCommand extends Command
         tenancy()->runForMultiple($this->option('tenants'), function ($tenant) use ($dryRun, &$totalRows) {
             $this->line("Tenant: {$tenant->getTenantKey()}");
 
-            if (!Schema::hasTable('medical_details')) {
-                $this->warn('  Table medical_details not found, skipped.');
+            $count = app(MedicalDetail::class)
+                ->where('detailable_type', self::LEGACY_TYPE)
+                ->count();
+
+            if ($count === 0) {
+                $this->line('  No rows to update.');
 
                 return;
             }
-
-            foreach (['detailable_id', 'detailable_type', 'service_id'] as $column) {
-                if (!Schema::hasColumn('medical_details', $column)) {
-                    $this->warn("  Column {$column} not found, skipped.");
-
-                    return;
-                }
-            }
-
-            $query = DB::table('medical_details')
-                ->where('detailable_type', self::LEGACY_TYPE)
-                ->whereNotNull('service_id')
-                ->where('service_id', '>', 0);
-
             if ($dryRun) {
-                $count = (clone $query)->count();
-                $this->info($count === 0
-                    ? '  No rows to update.'
-                    : "  [dry-run] {$count} row(s) would be updated.");
+                $this->info("  [dry-run] {$count} row(s) would be updated.");
                 $totalRows += $count;
 
                 return;
             }
 
-            $updated = $query->update([
-                'detailable_id' => DB::raw('service_id'),
-                'detailable_type' => Service::class,
-            ]);
+            app(MedicalDetail::class)
+                ->where('detailable_type', self::LEGACY_TYPE)
+                ->update(['detailable_type' => self::NEW_TYPE]);
 
-            $this->info($updated === 0
-                ? '  No rows to update.'
-                : "  {$updated} row(s) updated.");
-            $totalRows += $updated;
+            $this->info("  {$count} row(s) updated.");
+            $totalRows += $count;
         });
 
         $this->line('');

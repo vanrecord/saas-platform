@@ -19,7 +19,7 @@ class IntakeFormController extends Controller
      */
     public function edit(Reception $reception): Response
     {
-        authorizePermission('appointment:create');
+        authorizePermission(['appointment:create', 'visit:intake-form:view', 'visit:view']);
 
         $invoice = $this->resolveInvoice($reception);
 
@@ -40,6 +40,8 @@ class IntakeFormController extends Controller
                 'visit_type' => $reception->visit_type,
                 'status' => $reception->status,
                 'chief_complaint' => $reception->chief_complaint,
+                'diagnosis' => $reception->diagnosis,
+                'medical_alert' => $reception->medical_alert,
                 'notes' => $reception->notes,
                 'doctor_name' => $reception->doctor?->full_name ?: null,
                 'patient' => [
@@ -61,8 +63,6 @@ class IntakeFormController extends Controller
             'intakeForm' => [
                 'id' => $intakeForm->exists ? $intakeForm->id : null,
                 'description' => $intakeForm->description ?? '',
-                'diagnosis' => $intakeForm->diagnosis ?? '',
-                'chief_complaint' => $intakeForm->chief_complaint ?? '',
                 'past_medical_history' => $intakeForm->past_medical_history ?? '',
                 'habit' => $habit,
                 'examination' => $examination,
@@ -75,12 +75,16 @@ class IntakeFormController extends Controller
      */
     public function update(Request $request, Reception $reception): RedirectResponse
     {
-        authorizePermission('appointment:create');
+        authorizePermission(['appointment:create', 'visit:intake-form:view', 'visit:assessment:view', 'visit:view']);
 
-        $invoice = $this->resolveInvoice($reception);
+        $redirectTo = $request->input('redirect_to');
+        $invoice = in_array($redirectTo, ['visit', 'assessment'], true)
+            ? null
+            : $this->resolveInvoice($reception);
 
         $validated = $request->validate([
             'chief_complaint' => ['nullable', 'string', 'max:255'],
+            'medical_alert' => ['nullable', 'string', 'max:2000'],
             'description' => ['nullable', 'string', 'max:5000'],
             'diagnosis' => ['nullable', 'string', 'max:5000'],
             'past_medical_history' => ['nullable', 'string', 'max:5000'],
@@ -108,24 +112,51 @@ class IntakeFormController extends Controller
 
         $examination = $this->normalizeJson($validated['examination'] ?? null, $this->defaultExamination());
 
-        DB::transaction(function () use ($reception, $validated, $habit, $examination) {
+        DB::transaction(function () use ($reception, $validated, $habit, $examination, $redirectTo) {
             // Serialize saves for this reception so concurrent submissions cannot create duplicates.
-            Reception::whereKey($reception->getKey())->lockForUpdate()->firstOrFail();
+            $lockedReception = Reception::whereKey($reception->getKey())->lockForUpdate()->firstOrFail();
+
+            if ($redirectTo === 'assessment') {
+                $lockedReception->update([
+                    'chief_complaint' => $validated['chief_complaint'] ?? null,
+                    'medical_alert' => $validated['medical_alert'] ?? null,
+                    'diagnosis' => $validated['diagnosis'] ?? null,
+                ]);
+                return;
+            }
 
             $intakeForm = IntakeForm::firstOrNew(['reception_id' => $reception->id]);
-
             $intakeForm->fill([
                 'reception_id' => $reception->id,
-                'chief_complaint' => $validated['chief_complaint'] ?? null,
                 'description' => $validated['description'] ?? null,
-                'diagnosis' => $validated['diagnosis'] ?? null,
                 'past_medical_history' => $validated['past_medical_history'] ?? null,
                 'habit' => $habit,
                 'examination' => $examination,
             ]);
-
             $intakeForm->save();
+
+            $receptionUpdates = [];
+            foreach (['chief_complaint', 'diagnosis', 'medical_alert'] as $field) {
+                if (array_key_exists($field, $validated)) {
+                    $receptionUpdates[$field] = $validated[$field];
+                }
+            }
+            if (!empty($receptionUpdates)) {
+                $lockedReception->update($receptionUpdates);
+            }
         });
+
+        if ($redirectTo === 'assessment') {
+            return redirect()
+                ->route('tenant.visits.assessment', $reception->id)
+                ->with('success', 'Assessment saved successfully.');
+        }
+
+        if ($redirectTo === 'visit') {
+            return redirect()
+                ->route('tenant.visits.intake-form', $reception->id)
+                ->with('success', 'Intake form saved successfully.');
+        }
 
         return redirect()
             ->route('invoices.edit', $invoice->id)

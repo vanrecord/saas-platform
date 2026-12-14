@@ -51,7 +51,7 @@
                 {{ patientInfo.name || '-' }}
               </h1>
               <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                {{ tm('Patient_Information') || 'Patient Information' }}
+                {{ patientSummary }}
               </p>
             </div>
           </div>
@@ -59,6 +59,16 @@
           <div class="flex flex-wrap items-center gap-2 text-[11px]">
             <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-blue-50 text-[#0D63D6] border border-blue-200 font-bold">
               {{ reception.reception_number || ('Visit #' + reception.id) }}
+            </span>
+            <span
+              v-if="doctorName && doctorName !== '-'"
+              class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200 font-semibold"
+              :title="doctorName"
+            >
+              <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+              </svg>
+              {{ doctorName }}
             </span>
             <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 border border-slate-200 font-semibold">
               {{ formatDate(reception.reception_date) }}
@@ -75,79 +85,187 @@
       <!-- Tabs -->
       <section class="bg-white dark:bg-darker rounded-xl shadow-xs border border-slate-200 dark:border-slate-700 overflow-hidden">
         <div class="border-b border-gray-200 dark:border-gray-700 bg-gray-50/70 dark:bg-dark/60 px-4 sm:px-6">
-          <nav class="-mb-px flex space-x-4 sm:space-x-8 overflow-x-auto" role="tablist" aria-label="Visit tabs">
-            <Link
-              :href="route('tenant.visits.service-product', reception.id)"
-              role="tab"
-              :aria-selected="currentTab === 'service-product'"
-              :class="[
-                currentTab === 'service-product'
-                  ? 'border-primary text-primary font-bold'
-                  : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-200',
-                'whitespace-nowrap py-4 px-1 border-b-2 text-sm transition-colors flex items-center gap-2 cursor-pointer'
-              ]"
-            >
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-              </svg>
-              <span>{{ tm('Service')  }}/{{ tm('Product')  }}</span>
-            </Link>
-
-            <Link
-              :href="route('tenant.visits.prescription', reception.id)"
-              role="tab"
-              :aria-selected="currentTab === 'prescription'"
-              :class="[
-                currentTab === 'prescription'
-                  ? 'border-primary text-primary font-bold'
-                  : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-200',
-                'whitespace-nowrap py-4 px-1 border-b-2 text-sm transition-colors flex items-center gap-2 cursor-pointer'
-              ]"
-            >
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
-              </svg>
-              <span>{{ tm('Prescription') || 'Prescription' }}</span>
-            </Link>
-
-            <Link
-              :href="route('tenant.visits.treatment-procedure', reception.id)"
-              role="tab"
-              :aria-selected="currentTab === 'treatment-procedure'"
-              :class="[
-                currentTab === 'treatment-procedure'
-                  ? 'border-primary text-primary font-bold'
-                  : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-200',
-                'whitespace-nowrap py-4 px-1 border-b-2 text-sm transition-colors flex items-center gap-2 cursor-pointer'
-              ]"
-            >
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.196-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118L2.077 10.1c-.783-.57-.38-1.81.588-1.81h4.915a1 1 0 00.95-.69l1.519-4.674z" />
-              </svg>
-              <span>{{ tm('Treatment_Procedure') || 'Treatment Procedure' }}</span>
-            </Link>
-
-            <Link
-              :href="route('tenant.visits.appointment', reception.id)"
-              role="tab"
-              :aria-selected="currentTab === 'appointment'"
-              :class="[
-                currentTab === 'appointment'
-                  ? 'border-primary text-primary font-bold'
-                  : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-200',
-                'whitespace-nowrap py-4 px-1 border-b-2 text-sm transition-colors flex items-center gap-2 cursor-pointer'
-              ]"
-            >
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-              </svg>
-              <span>{{ tm('Appointment') || 'Appointment' }}</span>
-            </Link>
+          <nav v-if="hasTabAccess" class="-mb-px flex space-x-4 sm:space-x-8 overflow-x-auto" role="tablist" aria-label="Visit tabs">
+            <template v-for="tab in visitTabs" :key="tab.key">
+              <Link
+                v-if="tabPermissions[tab.key]"
+                :href="route(tab.routeName, reception.id)"
+                role="tab"
+                :aria-selected="currentTab === tab.key"
+                :class="[
+                  currentTab === tab.key
+                    ? 'border-primary text-primary font-bold'
+                    : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-200',
+                  'whitespace-nowrap py-4 px-1 border-b-2 text-sm transition-colors flex items-center gap-2 cursor-pointer'
+                ]"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" :d="tab.icon" />
+                </svg>
+                <span>{{ tab.label }}</span>
+              </Link>
+            </template>
           </nav>
         </div>
 
-        <!-- Invoice tab (active by default) -->
-        <div v-show="currentTab === 'service-product'" class="p-4 sm:p-6" role="tabpanel">
+        <div v-if="!hasTabAccess" class="p-6 text-center">
+          <p class="text-sm font-semibold text-slate-700 dark:text-slate-200">
+            You do not have permission to view any tabs for this visit.
+          </p>
+          <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
+            Ask an administrator to grant one of the Visit tab permissions to your role.
+          </p>
+        </div>
+
+        <!-- Overview tab -->
+        <div v-if="tabPermissions['overview']" v-show="currentTab === 'overview'" class="p-4 sm:p-6" role="tabpanel">
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+            <div class="lg:col-span-2 space-y-5">
+              <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-darker p-5">
+                <h3 class="text-base font-bold text-slate-800 dark:text-white">
+                  {{ tm('Visit_Summary') || 'Visit Summary' }}
+                </h3>
+                <dl class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4 text-xs">
+                  <div>
+                    <dt class="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Visit No.</dt>
+                    <dd class="mt-0.5 text-sm font-bold text-slate-800 dark:text-slate-100">{{ reception.reception_number || ('Visit #' + reception.id) }}</dd>
+                  </div>
+                  <div>
+                    <dt class="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Visit Date</dt>
+                    <dd class="mt-0.5 text-sm font-bold text-slate-800 dark:text-slate-100">{{ formatDate(reception.reception_date) }}</dd>
+                  </div>
+                  <div>
+                    <dt class="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Visit Type</dt>
+                    <dd class="mt-0.5 text-sm font-bold text-slate-800 dark:text-slate-100">{{ reception.visit_type || '-' }}</dd>
+                  </div>
+                  <div>
+                    <dt class="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Status</dt>
+                    <dd class="mt-0.5">
+                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-300 dark:border-emerald-800">
+                        {{ reception.status || 'registered' }}
+                      </span>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt class="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Doctor</dt>
+                    <dd class="mt-0.5 text-sm font-bold text-slate-800 dark:text-slate-100">{{ doctorName }}</dd>
+                  </div>
+                  <div>
+                    <dt class="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Registered By</dt>
+                    <dd class="mt-0.5 text-sm font-bold text-slate-800 dark:text-slate-100">{{ reception.creator?.name || '-' }}</dd>
+                  </div>
+                </dl>
+              </div>
+
+              <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-darker p-5">
+                <h3 class="text-base font-bold text-slate-800 dark:text-white">
+                  {{ tm('Clinical_Notes') || 'Clinical Notes' }}
+                </h3>
+                <div class="mt-4 space-y-4 text-xs">
+                  <div>
+                    <span class="block text-[11px] font-semibold uppercase tracking-wide text-slate-400">Chief Complaint</span>
+                    <p class="mt-1 text-sm text-slate-700 dark:text-slate-300 whitespace-pre-line">{{ reception.chief_complaint || '-' }}</p>
+                  </div>
+                  <div>
+                    <span class="block text-[11px] font-semibold uppercase tracking-wide text-slate-400">Notes</span>
+                    <p class="mt-1 text-sm text-slate-700 dark:text-slate-300 whitespace-pre-line">{{ reception.notes || '-' }}</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="space-y-5">
+              <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-darker p-5">
+                <h3 class="text-base font-bold text-slate-800 dark:text-white">
+                  {{ tm('Patient_Information') || 'Patient Information' }}
+                </h3>
+                <dl class="mt-4 space-y-3 text-xs">
+                  <div>
+                    <dt class="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Name</dt>
+                    <dd class="mt-0.5 text-sm font-bold text-slate-800 dark:text-slate-100">{{ patientInfo.name || '-' }}</dd>
+                  </div>
+                  <div class="grid grid-cols-2 gap-3">
+                    <div>
+                      <dt class="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Gender</dt>
+                      <dd class="mt-0.5 text-sm font-semibold text-slate-700 dark:text-slate-300">{{ formatGender(patientInfo.gender) }}</dd>
+                    </div>
+                    <div>
+                      <dt class="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Age</dt>
+                      <dd class="mt-0.5 text-sm font-semibold text-slate-700 dark:text-slate-300">{{ patientInfo.age || '-' }}</dd>
+                    </div>
+                  </div>
+                  <div>
+                    <dt class="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Patient Code</dt>
+                    <dd class="mt-0.5 text-sm font-semibold text-slate-700 dark:text-slate-300">{{ patientInfo.patient_code || '-' }}</dd>
+                  </div>
+                  <div>
+                    <dt class="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Phone</dt>
+                    <dd class="mt-0.5 text-sm font-semibold text-slate-700 dark:text-slate-300">{{ patientInfo.phone || '-' }}</dd>
+                  </div>
+                </dl>
+              </div>
+
+              <div v-if="invoice" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-darker p-5">
+                <h3 class="text-base font-bold text-slate-800 dark:text-white">
+                  {{ tm('Invoice') || 'Invoice' }}
+                </h3>
+                <dl class="mt-4 space-y-3 text-xs">
+                  <div>
+                    <dt class="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Invoice No.</dt>
+                    <dd class="mt-0.5 text-sm font-bold text-[#0D63D6]">{{ invoice.invoice_number_formatted || invoice.invoice_number || ('#' + invoice.id) }}</dd>
+                  </div>
+                  <div class="grid grid-cols-2 gap-3">
+                    <div>
+                      <dt class="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Total</dt>
+                      <dd class="mt-0.5 text-sm font-bold text-slate-800 dark:text-slate-100">{{ formatMoney(invoice.total) }}</dd>
+                    </div>
+                    <div>
+                      <dt class="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Balance</dt>
+                      <dd class="mt-0.5 text-sm font-bold text-red-600 dark:text-red-400">{{ formatMoney(invoice.balance) }}</dd>
+                    </div>
+                  </div>
+                  <div>
+                    <dt class="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Status</dt>
+                    <dd class="mt-0.5 text-sm font-semibold text-slate-700 dark:text-slate-300">{{ invoice.status_label || '-' }}</dd>
+                  </div>
+                </dl>
+                <Link
+                  v-if="tabPermissions['billing']"
+                  :href="route('tenant.visits.billing', reception.id)"
+                  class="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-[#0D63D6] hover:underline"
+                >
+                  {{ tm('View_Billing') || 'View Billing' }}
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                  </svg>
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Intake Form tab -->
+        <div v-if="tabPermissions['intake-form']" v-show="currentTab === 'intake-form'" class="p-4 sm:p-6" role="tabpanel">
+          <VisitIntakeForm
+            v-if="currentTab === 'intake-form'"
+            :reception="reception"
+            :intake-form="intakeForm"
+            @saved="onIntakeFormSaved"
+          />
+        </div>
+
+        <!-- Assessment tab -->
+        <div v-if="tabPermissions['assessment']" v-show="currentTab === 'assessment'" class="p-4 sm:p-6" role="tabpanel">
+          <VisitAssessmentForm
+            v-if="currentTab === 'assessment'"
+            :reception="reception"
+            :intake-form="intakeForm"
+            @saved="onAssessmentSaved"
+          />
+        </div>
+
+        <!-- Service/Product tab (invoice form) -->
+        <div v-if="tabPermissions['service-product']" v-show="currentTab === 'service-product'" class="p-4 sm:p-6" role="tabpanel">
           <!-- Existing invoice: reuse the existing Edit Invoice form -->
           <VisitInvoiceForm
             v-if="invoice && canEditInvoice"
@@ -208,7 +326,7 @@
         </div>
 
         <!-- Prescription tab -->
-        <div v-show="currentTab === 'prescription'" class="p-4 sm:p-6" role="tabpanel">
+        <div v-if="tabPermissions['prescription']" v-show="currentTab === 'prescription'" class="p-4 sm:p-6" role="tabpanel">
           <div class="flex items-center justify-between mb-4">
             <h3 class="text-base font-bold text-slate-800 dark:text-white">
               {{ tm('Prescription') || 'Prescription' }}
@@ -304,7 +422,7 @@
         </div>
 
         <!-- Treatment Procedure tab: tab only for now -->
-        <div v-show="currentTab === 'treatment-procedure'" class="p-6" role="tabpanel">
+        <div v-if="tabPermissions['treatment-procedure']" v-show="currentTab === 'treatment-procedure'" class="p-6" role="tabpanel">
           <div class="rounded-xl border border-dashed border-slate-300 dark:border-slate-600 bg-slate-50/60 dark:bg-slate-800/30 p-10 text-center">
             <svg class="w-10 h-10 mx-auto text-slate-300 dark:text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.196-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118L2.077 10.1c-.783-.57-.38-1.81.588-1.81h4.915a1 1 0 00.95-.69l1.519-4.674z" />
@@ -318,8 +436,137 @@
           </div>
         </div>
 
+        <!-- Billing tab -->
+        <div v-if="tabPermissions['billing']" v-show="currentTab === 'billing'" class="p-4 sm:p-6" role="tabpanel">
+          <template v-if="invoice">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-5">
+              <div>
+                <h3 class="text-base font-bold text-slate-800 dark:text-white">
+                  {{ tm('Billing') || 'Billing' }}
+                </h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                  Invoice {{ invoice.invoice_number_formatted || invoice.invoice_number || ('#' + invoice.id) }}
+                </p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button
+                  v-if="canPayInvoice"
+                  type="button"
+                  @click="showPaymentModal = true"
+                  class="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-[#00c0ef] hover:bg-[#00acd6] text-white text-xs font-bold rounded shadow-xs transition cursor-pointer"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                  </svg>
+                  <span>{{ tm('Record_Payment') || 'Record Payment' }}</span>
+                </button>
+                <Link
+                  v-if="canViewInvoice"
+                  :href="route('invoices.show', invoice.id)"
+                  class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 text-xs font-bold hover:bg-slate-50 dark:hover:bg-slate-800 transition"
+                >
+                  {{ tm('View_Invoice') || 'View Invoice' }}
+                </Link>
+                <a
+                  v-if="canViewInvoice"
+                  :href="route('invoices.print', invoice.id)"
+                  target="_blank"
+                  class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 text-xs font-bold hover:bg-slate-50 dark:hover:bg-slate-800 transition"
+                >
+                  {{ tm('Print') || 'Print' }}
+                </a>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+              <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-darker p-4">
+                <span class="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Total</span>
+                <p class="mt-1 text-lg font-extrabold text-slate-800 dark:text-white">{{ formatMoney(invoice.total) }}</p>
+              </div>
+              <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-darker p-4">
+                <span class="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Paid (USD)</span>
+                <p class="mt-1 text-lg font-extrabold text-emerald-600 dark:text-emerald-400">{{ formatMoney(invoice.paid_usd) }}</p>
+              </div>
+              <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-darker p-4">
+                <span class="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Balance</span>
+                <p class="mt-1 text-lg font-extrabold text-red-600 dark:text-red-400">{{ formatMoney(invoice.balance) }}</p>
+              </div>
+              <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-darker p-4">
+                <span class="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Status</span>
+                <p class="mt-1 text-sm font-extrabold text-slate-800 dark:text-white">{{ invoice.status_label || '-' }}</p>
+              </div>
+            </div>
+
+            <div class="mt-5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-darker overflow-hidden">
+              <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-700">
+                <h4 class="text-sm font-bold text-slate-800 dark:text-white">
+                  {{ tm('Payment_History') || 'Payment History' }}
+                </h4>
+              </div>
+
+              <div v-if="invoice.payments && invoice.payments.length" class="overflow-x-auto">
+                <table class="min-w-full text-xs">
+                  <thead class="bg-slate-50 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400">
+                    <tr>
+                      <th class="text-left font-semibold px-5 py-3">Date</th>
+                      <th class="text-left font-semibold px-5 py-3">Method</th>
+                      <th class="text-right font-semibold px-5 py-3">Amount</th>
+                      <th class="text-right font-semibold px-5 py-3">Amount (KHR)</th>
+                      <th class="text-left font-semibold px-5 py-3">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100 dark:divide-slate-700">
+                    <tr v-for="payment in invoice.payments" :key="payment.id">
+                      <td class="px-5 py-3 text-slate-600 dark:text-slate-300 whitespace-nowrap">{{ formatDate(payment.date) }}</td>
+                      <td class="px-5 py-3 text-slate-700 dark:text-slate-200">{{ payment.payment_method_name || '-' }}</td>
+                      <td class="px-5 py-3 text-right font-mono font-semibold" :class="Number(payment.amount) < 0 ? 'text-red-600 dark:text-red-400' : 'text-emerald-600 dark:text-emerald-400'">
+                        {{ formatMoney(payment.amount) }}
+                      </td>
+                      <td class="px-5 py-3 text-right font-mono text-slate-600 dark:text-slate-300">
+                        {{ payment.amount_kh ? Number(payment.amount_kh).toLocaleString() : '-' }}
+                      </td>
+                      <td class="px-5 py-3">
+                        <span
+                          class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold border"
+                          :class="Number(payment.amount) < 0
+                            ? 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-900/30 dark:text-amber-300 dark:border-amber-800'
+                            : 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-300 dark:border-emerald-800'"
+                        >
+                          {{ payment.status || 'completed' }}
+                        </span>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div v-else class="p-8 text-center text-xs text-slate-500 dark:text-slate-400">
+                {{ tm('No_payments_recorded') || 'No payments recorded for this invoice yet.' }}
+              </div>
+            </div>
+          </template>
+
+          <div v-else class="rounded-xl border border-dashed border-slate-300 dark:border-slate-600 bg-slate-50/60 dark:bg-slate-800/30 p-10 text-center">
+            <svg class="w-10 h-10 mx-auto text-slate-300 dark:text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+            </svg>
+            <h3 class="mt-3 text-sm font-bold text-slate-700 dark:text-slate-200">
+              {{ tm('Billing') || 'Billing' }}
+            </h3>
+            <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
+              No invoice is linked to this visit yet.
+            </p>
+            <Link
+              v-if="tabPermissions['service-product']"
+              :href="route('tenant.visits.service-product', reception.id)"
+              class="mt-4 inline-flex items-center px-3.5 py-1.5 rounded-lg bg-primary text-white text-xs font-bold"
+            >
+              {{ tm('Go_to_Service_Product') || 'Go to Service/Product' }}
+            </Link>
+          </div>
+        </div>
+
         <!-- Appointment tab -->
-        <div v-show="currentTab === 'appointment'" class="p-4 sm:p-6" role="tabpanel">
+        <div v-if="tabPermissions['appointment']" v-show="currentTab === 'appointment'" class="p-4 sm:p-6" role="tabpanel">
           <div class="flex items-center justify-between mb-4">
             <h3 class="text-base font-bold text-slate-800 dark:text-white">
               {{ tm('Appointment') || 'Appointment' }}
@@ -442,6 +689,8 @@ import TenantLayout from '@/Layouts/TenantLayout.vue'
 import { Head, Link } from '@inertiajs/inertia-vue3'
 import JetBanner from '@/Jetstream/Banner.vue'
 import VisitInvoiceForm from '@/Components/Tenant/VisitInvoiceForm.vue'
+import VisitIntakeForm from '@/Components/Tenant/VisitIntakeForm.vue'
+import VisitAssessmentForm from '@/Components/Tenant/VisitAssessmentForm.vue'
 import PaymentModal from '@/Components/Tenant/PaymentModal.vue'
 import AppointmentModal from '@/Components/Tenant/AppointmentModal.vue'
 import PrescriptionModal from '@/Components/Tenant/PrescriptionModal.vue'
@@ -460,6 +709,8 @@ export default {
     Link,
     JetBanner,
     VisitInvoiceForm,
+    VisitIntakeForm,
+    VisitAssessmentForm,
     PaymentModal,
     AppointmentModal,
     PrescriptionModal,
@@ -471,6 +722,23 @@ export default {
     activeTab: {
       type: String,
       default: 'service-product',
+    },
+    tabPermissions: {
+      type: Object,
+      default: () => ({
+        overview: false,
+        'intake-form': false,
+        assessment: false,
+        'service-product': false,
+        'treatment-procedure': false,
+        prescription: false,
+        billing: false,
+        appointment: false,
+      }),
+    },
+    intakeForm: {
+      type: Object,
+      default: null,
     },
     reception: {
       type: Object,
@@ -588,16 +856,84 @@ export default {
     }
   },
   computed: {
+    visitTabs() {
+      return [
+        {
+          key: 'overview',
+          label: this.tm('Overview') || 'Overview',
+          routeName: 'tenant.visits.overview',
+          icon: 'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6',
+        },
+        {
+          key: 'intake-form',
+          label: this.tm('Intake_Form') || 'Intake Form',
+          routeName: 'tenant.visits.intake-form',
+          icon: 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01',
+        },
+        {
+          key: 'assessment',
+          label: this.tm('Assessment') || 'Assessment',
+          routeName: 'tenant.visits.assessment',
+          icon: 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z',
+        },
+        {
+          key: 'service-product',
+          label: `${this.tm('Service')}/${this.tm('Product')}`,
+          routeName: 'tenant.visits.service-product',
+          icon: 'M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z',
+        },
+        {
+          key: 'treatment-procedure',
+          label: this.tm('Treatment_Procedure') || 'Treatment Procedure',
+          routeName: 'tenant.visits.treatment-procedure',
+          icon: 'M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.196-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118L2.077 10.1c-.783-.57-.38-1.81.588-1.81h4.915a1 1 0 00.95-.69l1.519-4.674z',
+        },
+        {
+          key: 'prescription',
+          label: this.tm('Prescription') || 'Prescription',
+          routeName: 'tenant.visits.prescription',
+          icon: 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01',
+        },
+        {
+          key: 'billing',
+          label: this.tm('Billing') || 'Billing',
+          routeName: 'tenant.visits.billing',
+          icon: 'M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z',
+        },
+        {
+          key: 'appointment',
+          label: this.tm('Appointment') || 'Appointment',
+          routeName: 'tenant.visits.appointment',
+          icon: 'M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z',
+        },
+      ]
+    },
     currentTab() {
-      const validTabs = ['service-product', 'prescription', 'treatment-procedure', 'appointment']
-      return validTabs.includes(this.activeTab) ? this.activeTab : 'service-product'
+      const validTabs = this.visitTabs.map((tab) => tab.key)
+      if (validTabs.includes(this.activeTab)) {
+        return this.activeTab
+      }
+      const firstAllowed = this.visitTabs.find((tab) => this.tabPermissions[tab.key])
+      return firstAllowed?.key || 'overview'
+    },
+    doctorName() {
+      return this.reception.doctor?.full_name
+        || this.reception.doctor?.user?.profile?.full_name
+        || this.reception.doctor?.user?.name
+        || '-'
+    },
+    // Tabs the signed-in user is allowed to see. The server resolves these
+    // from the Visit menu permissions so the UI and access checks stay in sync.
+    hasTabAccess() {
+      return Object.values(this.tabPermissions).some(Boolean)
     },
     // True when a VisitInvoiceForm will be rendered in the Invoice tab
     // (either the edit or the create variant). The Invoice Information
     // section is teleported into Patient Information, so its target
     // element must exist at the same time.
     showInvoiceForm() {
-      return (this.invoice && this.canEditInvoice) || (!this.invoice && this.canCreateInvoice)
+      return this.tabPermissions['service-product']
+        && ((this.invoice && this.canEditInvoice) || (!this.invoice && this.canCreateInvoice))
     },
     availableMedicines() {
       if (this.medicines && this.medicines.length > 0) {
@@ -613,6 +949,16 @@ export default {
       return parts.length > 1
         ? `${parts[0][0]}${parts[1][0]}`.toUpperCase()
         : (parts[0]?.[0] || 'P').toUpperCase()
+    },
+    patientSummary() {
+      const parts = []
+      const gender = this.formatGender(this.patientInfo.gender)
+      if (gender && gender !== '-') parts.push(gender)
+      if (this.patientInfo.age !== null && this.patientInfo.age !== undefined && this.patientInfo.age !== '') {
+        parts.push(`${this.patientInfo.age} yrs`)
+      }
+      if (this.patientInfo.phone) parts.push(this.patientInfo.phone)
+      return parts.length ? parts.join(' · ') : '-'
     },
   },
   methods: {
@@ -633,6 +979,21 @@ export default {
       const hh = String(date.getHours()).padStart(2, '0')
       const min = String(date.getMinutes()).padStart(2, '0')
       return `${yyyy}-${mm}-${dd} ${hh}:${min}`
+    },
+    formatMoney(value) {
+      const amount = Number(value)
+      if (!Number.isFinite(amount)) return '$0.00'
+      return `$${amount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+    },
+    onIntakeFormSaved() {
+      if (this.$toast?.success) {
+        this.$toast.success('Intake form saved successfully.')
+      }
+    },
+    onAssessmentSaved() {
+      if (this.$toast?.success) {
+        this.$toast.success('Assessment saved successfully.')
+      }
     },
     onPaymentSaved(updatedInvoice) {
       if (updatedInvoice && this.invoice && updatedInvoice.id === this.invoice.id) {
