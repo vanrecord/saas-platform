@@ -23,9 +23,9 @@ class UpdateMedicalDetailDetailableTypeCommand extends Command
     protected const LEGACY_TYPE = 'FWTA\\Hospital\\Entities\\MedicalHistory';
     protected const NEW_TYPE = MedicalHistory::class;
 
-    protected $signature = 'py:normalize-medical-detail-detailable {--dry-run}';
+    protected $signature = 'py:update-medical-detail-detailable-type {--dry-run}';
 
-    protected $description = 'Repoint legacy medical_details.detailable_* (parent MedicalHistory) to the actual Service stored in service_id.';
+    protected $description = 'Update medical_details.detailable_type from "FWTA\\Hospital\\Entities\\MedicalHistory" to "App\\Models\\Tenant\\MedicalHistory" for tenants.';
 
     public function handle(): int
     {

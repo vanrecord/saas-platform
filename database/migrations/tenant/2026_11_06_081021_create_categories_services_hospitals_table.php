@@ -11,19 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        if (!Schema::hasTable('hospitals')) {
-        Schema::create('hospitals', function (Blueprint $table) {
-            $table->id();
-            $table->string('name', 50)->nullable();
-            $table->unsignedInteger('user_id');
-            $table->timestamps();
-            $table->softDeletes();
-            $table->foreign('user_id')
-                ->references('id')
-                ->on('users')
-                ->onDelete('cascade');
-        });
-        }
+        
 
         if (!Schema::hasTable('suppliers')) {
         Schema::create('suppliers', function (Blueprint $table) {
@@ -106,7 +94,6 @@ return new class extends Migration
         Schema::dropIfExists('services'); 
         Schema::dropIfExists('categories');
         Schema::dropIfExists('suppliers');
-        Schema::dropIfExists('hospitals');
         
         
           

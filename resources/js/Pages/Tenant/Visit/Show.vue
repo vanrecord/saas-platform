@@ -78,8 +78,6 @@
             </span>
           </div>
         </div>
-        <!-- Invoice Information: rendered here by VisitInvoiceForm, outside the Invoice tab -->
-        <div v-if="showInvoiceForm" id="visit-invoice-info" class="px-5 pb-5"></div>
       </section>
 
       <!-- Tabs -->
@@ -272,7 +270,6 @@
             :invoice="invoice"
             :reception-id="reception.id"
             :lock-patient="true"
-            info-target="#visit-invoice-info"
             :patients="patients"
             :doctors="doctors"
             :assistants="assistants"
@@ -289,9 +286,9 @@
             :reception-id="reception.id"
             :initial-visit-type="reception.visit_type || 'initial'"
             :initial-doctor-id="reception.doctor_id"
+            :initial-employee-id="reception.employee_id || ''"
             :initial-chief-complaint="reception.chief_complaint || ''"
             :lock-patient="true"
-            info-target="#visit-invoice-info"
             :suggested-invoice-number="suggestedInvoiceNumber"
             :default-prefix="defaultPrefix"
             :exchange-rate="exchangeRate"
@@ -926,14 +923,6 @@ export default {
     // from the Visit menu permissions so the UI and access checks stay in sync.
     hasTabAccess() {
       return Object.values(this.tabPermissions).some(Boolean)
-    },
-    // True when a VisitInvoiceForm will be rendered in the Invoice tab
-    // (either the edit or the create variant). The Invoice Information
-    // section is teleported into Patient Information, so its target
-    // element must exist at the same time.
-    showInvoiceForm() {
-      return this.tabPermissions['service-product']
-        && ((this.invoice && this.canEditInvoice) || (!this.invoice && this.canCreateInvoice))
     },
     availableMedicines() {
       if (this.medicines && this.medicines.length > 0) {

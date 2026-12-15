@@ -92,7 +92,6 @@ return new class extends Migration
             $table->string('discount_inv_as', 255)->nullable();
             $table->boolean('term')->nullable()->default(false);
             $table->string('chief_complaint', 255)->nullable();
-            $table->unsignedBigInteger('estimate_id')->nullable();
             $table->string('type', 255)->default('invoice');
             $table->integer('id_usage')->nullable()->unique();
             $table->integer('requested_by')->nullable();

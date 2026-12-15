@@ -24,6 +24,7 @@ class Reception extends Model
         'patient_id',
         'invoice_id',
         'doctor_id',
+        'employee_id',
         'reception_date',
         'visit_type',
         'chief_complaint',
@@ -53,6 +54,11 @@ class Reception extends Model
     public function doctor(): BelongsTo
     {
         return $this->belongsTo(Doctor::class, 'doctor_id');
+    }
+
+    public function employee(): BelongsTo
+    {
+        return $this->belongsTo(UserTenant::class, 'employee_id');
     }
 
     public function intakeForm(): HasOne

@@ -9,7 +9,7 @@
         </span>
       </h2>
       <div class="flex items-center space-x-2">
-        <SaveButton :loading="form.processing" @submit="submit">
+        <SaveButton :loading="form.processing">
           {{ form.processing ? (tm('Saving') || 'Saving...') : (tm('Save')) }}
         </SaveButton>
       </div>
@@ -28,40 +28,37 @@
       </ul>
     </div>
 
-    <!-- Section 1: Invoice Information (can be teleported outside the invoice tab, e.g. into Patient Information) -->
-    <Teleport :to="infoTarget || 'body'" :disabled="!infoTarget" defer>
+    <!-- Section 1: Service & Product Details (Matches Reference Screenshot) -->
     <div class="bg-white dark:bg-darker rounded-xl shadow-xs border border-slate-200 dark:border-slate-700 p-5">
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        <!-- Doctor -->
+      <!-- 1.1 Doctor & Assistant -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 pb-4 border-b border-slate-200 dark:border-slate-700">
+        <!-- Doctor (required) -->
         <SelectInput
           v-model="form.doctor_id"
           :label="tm('Doctor') || 'Doctor'"
+          required="required"
           :options="doctors"
           value-attribute="id"
           text-attribute="name"
           :placeholder="tm('Select_Doctor') || '-- Choose Doctor --'"
-          :clearable="true"
+          :clearable="false"
           :error="form.errors.doctor_id"
         />
 
         <!-- Assistant -->
         <SelectInput
-          v-model="form.assistant_id"
+          v-model="form.employee_id"
           :label="tm('Assistant') || 'Assistant'"
           :options="assistants"
           value-attribute="id"
           text-attribute="name"
           :placeholder="tm('Select_Assistant') || '-- Choose Assistant --'"
           :clearable="true"
-          :error="form.errors.assistant_id"
+          :error="form.errors.employee_id"
         />
       </div>
-    </div>
-    </Teleport>
 
-    <!-- Section 2: Service & Product Details (Matches Reference Screenshot) -->
-    <div class="bg-white dark:bg-darker rounded-xl shadow-xs border border-slate-200 dark:border-slate-700 p-5">
-      <!-- 6.1 Top Control Bar -->
+      <!-- 1.2 Top Control Bar -->
       <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200 dark:border-slate-700">
         <!-- Left Buttons -->
         <div class="flex items-center space-x-2">
@@ -99,7 +96,7 @@
         </div>
       </div>
 
-      <!-- 6.2 Detail Table -->
+      <!-- 1.3 Detail Table -->
       <div class="overflow-x-auto mt-4">
         <table class="w-full text-left text-xs border-collapse">
           <thead>
@@ -840,7 +837,7 @@
 
     <!-- Bottom Actions -->
     <div class="flex items-center justify-end space-x-3 pt-4">
-      <SaveButton :loading="form.processing" @submit="submit">
+      <SaveButton :loading="form.processing">
         {{ form.processing ? (tm('Saving') || 'Saving...') : (tm('Save')) }}
       </SaveButton>
     </div>
@@ -855,6 +852,9 @@ import DateInput from "@/Components/Forms/DateInput.vue";
 import TextareaInput from "@/Components/Form/TextareaInput.vue";
 import SelectInput from "@/Components/Forms/SelectInput.vue";
 import axios from "axios";
+import { useToast } from 'vue-toastification'
+import { useI18n } from 'vue-i18n'
+import { lang } from '@/Lang'
 
 export default {
   name: 'VisitInvoiceForm',
@@ -883,6 +883,10 @@ export default {
       default: "initial",
     },
     initialDoctorId: {
+      type: [Number, String],
+      default: null,
+    },
+    initialEmployeeId: {
       type: [Number, String],
       default: null,
     },
@@ -934,12 +938,14 @@ export default {
       type: Array,
       default: () => [],
     },
-    // Optional selector of the element where the Invoice Information section is rendered.
-    // Used by the visit detail page to show it inside Patient Information (outside the invoice tab).
-    infoTarget: {
-      type: String,
-      default: null,
-    },
+  },
+  setup() {
+    const { tm } = useI18n({
+      inheritLocale: true,
+      messages: lang,
+    })
+    const toast = useToast()
+    return { tm, toast }
   },
   data() {
     const isEdit = Boolean(this.invoice && this.invoice.id);
@@ -1033,7 +1039,11 @@ export default {
         patient_id: this.invoice ? this.invoice.patient_id : (this.initialPatient ? this.initialPatient.id : ""),
         reception_id: this.receptionId || null,
         doctor_id: this.invoice ? this.invoice.doctor_id : (this.initialDoctorId || ""),
-        assistant_id: this.invoice ? this.invoice.user_id : "",
+        employee_id: this.invoice
+          ? (this.invoice.receptions && this.invoice.receptions.length
+              ? (this.invoice.receptions[0].employee_id || "")
+              : (this.invoice.user_id || ""))
+          : (this.initialEmployeeId || ""),
         invoice_number: this.invoice ? (this.invoice.invoice_number_formatted || this.invoice.invoice_number) : this.suggestedInvoiceNumber,
         date: this.invoice && this.invoice.date ? this.invoice.date.split("T")[0] : new Date().toISOString().split("T")[0],
         rate: this.invoice && this.invoice.rate ? this.invoice.rate : this.exchangeRate,
@@ -1527,18 +1537,22 @@ export default {
     },
     submit() {
       if (!this.form.patient_id) {
-        alert("Please select a Patient.");
+        this.toast.error("Please select a Patient.");
+        return;
+      }
+      if (!this.form.doctor_id) {
+        this.form.setError("doctor_id", "Please select a Doctor.");
         return;
       }
       if (!this.form.items || !this.form.items.length) {
-        alert("Please add at least one Service or Product.");
+        this.toast.error("Please add at least one Service or Product.");
         return;
       }
 
       // Ensure every item has detailable_id selected
       const hasEmptyItem = this.form.items.some((i) => !i.detailable_id);
       if (hasEmptyItem) {
-        alert("Please select a valid Service or Product for every row.");
+        this.toast.error("Please select a valid Service or Product for every row.");
         return;
       }
 

@@ -417,11 +417,18 @@ class InvoiceRepository extends BaseRepository implements InvoiceRepositoryInter
 
             $status = MedicalHistory::determineStatus($total, $paidUsd, $refunded, $balance);
 
+            // Assistant / employee handling: employee_id is the canonical field,
+            // assistant_id is still accepted for backwards compatibility.
+            $employeeId = !empty($data['employee_id'])
+                ? (int) $data['employee_id']
+                : (!empty($data['assistant_id']) ? (int) $data['assistant_id'] : null);
+
             // Create Medical History
             $history = MedicalHistory::create([
                 'patient_id' => $data['patient_id'],
                 'doctor_id' => !empty($data['doctor_id']) ? $data['doctor_id'] : null,
-                'user_id' => !empty($data['user_id']) ? $data['user_id'] : (!empty($data['assistant_id']) ? $data['assistant_id'] : auth()->id()),
+                'user_id' => !empty($data['user_id']) ? $data['user_id'] : ($employeeId ?: auth()->id()),
+                'employee_id' => $employeeId,
                 'invoice_id' => $numberInfo['invoice_id'],
                 'invoice_num_year_series' => $numberInfo['invoice_num_year_series'],
                 'prefix_invoice' => $numberInfo['prefix_invoice'],
@@ -475,6 +482,7 @@ class InvoiceRepository extends BaseRepository implements InvoiceRepositoryInter
                     'invoice_id' => $history->id,
                     'patient_id' => $history->patient_id,
                     'doctor_id' => $history->doctor_id ?: $reception->doctor_id,
+                    'employee_id' => $employeeId ?: $reception->employee_id,
                     'visit_type' => $history->visit_type ?: $reception->visit_type,
                     'chief_complaint' => $history->chief_complaint ?: $reception->chief_complaint,
                 ]);
@@ -488,6 +496,7 @@ class InvoiceRepository extends BaseRepository implements InvoiceRepositoryInter
                     'patient_id' => $history->patient_id,
                     'invoice_id' => $history->id,
                     'doctor_id' => $history->doctor_id,
+                    'employee_id' => $employeeId,
                     'reception_date' => $receptionDate,
                     'visit_type' => $history->visit_type ?: 'initial',
                     'chief_complaint' => $data['chief_complaint'] ?? ($data['diagnosis'] ?? ($data['description'] ?? ($data['examination_notes'] ?? null))),
@@ -583,11 +592,15 @@ class InvoiceRepository extends BaseRepository implements InvoiceRepositoryInter
             // Determine status using MedicalHistory constants
             $status = MedicalHistory::determineStatus($total, $paidUsd, $refunded, $balance);
 
+            // Assistant / employee handling (employee_id preferred, assistant_id legacy).
+            $employeeId = !empty($data['employee_id'])? $data['employee_id']: null;
+
             // Update Medical History (Invoice number is strictly preserved)
             $history->update([
                 'patient_id' => $data['patient_id'] ?? $history->patient_id,
                 'doctor_id' => !empty($data['doctor_id']) ? $data['doctor_id'] : null,
-                'user_id' => !empty($data['user_id']) ? $data['user_id'] : (!empty($data['assistant_id']) ? $data['assistant_id'] : $history->user_id),
+                'user_id' => !empty($data['user_id']) ? $data['user_id'] : ($employeeId ?: $history->user_id),
+                'employee_id' => $employeeId,
                 'date' => $dailyDate,
                 'visit_type' => $data['visit_type'] ?? $history->visit_type,
                 'diagnosis' => $data['diagnosis'] ?? $history->diagnosis,
@@ -666,6 +679,7 @@ class InvoiceRepository extends BaseRepository implements InvoiceRepositoryInter
             $history->receptions()->update([
                 'patient_id' => $history->patient_id,
                 'doctor_id' => $history->doctor_id,
+                'employee_id' => $employeeId,
                 'visit_type' => $history->visit_type,
                 'chief_complaint' => $history->chief_complaint,
             ]);

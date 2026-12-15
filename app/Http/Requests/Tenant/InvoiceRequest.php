@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Tenant;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class InvoiceRequest extends FormRequest
 {
@@ -13,12 +14,17 @@ class InvoiceRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
+        // The "Assistant" field is stored as employee_id. Older forms still post
+        // assistant_id, so accept either name and normalise it.
+        $employeeId = !empty($this->employee_id) ? $this->employee_id : $this->assistant_id;
+
         $this->merge([
             'patient_id' => !empty($this->patient_id) ? (int) $this->patient_id : null,
             'reception_id' => !empty($this->reception_id) ? (int) $this->reception_id : null,
             'doctor_id' => !empty($this->doctor_id) ? (int) $this->doctor_id : null,
             'user_id' => !empty($this->user_id) ? (int) $this->user_id : null,
-            'assistant_id' => !empty($this->assistant_id) ? (int) $this->assistant_id : null,
+            'employee_id' => !empty($employeeId) ? (int) $employeeId : null,
+            'assistant_id' => !empty($employeeId) ? (int) $employeeId : null,
             'estimate_id' => !empty($this->estimate_id) ? (int) $this->estimate_id : null,
             'prefix_id' => !empty($this->prefix_id) ? (int) $this->prefix_id : null,
             'discount_invoice' => ($this->discount_invoice !== null && $this->discount_invoice !== '') ? (float) $this->discount_invoice : 0.0,
@@ -31,8 +37,14 @@ class InvoiceRequest extends FormRequest
         return [
             'patient_id' => ['required', 'exists:patients,id'],
             'reception_id' => ['nullable', 'integer', 'exists:receptions,id'],
-            'doctor_id' => ['nullable', 'exists:doctors,id'],
+            // A Doctor is mandatory when the invoice is saved from a visit detail page.
+            'doctor_id' => [
+                Rule::requiredIf(fn () => !empty($this->reception_id)),
+                'nullable',
+                'exists:doctors,id',
+            ],
             'user_id' => ['nullable', 'exists:users,id'],
+            'employee_id' => ['nullable', 'exists:users,id'],
             'assistant_id' => ['nullable', 'exists:users,id'],
             'date' => ['required', 'date'],
             'rate' => ['nullable', 'numeric', 'min:0'],
@@ -100,6 +112,8 @@ class InvoiceRequest extends FormRequest
         return [
             'patient_id.required' => 'Please select a Patient.',
             'patient_id.exists' => 'The selected patient does not exist.',
+            'doctor_id.required' => 'Please select a Doctor.',
+            'doctor_id.exists' => 'The selected doctor does not exist.',
             'items.required' => 'Please add at least one Service or Product.',
             'items.min' => 'Please add at least one Service or Product.',
             'items.*.quantity.min' => 'Quantity must be at least 1.',
