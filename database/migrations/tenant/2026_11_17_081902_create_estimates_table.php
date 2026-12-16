@@ -90,6 +90,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        // Schema::dropIfExists('estimates');
+        Schema::dropIfExists('estimates');
     }
 };

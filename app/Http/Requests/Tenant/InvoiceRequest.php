@@ -83,6 +83,7 @@ class InvoiceRequest extends FormRequest
             'items.*.discount' => ['nullable', 'numeric', 'min:0'],
             'items.*.discount_as' => ['nullable', 'string', 'in:%,$'],
             'items.*.date' => ['nullable'],
+            'items.*.requested_by' => ['nullable', 'integer', 'exists:users,id'],
             'items.*.teeth' => ['nullable', 'array'],
             'items.*.teeth.*.teeth_number' => ['nullable'],
             'items.*.teeth.*.tooth' => ['nullable'],

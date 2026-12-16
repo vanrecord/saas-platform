@@ -10,6 +10,8 @@
             :feedback="feedback"
             :errors="error"
             :class="inputClass"
+            :step="step"
+            :min="min"
             v-model="value"
             @input="$emit('update:modelValue', $event.target.value)"
             :disabled="disabled"
@@ -26,12 +28,20 @@ export default {
     },
     props : {
         modelValue : {
-            type   : String,
+            type   : [String, Number],
             default: null
         },
         type       : {
             type   : String,
             default: 'text',
+        },
+        step       : {
+            type   : [String, Number],
+            default: null,
+        },
+        min        : {
+            type   : [String, Number],
+            default: null,
         },
         label      : {
             type   : String,

@@ -395,6 +395,10 @@ class InvoiceRepository extends BaseRepository implements InvoiceRepositoryInter
                     'amount' => $amount,
                     'date' => $operateDate,
                     'note' => $item['note'] ?? null,
+                    'reception_id' => !empty($data['reception_id']) ? (int) $data['reception_id'] : null,
+                    'requested_by' => !empty($item['requested_by'])
+                        ? (int) $item['requested_by']
+                        : (auth('tenant')->id() ?? auth()->id()),
                     'teeth' => $item['teeth'] ?? [],
                 ];
             }
@@ -492,7 +496,7 @@ class InvoiceRepository extends BaseRepository implements InvoiceRepositoryInter
                     ? (Carbon::parse($data['date'])->isToday() ? Carbon::now() : Carbon::parse($data['date'])->setTimeFrom(Carbon::now()))
                     : Carbon::now();
 
-                Reception::create([
+                $newReception = Reception::create([
                     'patient_id' => $history->patient_id,
                     'invoice_id' => $history->id,
                     'doctor_id' => $history->doctor_id,
@@ -504,6 +508,11 @@ class InvoiceRepository extends BaseRepository implements InvoiceRepositoryInter
                     'notes' => $data['clinical_notes'] ?? ($data['notes'] ?? ($data['examination_notes'] ?? ($data['description'] ?? null))),
                     'created_by' => auth()->id() ?? $history->user_id,
                 ]);
+
+                // Link every detail row to the newly created visit.
+                MedicalDetail::where('medical_history_id', $history->id)
+                    ->whereNull('reception_id')
+                    ->update(['reception_id' => $newReception->id]);
             }
 
             return $history;
@@ -519,6 +528,11 @@ class InvoiceRepository extends BaseRepository implements InvoiceRepositoryInter
             $exchangeRate = !empty($data['rate']) ? (float) $data['rate'] : ($history->rate ?: 4050.0);
             $overallDiscount = isset($data['discount_invoice']) ? (float) $data['discount_invoice'] : ($history->discount_invoice ?: 0.0);
             $overallDiscountType = !empty($data['discount_inv_as']) ? $data['discount_inv_as'] : ($history->discount_inv_as ?: '%');
+
+            // Keep the visit link on detail rows even when the request omits it.
+            $receptionId = !empty($data['reception_id'])
+                ? (int) $data['reception_id']
+                : $history->receptions()->value('id');
 
             // Calculate items
             $items = $data['items'] ?? [];
@@ -565,6 +579,10 @@ class InvoiceRepository extends BaseRepository implements InvoiceRepositoryInter
                     'amount' => $amount,
                     'date' => $operateDate,
                     'note' => $item['note'] ?? null,
+                    'reception_id' => $receptionId,
+                    'requested_by' => !empty($item['requested_by'])
+                        ? (int) $item['requested_by']
+                        : (auth('tenant')->id() ?? auth()->id()),
                     'teeth' => $item['teeth'] ?? [],
                 ];
             }

@@ -1,7 +1,7 @@
 <template>
   <TenantLayout>
     <Head :title="tm('Create_Invoice') || 'Create Invoice'" />
-    <div class="px-4 py-4 max-w-7xl mx-auto">
+    <div class="px-4 py-4">
       <jet-banner />
 
       <!-- Breadcrumb -->
@@ -46,6 +46,8 @@
         :patients="patients"
         :doctors="doctors"
         :assistants="assistants"
+        :requesters="requesters"
+        :current-user-id="currentUserId"
         :services="services"
         :products="products"
         :conditions="conditions"
@@ -76,6 +78,8 @@ export default {
     patients: Array,
     doctors: Array,
     assistants: Array,
+    requesters: Array,
+    currentUserId: [Number, String],
     services: Array,
     products: Array,
     conditions: Array,

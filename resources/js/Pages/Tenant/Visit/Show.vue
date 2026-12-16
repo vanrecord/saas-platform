@@ -2,7 +2,7 @@
   <TenantLayout>
     <Head :title="`Visit ${reception.reception_number || reception.id}`" />
 
-    <div class="px-4 py-4 max-w-7xl mx-auto">
+    <div class="px-4 py-4">
       <jet-banner />
 
       <!-- Breadcrumb -->
@@ -273,6 +273,8 @@
             :patients="patients"
             :doctors="doctors"
             :assistants="assistants"
+            :requesters="requesters"
+            :current-user-id="currentUserId"
             :services="services"
             :products="products"
             :conditions="conditions"
@@ -295,6 +297,8 @@
             :patients="patients"
             :doctors="doctors"
             :assistants="assistants"
+            :requesters="requesters"
+            :current-user-id="currentUserId"
             :services="services"
             :products="products"
             :conditions="conditions"
@@ -792,6 +796,14 @@ export default {
     assistants: {
       type: Array,
       default: () => [],
+    },
+    requesters: {
+      type: Array,
+      default: () => [],
+    },
+    currentUserId: {
+      type: [Number, String],
+      default: null,
     },
     services: {
       type: Array,

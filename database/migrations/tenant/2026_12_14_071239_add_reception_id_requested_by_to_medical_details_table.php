@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::table('medical_details', function (Blueprint $table) {
             $table->unsignedBigInteger('reception_id')->nullable()->index();
-            $table->bigInteger('doctor_id')->nullable()->index();
+            $table->bigInteger('requested_by')->nullable()->index();
         });
     }
 
@@ -23,7 +23,7 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('medical_details', function (Blueprint $table) {
-            $table->dropColumn(['reception_id','doctor_id']);
+            $table->dropColumn(['reception_id','requested_by']);
         });
     }
 };

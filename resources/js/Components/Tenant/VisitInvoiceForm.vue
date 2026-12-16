@@ -98,12 +98,13 @@
 
       <!-- 1.3 Detail Table -->
       <div class="overflow-x-auto mt-4">
-        <table class="w-full text-left text-xs border-collapse">
+        <table class="w-full min-w-[1024px] table-fixed text-left text-xs border-collapse">
           <thead>
             <tr class="border-b border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 font-bold">
               <th class="py-2.5 px-3 whitespace-nowrap w-32">Operate Date</th>
-              <th class="py-2.5 px-3 min-w-[200px]">Service</th>
-              <th class="py-2.5 px-3 min-w-[160px]">Treatment teeth</th>
+              <th class="py-2.5 px-3 w-64">Service</th>
+              <th class="py-2.5 px-3 w-48">Treatment teeth</th>
+              <th class="py-2.5 px-3 w-48">Request by</th>
               <th class="py-2.5 px-3 w-20 text-center">Quantity</th>
               <th class="py-2.5 px-3 w-16 text-center">Action</th>
             </tr>
@@ -125,7 +126,7 @@
                 <DateInput
                   v-model="row.date"
                   placeholder="YYYY-MM-DD"
-                  class="w-36"
+                  class="w-full table-control"
                   input-class="py-1 px-2 text-xs"
                 />
               </td>
@@ -139,25 +140,24 @@
                       row.item_type === 'product' ? 'bg-[#3c8dbc]' : 'bg-[#00a65a]'
                     ]"
                   >
-                    {{ row.item_type === 'product' ? 'PRD' : 'SRV' }}
+                    {{ row.item_type === 'product' ? 'P' : 'S' }}
                   </span>
-                  <select
+                  <SelectInput
                     v-if="row.item_type === 'service'"
                     v-model="row.detailable_id"
-                    @change="onServiceSelected(row)"
-                    class="w-full text-xs py-1 px-2 border border-slate-300 rounded bg-white dark:bg-slate-800 dark:border-slate-600 dark:text-white"
-                    required
-                  >
-                    <option value="">-- Choose Service --</option>
-                    <option v-for="s in services" :key="s.id" :value="s.id">
-                      {{ s.name }}
-                    </option>
-                  </select>
+                    class="flex-1 min-w-0 table-control text-xs"
+                    :options="services"
+                    value-attribute="id"
+                    text-attribute="name"
+                    placeholder="-- Choose Service --"
+                    :clearable="true"
+                    @update:model-value="(value) => onServiceSelected(row, value)"
+                  />
                   <select
                     v-else
                     v-model="row.detailable_id"
                     @change="onProductSelected(row)"
-                    class="w-full text-xs py-1 px-2 border border-slate-300 rounded bg-white dark:bg-slate-800 dark:border-slate-600 dark:text-white"
+                    class="table-control w-full text-xs py-1 px-2 border border-slate-300 rounded bg-white dark:bg-slate-800 dark:border-slate-600 dark:text-white"
                     required
                   >
                     <option value="">-- Choose Product --</option>
@@ -170,7 +170,7 @@
 
               <!-- 3. Treatment Teeth -->
               <td class="py-2 px-3">
-                <div class="flex items-center flex-wrap gap-1">
+                <div class="flex items-center flex-wrap gap-1 min-h-[38px]">
                   <!-- Badges for selected teeth -->
                   <template v-if="row.teeth && row.teeth.length">
                     <span
@@ -195,19 +195,31 @@
                     ]"
                     title="Click to assign teeth on Odontogram chart below"
                   >
-                    {{ activeRowIndex === idx ? 'Editing Teeth' : '+ Teeth' }}
+                    {{ activeRowIndex === idx ? 'Edit Teeth' : '+ Teeth' }}
                   </button>
                 </div>
               </td>
 
-              <!-- 4. Quantity -->
+              <!-- 4. Request by -->
               <td class="py-2 px-3">
-                <input
+                <SelectInput
+                  v-model="row.requested_by"
+                  class="w-full table-control text-xs"
+                  :options="requesters"
+                  value-attribute="id"
+                  text-attribute="name"
+                  placeholder="-- Select user --"
+                  :clearable="true"
+                />
+              </td>
+
+              <!-- 5. Quantity -->
+              <td class="py-2 px-3">
+                <TextInput
+                  v-model="row.quantity"
                   type="number"
-                  min="1"
-                  v-model.number="row.quantity"
-                  class="w-full text-xs py-1 px-1.5 border border-slate-300 rounded text-center bg-white dark:bg-slate-800 dark:border-slate-600 dark:text-white"
-                  required
+                  input-class="text-center text-xs"
+                  class="w-full table-control text-xs"
                 />
               </td>
 
@@ -228,7 +240,7 @@
 
             <!-- Empty Row Hint -->
             <tr v-if="!form.items || !form.items.length">
-              <td colspan="5" class="py-8 text-center text-slate-400">
+              <td colspan="6" class="py-8 text-center text-slate-400">
                 No items added yet. Click <span class="text-emerald-600 font-bold">+ Service</span> or <span class="text-blue-600 font-bold">+ Product</span> above to add rows.
               </td>
             </tr>
@@ -850,6 +862,7 @@ import SaveButton from "@/Components/Button/Save.vue";
 import BackButton from "@/Components/Button/Back.vue";
 import DateInput from "@/Components/Forms/DateInput.vue";
 import TextareaInput from "@/Components/Form/TextareaInput.vue";
+import TextInput from "@/Components/Forms/TextInput.vue";
 import SelectInput from "@/Components/Forms/SelectInput.vue";
 import axios from "axios";
 import { useToast } from 'vue-toastification'
@@ -863,6 +876,7 @@ export default {
     BackButton,
     DateInput,
     TextareaInput,
+    TextInput,
     SelectInput,
   },
   props: {
@@ -922,6 +936,14 @@ export default {
       type: Array,
       default: () => [],
     },
+    requesters: {
+      type: Array,
+      default: () => [],
+    },
+    currentUserId: {
+      type: [Number, String],
+      default: null,
+    },
     services: {
       type: Array,
       default: () => [],
@@ -949,6 +971,8 @@ export default {
   },
   data() {
     const isEdit = Boolean(this.invoice && this.invoice.id);
+    // Default "Request by" is the logged-in user when a row has no value yet.
+    const defaultRequestedBy = this.currentUserId || this.$page?.props?.auth?.user?.id || "";
 
     // Initial items from invoice if edit mode
     let initialItems = [];
@@ -988,6 +1012,7 @@ export default {
           discount: d.discount || 0,
           discount_as: d.discount_as || "%",
           date: d.date ? d.date.split("T")[0] : new Date().toISOString().split("T")[0],
+          requested_by: d.requested_by || defaultRequestedBy,
           teeth: teeth,
         };
       });
@@ -995,6 +1020,7 @@ export default {
 
     return {
       isEdit,
+      defaultRequestedBy,
       selectedPatient: null,
       patientSearchQuery: "",
       patientSearchResults: [],
@@ -1240,6 +1266,7 @@ export default {
         discount: 0,
         discount_as: "%",
         date: today,
+        requested_by: this.defaultRequestedBy,
         teeth: [],
       };
       this.form.items.push(newRow);
@@ -1257,6 +1284,7 @@ export default {
         discount: 0,
         discount_as: "%",
         date: today,
+        requested_by: this.defaultRequestedBy,
         teeth: [],
       };
       this.form.items.push(newRow);
@@ -1280,8 +1308,8 @@ export default {
         this.activeRowIndex--;
       }
     },
-    onServiceSelected(row) {
-      const s = this.services.find((item) => item.id === row.detailable_id);
+    onServiceSelected(row, value = row.detailable_id) {
+      const s = this.services.find((item) => item.id === value);
       if (s) {
         row.unit_price = parseFloat(s.price) || 0;
         row.cost = parseFloat(s.cost) || 0;
@@ -1713,6 +1741,25 @@ export default {
 </script>
 
 <style scoped>
+/* Keep every row control the same height and 12px text as the Operate Date input. */
+.table-control :deep(input),
+.table-control :deep(.dropdown > button) {
+  height: 38px;
+  padding-top: 0;
+  padding-bottom: 0;
+  font-size: 0.75rem;
+  line-height: 1rem;
+}
+
+/* Native product selectors should match the same height and size as the other row controls. */
+select.table-control {
+  height: 38px;
+  padding-top: 0;
+  padding-bottom: 0;
+  font-size: 0.75rem;
+  line-height: 1rem;
+}
+
 /* Paper Odontogram Sheet Styling (Matches Dental.vue exactly) */
 .paper-shell {
   background: #fff;

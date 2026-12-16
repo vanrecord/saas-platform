@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('medical_histories', function (Blueprint $table) {
-            $table->integer('employee_id')->nullable()->default(null)->change();
+            $table->integer('employee_id')->nullable()->default(0)->change();
         });
     }
 

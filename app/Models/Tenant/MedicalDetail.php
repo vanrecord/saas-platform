@@ -2,6 +2,7 @@
 
 namespace App\Models\Tenant;
 
+use App\Models\UserTenant;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -30,6 +31,8 @@ class MedicalDetail extends Model
         'cost',
         'cost_amount',
         'is_lock',
+        'reception_id',
+        'requested_by',
     ];
 
     protected $casts = [
@@ -41,6 +44,8 @@ class MedicalDetail extends Model
         'cost_amount' => 'float',
         'is_lock' => 'boolean',
         'date' => 'date',
+        'reception_id' => 'integer',
+        'requested_by' => 'integer',
     ];
 
     protected $appends = [
@@ -61,6 +66,16 @@ class MedicalDetail extends Model
     public function treatmentTeeth(): HasMany
     {
         return $this->hasMany(TreatmentTeeth::class, 'medical_detail_id');
+    }
+
+    public function reception(): BelongsTo
+    {
+        return $this->belongsTo(Reception::class, 'reception_id');
+    }
+
+    public function requestedBy(): BelongsTo
+    {
+        return $this->belongsTo(UserTenant::class, 'requested_by');
     }
 
     public function getItemNameAttribute(): string

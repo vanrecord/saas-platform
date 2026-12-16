@@ -67,6 +67,30 @@ trait BuildsInvoiceFormData
                 ];
             });
 
+        // Requesters available in the "Request by" column. Super admins, admins
+        // and developer accounts are intentionally excluded from this list, as
+        // are users without a profile (they cannot be identified properly).
+        $requesters = UserTenant::query()
+            ->with(['profile'])
+            ->where(function ($query) {
+                $query->where('is_super_admin', false)
+                    ->orWhereNull('is_super_admin');
+            })
+            ->where(function ($query) {
+                $query->whereNotIn('level_access', [UserTenant::SUPER_ADMIN, UserTenant::ADMIN, UserTenant::USER_DEV])
+                    ->orWhereNull('level_access');
+            })
+            ->whereHas('profile')
+            ->get()
+            ->map(function ($u) {
+                return [
+                    'id' => $u->id,
+                    'name' => $u->profile?->full_name ?: ($u->name ?? 'User #' . $u->id),
+                ];
+            })
+            ->sortBy('name', SORT_NATURAL | SORT_FLAG_CASE)
+            ->values();
+
         $services = Service::where('status', true)
             ->select('id', 'name', 'price', 'cost', 'code')
             ->orderBy('name')
@@ -88,6 +112,8 @@ trait BuildsInvoiceFormData
             'patients' => $patients,
             'doctors' => $doctors,
             'assistants' => $assistants,
+            'requesters' => $requesters,
+            'currentUserId' => auth('tenant')->id() ?? auth()->id(),
             'services' => $services,
             'products' => $products,
             'conditions' => $conditions,
