@@ -23,7 +23,7 @@
           </svg>
           <span>{{ tm('Print_Invoice') || 'Print Invoice' }}</span>
         </a>
-        <SaveButton :loading="form.processing" @submit="submit">
+        <SaveButton :loading="form.processing">
           {{ form.processing ? (tm('Saving') || 'Saving...') : (isEdit ? (tm('Update_Invoice') || 'Update Invoice') : (tm('Save_Invoice') || 'Save Invoice')) }}
         </SaveButton>
       </div>
@@ -158,55 +158,28 @@
         </div>
 
         <!-- Doctor -->
-        <div>
-          <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase mb-1">
-            {{ tm('Doctor') || 'Doctor' }}
-          </label>
-          <select
-            v-model="form.doctor_id"
-            class="w-full text-xs rounded-lg border-slate-300 shadow-2xs focus:border-primary focus:ring-primary dark:bg-slate-800 dark:border-slate-600 dark:text-white"
-          >
-            <option value="">{{ tm('Select_Doctor') || '-- Choose Doctor --' }}</option>
-            <option v-for="d in doctors" :key="d.id" :value="d.id">
-              {{ d.name }}
-            </option>
-          </select>
-          <div v-if="form.errors.doctor_id" class="text-xs text-red-500 mt-1">
-            {{ form.errors.doctor_id }}
-          </div>
-        </div>
+        <SelectInput
+          v-model="form.doctor_id"
+          :label="tm('Doctor') || 'Doctor'"
+          :options="doctors"
+          value-attribute="id"
+          text-attribute="name"
+          :placeholder="tm('Select_Doctor') || '-- Choose Doctor --'"
+          :clearable="false"
+          :error="form.errors.doctor_id"
+        />
 
         <!-- Assistant -->
-        <div>
-          <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase mb-1">
-            {{ tm('Assistant') || 'Assistant' }}
-          </label>
-          <select
-            v-model="form.assistant_id"
-            class="w-full text-xs rounded-lg border-slate-300 shadow-2xs focus:border-primary focus:ring-primary dark:bg-slate-800 dark:border-slate-600 dark:text-white"
-          >
-            <option value="">{{ tm('Select_Assistant') || '-- Choose Assistant --' }}</option>
-            <option v-for="a in assistants" :key="a.id" :value="a.id">
-              {{ a.name }}
-            </option>
-          </select>
-          <div v-if="form.errors.assistant_id" class="text-xs text-red-500 mt-1">
-            {{ form.errors.assistant_id }}
-          </div>
-        </div>
-
-        <!-- Invoice # (Read-only) -->
-        <div>
-          <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 uppercase mb-1">
-            {{ tm('Invoice_number') || 'Invoice #' }}
-          </label>
-          <input
-            type="text"
-            :value="form.invoice_number || suggestedInvoiceNumber || 'Generating...'"
-            readonly
-            class="w-full text-xs font-mono font-bold bg-slate-100 text-slate-700 rounded-lg border-slate-300 shadow-2xs cursor-not-allowed dark:bg-slate-700 dark:border-slate-600 dark:text-slate-300"
-          />
-        </div>
+        <SelectInput
+          v-model="form.assistant_id"
+          :label="tm('Assistant') || 'Assistant'"
+          :options="assistants"
+          value-attribute="id"
+          text-attribute="name"
+          :placeholder="tm('Select_Assistant') || '-- Choose Assistant --'"
+          :clearable="true"
+          :error="form.errors.assistant_id"
+        />
 
         <!-- Daily Date -->
         <div>
@@ -1197,7 +1170,7 @@
         </svg>
         <span>{{ tm('Print_Invoice') || 'Print Invoice' }}</span>
       </a>
-      <SaveButton :loading="form.processing" @submit="submit">
+      <SaveButton :loading="form.processing">
         {{ form.processing ? (tm('Saving') || 'Saving...') : (isEdit ? (tm('Update_Invoice') || 'Update Invoice') : (tm('Save_Invoice') || 'Save Invoice')) }}
       </SaveButton>
     </div>
@@ -1244,6 +1217,7 @@ import PrescriptionModal from "@/Components/Tenant/PrescriptionModal.vue";
 import AppointmentModal from "@/Components/Tenant/AppointmentModal.vue";
 import TextareaInput from "@/Components/Form/TextareaInput.vue";
 import axios from "axios";
+import { useToast } from 'vue-toastification';
 
 export default {
   components: {
@@ -1313,6 +1287,10 @@ export default {
       type: Object,
       default: () => ({}),
     },
+  },
+  setup() {
+    const toast = useToast();
+    return { toast };
   },
   data() {
     const isEdit = Boolean(this.invoice && this.invoice.id);
@@ -1419,9 +1397,15 @@ export default {
         discount_invoice: this.invoice ? this.invoice.discount_invoice : 0,
         discount_inv_as: this.invoice && this.invoice.discount_inv_as ? this.invoice.discount_inv_as : "%",
         visit_type: this.invoice ? this.invoice.visit_type : "initial",
-        diagnosis: this.invoice ? this.invoice.diagnosis : "",
-        medical_alert: this.invoice ? (this.invoice.medical_alert || "") : "",
-        chief_complaint: this.invoice ? (this.invoice.chief_complaint || "") : "",
+        diagnosis: this.invoice
+          ? (this.invoice.last_visit_diagnosis ?? this.invoice.diagnosis ?? "")
+          : "",
+        medical_alert: this.invoice
+          ? (this.invoice.last_visit_medical_alert ?? this.invoice.medical_alert ?? "")
+          : "",
+        chief_complaint: this.invoice
+          ? (this.invoice.last_visit_chief_complaint ?? this.invoice.chief_complaint ?? "")
+          : "",
         estimate_id: this.invoice ? this.invoice.estimate_id : "",
         examination_notes: this.invoice ? (this.invoice.dental_chart?.examination_notes || this.invoice.description || "") : "",
         paid_usd: this.invoice ? (this.invoice.paid_usd || 0) : 0,
@@ -1943,18 +1927,18 @@ export default {
     },
     submit() {
       if (!this.form.patient_id) {
-        alert("Please select a Patient.");
+        this.toast.error("Please select a Patient.");
         return;
       }
       if (!this.form.items || !this.form.items.length) {
-        alert("Please add at least one Service or Product.");
+        this.toast.error("Please add at least one Service or Product.");
         return;
       }
 
       // Ensure every item has detailable_id selected
       const hasEmptyItem = this.form.items.some((i) => !i.detailable_id);
       if (hasEmptyItem) {
-        alert("Please select a valid Service or Product for every row.");
+        this.toast.error("Please select a valid Service or Product for every row.");
         return;
       }
 

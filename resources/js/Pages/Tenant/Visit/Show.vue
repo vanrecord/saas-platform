@@ -269,6 +269,7 @@
             v-if="invoice && canEditInvoice"
             :invoice="invoice"
             :reception-id="reception.id"
+            :initial-doctor-id="reception.doctor_id || ''"
             :lock-patient="true"
             :patients="patients"
             :doctors="doctors"

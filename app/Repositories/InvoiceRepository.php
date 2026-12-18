@@ -238,6 +238,30 @@ class InvoiceRepository extends BaseRepository implements InvoiceRepositoryInter
 
         $invoice->recalculateFinancials(true);
 
+        // Prefill the invoice edit form with the clinical fields of the latest
+        // visit linked to this invoice. When the invoice has no linked visit,
+        // fall back to the values stored on the medical history itself.
+        $lastReception = $invoice->receptions
+            ->sortBy([['reception_date', 'desc'], ['id', 'desc']])
+            ->first();
+
+        $invoice->setAttribute(
+            'last_visit_diagnosis',
+            $lastReception?->diagnosis ?? $invoice->diagnosis
+        );
+        $invoice->setAttribute(
+            'last_visit_medical_alert',
+            $lastReception?->medical_alert ?? $invoice->medical_alert
+        );
+        $invoice->setAttribute(
+            'last_visit_chief_complaint',
+            $lastReception?->chief_complaint ?? $invoice->chief_complaint
+        );
+
+        // These are virtual display attributes, not real columns. Keep them out
+        // of the dirty set so an accidental save never tries to persist them.
+        $invoice->syncOriginal();
+
         return $invoice;
     }
 
@@ -488,6 +512,8 @@ class InvoiceRepository extends BaseRepository implements InvoiceRepositoryInter
                     'doctor_id' => $history->doctor_id ?: $reception->doctor_id,
                     'employee_id' => $employeeId ?: $reception->employee_id,
                     'visit_type' => $history->visit_type ?: $reception->visit_type,
+                    'diagnosis' => $history->diagnosis ?: $reception->diagnosis,
+                    'medical_alert' => $history->medical_alert ?: $reception->medical_alert,
                     'chief_complaint' => $history->chief_complaint ?: $reception->chief_complaint,
                 ]);
             } else {
@@ -503,7 +529,9 @@ class InvoiceRepository extends BaseRepository implements InvoiceRepositoryInter
                     'employee_id' => $employeeId,
                     'reception_date' => $receptionDate,
                     'visit_type' => $history->visit_type ?: 'initial',
-                    'chief_complaint' => $data['chief_complaint'] ?? ($data['diagnosis'] ?? ($data['description'] ?? ($data['examination_notes'] ?? null))),
+                    'diagnosis' => $history->diagnosis,
+                    'medical_alert' => $history->medical_alert,
+                    'chief_complaint' => $history->chief_complaint ?: ($data['diagnosis'] ?? ($data['description'] ?? ($data['examination_notes'] ?? null))),
                     'status' => Reception::REGISTERED,
                     'notes' => $data['clinical_notes'] ?? ($data['notes'] ?? ($data['examination_notes'] ?? ($data['description'] ?? null))),
                     'created_by' => auth()->id() ?? $history->user_id,
@@ -530,9 +558,11 @@ class InvoiceRepository extends BaseRepository implements InvoiceRepositoryInter
             $overallDiscountType = !empty($data['discount_inv_as']) ? $data['discount_inv_as'] : ($history->discount_inv_as ?: '%');
 
             // Keep the visit link on detail rows even when the request omits it.
-            $receptionId = !empty($data['reception_id'])
+            $scopedReceptionId = !empty($data['reception_id'])
                 ? (int) $data['reception_id']
-                : $history->receptions()->value('id');
+                : null;
+            $receptionId = $scopedReceptionId
+                ?: $history->receptions()->value('id');
 
             // Calculate items
             $items = $data['items'] ?? [];
@@ -676,10 +706,17 @@ class InvoiceRepository extends BaseRepository implements InvoiceRepositoryInter
                 }
             }
 
-            // Remove deleted medical details and their associated teeth/findings
-            $removedDetails = MedicalDetail::where('medical_history_id', $history->id)
-                ->whereNotIn('id', $keptDetailIds)
-                ->get();
+            // Remove deleted medical details and their associated teeth/findings.
+            // When saving from a specific visit, only remove details belonging to
+            // that visit so other visits' services remain untouched.
+            $removedDetailsQuery = MedicalDetail::where('medical_history_id', $history->id)
+                ->whereNotIn('id', $keptDetailIds);
+
+            if ($scopedReceptionId) {
+                $removedDetailsQuery->where('reception_id', $scopedReceptionId);
+            }
+
+            $removedDetails = $removedDetailsQuery->get();
 
             foreach ($removedDetails as $remDetail) {
                 $remTeeth = TreatmentTeeth::where('medical_detail_id', $remDetail->id)->get();
@@ -691,16 +728,30 @@ class InvoiceRepository extends BaseRepository implements InvoiceRepositoryInter
             }
 
             // Attach any remaining unassigned odontogram findings to first detail
-            $this->attachUnassignedOdontogramFindings($history, $odontogramFindings, $processedToothSurfaces);
+            $this->attachUnassignedOdontogramFindings($history, $odontogramFindings, $processedToothSurfaces, $scopedReceptionId);
 
-            // Sync associated reception if exists
-            $history->receptions()->update([
-                'patient_id' => $history->patient_id,
-                'doctor_id' => $history->doctor_id,
-                'employee_id' => $employeeId,
-                'visit_type' => $history->visit_type,
-                'chief_complaint' => $history->chief_complaint,
-            ]);
+            // Sync the clinical fields to the latest visit only. When the invoice
+            // has no linked visit, only the medical history is updated.
+            $lastReception = $history->receptions()
+                ->orderByDesc('reception_date')
+                ->orderByDesc('id')
+                ->first();
+
+            if ($lastReception) {
+                $lastReception->update([
+                    'patient_id' => $history->patient_id,
+                    'doctor_id' => $history->doctor_id,
+                    'employee_id' => $employeeId,
+                    'visit_type' => $history->visit_type,
+                    'diagnosis' => $history->diagnosis,
+                    'medical_alert' => $history->medical_alert,
+                    'chief_complaint' => $history->chief_complaint,
+                ]);
+            }
+
+            // Recalculate the invoice status from all of its details (a visit
+            // save may only include the services of that single visit).
+            $history->recalculateFinancials(true);
 
             return $history;
         });
@@ -862,13 +913,18 @@ class InvoiceRepository extends BaseRepository implements InvoiceRepositoryInter
     protected function attachUnassignedOdontogramFindings(
         MedicalHistory $history,
         array $odontogramFindings = [],
-        array $processedToothSurfaces = []
+        array $processedToothSurfaces = [],
+        ?int $receptionId = null
     ): void {
         if (empty($odontogramFindings)) {
             return;
         }
 
-        $fallbackDetail = $history->medicalDetails()->first();
+        $fallbackQuery = $history->medicalDetails();
+        if ($receptionId) {
+            $fallbackQuery->where('reception_id', $receptionId);
+        }
+        $fallbackDetail = $fallbackQuery->first();
         if (!$fallbackDetail) {
             return;
         }

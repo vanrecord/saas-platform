@@ -869,6 +869,15 @@ import { useToast } from 'vue-toastification'
 import { useI18n } from 'vue-i18n'
 import { lang } from '@/Lang'
 
+function filterDetailsByReception(details, receptionId) {
+  if (!Array.isArray(details)) return []
+  if (receptionId === null || receptionId === undefined || receptionId === '') {
+    return details
+  }
+  const targetReceptionId = Number(receptionId)
+  return details.filter((detail) => Number(detail.reception_id) === targetReceptionId)
+}
+
 export default {
   name: 'VisitInvoiceForm',
   components: {
@@ -974,10 +983,11 @@ export default {
     // Default "Request by" is the logged-in user when a row has no value yet.
     const defaultRequestedBy = this.currentUserId || this.$page?.props?.auth?.user?.id || "";
 
-    // Initial items from invoice if edit mode
+    // Initial items from the current visit only (not every service on the invoice)
     let initialItems = [];
-    if (isEdit && this.invoice.medical_details && this.invoice.medical_details.length) {
-      initialItems = this.invoice.medical_details.map((d) => {
+    const visitDetails = filterDetailsByReception(this.invoice?.medical_details, this.receptionId);
+    if (isEdit && visitDetails.length) {
+      initialItems = visitDetails.map((d) => {
         const itemType = d.item_type || (d.detailable_type && d.detailable_type.includes("Product") ? "product" : "service");
         const teeth = (d.treatment_teeth || []).map((t) => ({
           teeth_number: String(t.teeth_number),
@@ -1064,7 +1074,7 @@ export default {
       form: useForm({
         patient_id: this.invoice ? this.invoice.patient_id : (this.initialPatient ? this.initialPatient.id : ""),
         reception_id: this.receptionId || null,
-        doctor_id: this.invoice ? this.invoice.doctor_id : (this.initialDoctorId || ""),
+        doctor_id: this.initialDoctorId || (this.invoice ? this.invoice.doctor_id : "") || "",
         employee_id: this.invoice
           ? (this.invoice.receptions && this.invoice.receptions.length
               ? (this.invoice.receptions[0].employee_id || "")
@@ -1192,9 +1202,10 @@ export default {
   },
   methods: {
     restoreExistingFindings() {
-      // Restore from treatment teeth attached to medical details
+      // Restore from treatment teeth attached to this visit's medical details
       if (this.invoice && this.invoice.medical_details) {
-        this.invoice.medical_details.forEach((d, itemIdx) => {
+        const visitDetails = filterDetailsByReception(this.invoice.medical_details, this.receptionId);
+        visitDetails.forEach((d, itemIdx) => {
           const itemName = d.detailable ? d.detailable.name : (d.service_id ? `Service #${d.service_id}` : `Item #${itemIdx + 1}`);
           if (d.treatment_teeth && Array.isArray(d.treatment_teeth)) {
             d.treatment_teeth.forEach((t) => {
