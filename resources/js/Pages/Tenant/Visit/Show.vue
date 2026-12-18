@@ -440,109 +440,138 @@
         <!-- Billing tab -->
         <div v-if="tabPermissions['billing']" v-show="currentTab === 'billing'" class="p-4 sm:p-6" role="tabpanel">
           <template v-if="invoice">
-            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-5">
-              <div>
-                <h3 class="text-base font-bold text-slate-800 dark:text-white">
-                  {{ tm('Billing') || 'Billing' }}
-                </h3>
-                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                  Invoice {{ invoice.invoice_number_formatted || invoice.invoice_number || ('#' + invoice.id) }}
-                </p>
+            <div class="grid grid-cols-1 lg:grid-cols-5 gap-5">
+              <!-- Invoice items -->
+              <div class="lg:col-span-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-darker p-6 shadow-sm">
+                <div class="flex items-center justify-between mb-4">
+                  <h3 class="text-lg font-bold text-slate-900 dark:text-white">Invoice items</h3>
+                  <span class="inline-flex items-center px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-semibold">
+                    {{ invoice.invoice_number_formatted || invoice.invoice_number || ('#' + invoice.id) }}
+                  </span>
+                </div>
+
+                <div class="overflow-x-auto">
+                  <table class="w-full text-left text-sm">
+                    <thead>
+                      <tr class="bg-slate-50 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400 text-xs font-semibold">
+                        <th class="py-3 px-4">Date</th>
+                        <th class="py-3 px-4">Description</th>
+                        <th class="py-3 px-4">Tooth</th>
+                        <th class="py-3 px-4 text-center">Qty</th>
+                        <th class="py-3 px-4 text-right">Amount</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 dark:divide-slate-700">
+                      <tr v-for="(item, index) in billingItems" :key="item.id || index">
+                        <td class="py-4 px-4 text-slate-600 dark:text-slate-300 whitespace-nowrap font-mono">{{ formatDateOnly(item.date) }}</td>
+                        <td class="py-4 px-4 text-slate-800 dark:text-slate-200">{{ item.description }}</td>
+                        <td class="py-4 px-4 text-slate-700 dark:text-slate-300">{{ item.tooth }}</td>
+                        <td class="py-4 px-4 text-center text-slate-700 dark:text-slate-300">{{ item.qty }}</td>
+                        <td class="py-4 px-4 text-right font-semibold text-slate-800 dark:text-slate-200">{{ formatMoney(item.amount) }}</td>
+                      </tr>
+                      <tr v-if="!billingItems.length">
+                        <td colspan="5" class="py-10 text-center text-xs text-slate-400 italic">No invoice items.</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
               </div>
-              <div class="flex flex-wrap items-center gap-2">
-                <button
-                  v-if="canPayInvoice"
-                  type="button"
-                  @click="showPaymentModal = true"
-                  class="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-[#00c0ef] hover:bg-[#00acd6] text-white text-xs font-bold rounded shadow-xs transition cursor-pointer"
-                >
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
-                  </svg>
-                  <span>{{ tm('Record_Payment') || 'Record Payment' }}</span>
-                </button>
-                <Link
-                  v-if="canViewInvoice"
-                  :href="route('invoices.show', invoice.id)"
-                  class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 text-xs font-bold hover:bg-slate-50 dark:hover:bg-slate-800 transition"
-                >
-                  {{ tm('View_Invoice') || 'View Invoice' }}
-                </Link>
-                <a
-                  v-if="canViewInvoice"
-                  :href="route('invoices.print', invoice.id)"
-                  target="_blank"
-                  class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 text-xs font-bold hover:bg-slate-50 dark:hover:bg-slate-800 transition"
-                >
-                  {{ tm('Print') || 'Print' }}
-                </a>
+
+              <!-- Invoice summary -->
+              <div class="lg:col-span-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-darker p-6 shadow-sm">
+                <div class="flex items-center justify-between mb-5">
+                  <h3 class="text-lg font-bold text-slate-900 dark:text-white">Invoice summary</h3>
+                  <span
+                    class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold"
+                    :class="invoice.status === 3 || invoice.status_label === 'Paid'
+                      ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300'
+                      : invoice.status === 1 || invoice.status_label === 'Partial'
+                      ? 'bg-blue-50 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300'
+                      : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'"
+                  >
+                    {{ invoice.status_label || 'Unpaid' }}
+                  </span>
+                </div>
+
+                <div class="space-y-3 text-sm">
+                  <div class="flex items-center justify-between">
+                    <span class="text-slate-600 dark:text-slate-300">Subtotal</span>
+                    <span class="font-semibold text-slate-800 dark:text-slate-100">{{ formatMoney(billingSummary.subtotal) }}</span>
+                  </div>
+                  <div class="flex items-center justify-between">
+                    <span class="text-slate-600 dark:text-slate-300">Discount</span>
+                    <span class="font-semibold text-slate-800 dark:text-slate-100">{{ formatMoney(billingSummary.discount) }}</span>
+                  </div>
+                  <div class="flex items-center justify-between">
+                    <span class="text-slate-600 dark:text-slate-300">Paid</span>
+                    <span class="font-semibold text-slate-800 dark:text-slate-100">{{ formatMoney(billingSummary.paid) }}</span>
+                  </div>
+                  <div class="flex items-center justify-between pt-3 border-t border-slate-200 dark:border-slate-700">
+                    <span class="font-bold text-slate-900 dark:text-white">Balance</span>
+                    <span class="font-bold text-slate-900 dark:text-white">{{ formatMoney(billingSummary.balance) }}</span>
+                  </div>
+                </div>
+
+                <div v-if="canPayInvoice" class="mt-6 space-y-4">
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">
+                      Payment method
+                    </label>
+                    <select
+                      v-model="selectedPaymentMethodId"
+                      class="w-full h-11 px-3 text-sm rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-teal-600 focus:border-teal-600 transition"
+                    >
+                      <option value="" disabled>{{ billingLoading ? 'Loading...' : 'Select payment method' }}</option>
+                      <option v-for="method in paymentMethods" :key="method.id" :value="method.id">
+                        {{ method.name }}
+                      </option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">
+                      Payment amount ($)
+                    </label>
+                    <input
+                      v-model="paymentAmount"
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      placeholder="Enter amount"
+                      class="w-full h-11 px-3 text-sm rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-600 focus:border-teal-600 transition"
+                    />
+                  </div>
+
+                  <p v-if="paymentError" class="text-xs font-medium text-red-600 dark:text-red-400">
+                    {{ paymentError }}
+                  </p>
+
+                  <button
+                    type="button"
+                    :disabled="paymentSubmitting || billingLoading"
+                    @click="submitBillingPayment"
+                    class="w-full h-11 rounded-lg bg-[#0f7d8c] hover:bg-[#0c6672] active:bg-[#0a5660] text-white text-sm font-bold shadow-sm transition disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                  >
+                    {{ paymentSubmitting ? 'Recording...' : 'Record payment' }}
+                  </button>
+                </div>
               </div>
             </div>
 
-            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-              <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-darker p-4">
-                <span class="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Total</span>
-                <p class="mt-1 text-lg font-extrabold text-slate-800 dark:text-white">{{ formatMoney(invoice.total) }}</p>
-              </div>
-              <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-darker p-4">
-                <span class="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Paid (USD)</span>
-                <p class="mt-1 text-lg font-extrabold text-emerald-600 dark:text-emerald-400">{{ formatMoney(invoice.paid_usd) }}</p>
-              </div>
-              <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-darker p-4">
-                <span class="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Balance</span>
-                <p class="mt-1 text-lg font-extrabold text-red-600 dark:text-red-400">{{ formatMoney(invoice.balance) }}</p>
-              </div>
-              <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-darker p-4">
-                <span class="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Status</span>
-                <p class="mt-1 text-sm font-extrabold text-slate-800 dark:text-white">{{ invoice.status_label || '-' }}</p>
-              </div>
-            </div>
-
-            <div class="mt-5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-darker overflow-hidden">
-              <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-700">
-                <h4 class="text-sm font-bold text-slate-800 dark:text-white">
-                  {{ tm('Payment_History') || 'Payment History' }}
-                </h4>
-              </div>
-
-              <div v-if="invoice.payments && invoice.payments.length" class="overflow-x-auto">
-                <table class="min-w-full text-xs">
-                  <thead class="bg-slate-50 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400">
-                    <tr>
-                      <th class="text-left font-semibold px-5 py-3">Date</th>
-                      <th class="text-left font-semibold px-5 py-3">Method</th>
-                      <th class="text-right font-semibold px-5 py-3">Amount</th>
-                      <th class="text-right font-semibold px-5 py-3">Amount (KHR)</th>
-                      <th class="text-left font-semibold px-5 py-3">Status</th>
-                    </tr>
-                  </thead>
-                  <tbody class="divide-y divide-slate-100 dark:divide-slate-700">
-                    <tr v-for="payment in invoice.payments" :key="payment.id">
-                      <td class="px-5 py-3 text-slate-600 dark:text-slate-300 whitespace-nowrap">{{ formatDate(payment.date) }}</td>
-                      <td class="px-5 py-3 text-slate-700 dark:text-slate-200">{{ payment.payment_method_name || '-' }}</td>
-                      <td class="px-5 py-3 text-right font-mono font-semibold" :class="Number(payment.amount) < 0 ? 'text-red-600 dark:text-red-400' : 'text-emerald-600 dark:text-emerald-400'">
-                        {{ formatMoney(payment.amount) }}
-                      </td>
-                      <td class="px-5 py-3 text-right font-mono text-slate-600 dark:text-slate-300">
-                        {{ payment.amount_kh ? Number(payment.amount_kh).toLocaleString() : '-' }}
-                      </td>
-                      <td class="px-5 py-3">
-                        <span
-                          class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold border"
-                          :class="Number(payment.amount) < 0
-                            ? 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-900/30 dark:text-amber-300 dark:border-amber-800'
-                            : 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-300 dark:border-emerald-800'"
-                        >
-                          {{ payment.status || 'completed' }}
-                        </span>
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-              <div v-else class="p-8 text-center text-xs text-slate-500 dark:text-slate-400">
-                {{ tm('No_payments_recorded') || 'No payments recorded for this invoice yet.' }}
-              </div>
+            <div v-if="canViewInvoice" class="flex items-center justify-end gap-3 mt-5">
+              <Link
+                :href="route('invoices.show', invoice.id)"
+                class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 text-xs font-bold hover:bg-slate-50 dark:hover:bg-slate-800 transition"
+              >
+                {{ tm('View_Invoice') || 'View Invoice' }}
+              </Link>
+              <a
+                :href="route('invoices.print', invoice.id)"
+                target="_blank"
+                class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 text-xs font-bold hover:bg-slate-50 dark:hover:bg-slate-800 transition"
+              >
+                {{ tm('Print') || 'Print' }}
+              </a>
             </div>
           </template>
 
@@ -862,6 +891,12 @@ export default {
       showPrescriptionModal: false,
       selectedPrescription: null,
       localMedicines: [],
+      paymentMethods: [],
+      selectedPaymentMethodId: '',
+      paymentAmount: '',
+      paymentSubmitting: false,
+      paymentError: '',
+      billingLoading: false,
     }
   },
   computed: {
@@ -961,6 +996,42 @@ export default {
       if (this.patientInfo.phone) parts.push(this.patientInfo.phone)
       return parts.length ? parts.join(' · ') : '-'
     },
+    billingItems() {
+      const details = this.invoice?.medical_details || []
+      return details.map((detail) => {
+        const teeth = (detail.treatment_teeth || [])
+          .map((t) => t.teeth_number)
+          .filter((t) => t !== null && t !== undefined && t !== '')
+        return {
+          id: detail.id,
+          date: detail.date,
+          description: detail.detailable?.name || detail.item_name || `Item #${detail.detailable_id}`,
+          tooth: teeth.length ? teeth.join(', ') : '—',
+          qty: Number(detail.quantity) || 1,
+          amount: Number(detail.amount) || 0,
+        }
+      })
+    },
+    billingSummary() {
+      const subtotal = Number(this.invoice?.subtotal) || 0
+      const total = Number(this.invoice?.total) || 0
+      const paid = Number(this.invoice?.paid_usd) || 0
+      const discount = Math.max(0, subtotal - total)
+      const balance = Number(this.invoice?.balance) || 0
+      return { subtotal, discount, total, paid, balance }
+    },
+  },
+  watch: {
+    currentTab(val) {
+      if (val === 'billing' && this.invoice && this.canPayInvoice) {
+        this.loadBillingPaymentInfo()
+      }
+    },
+  },
+  mounted() {
+    if (this.currentTab === 'billing' && this.invoice && this.canPayInvoice) {
+      this.loadBillingPaymentInfo()
+    }
   },
   methods: {
     formatGender(gender) {
@@ -980,6 +1051,17 @@ export default {
       const hh = String(date.getHours()).padStart(2, '0')
       const min = String(date.getMinutes()).padStart(2, '0')
       return `${yyyy}-${mm}-${dd} ${hh}:${min}`
+    },
+    formatDateOnly(value) {
+      if (!value) return '-'
+      const match = String(value).match(/^(\d{4}-\d{2}-\d{2})/)
+      if (match) return match[1]
+      const date = new Date(value)
+      if (Number.isNaN(date.getTime())) return value
+      const yyyy = date.getFullYear()
+      const mm = String(date.getMonth() + 1).padStart(2, '0')
+      const dd = String(date.getDate()).padStart(2, '0')
+      return `${yyyy}-${mm}-${dd}`
     },
     formatMoney(value) {
       const amount = Number(value)
@@ -1006,6 +1088,57 @@ export default {
       }
       if (this.$toast?.success) {
         this.$toast.success('Payment recorded successfully.')
+      }
+    },
+    async loadBillingPaymentInfo() {
+      if (!this.invoice || !this.canPayInvoice) return
+      this.billingLoading = true
+      this.paymentError = ''
+      try {
+        const res = await axios.get(route('tenant.invoices.payment-history', this.invoice.id))
+        const data = res.data || {}
+        this.paymentMethods = data.payment_methods || []
+        const defaultId = data.default_method_id
+          || this.paymentMethods.find((m) => m.is_default_payment)?.id
+          || this.paymentMethods[0]?.id
+          || ''
+        this.selectedPaymentMethodId = defaultId
+      } catch (e) {
+        this.paymentError = 'Failed to load payment methods.'
+      } finally {
+        this.billingLoading = false
+      }
+    },
+    async submitBillingPayment() {
+      this.paymentError = ''
+      const amount = Number(this.paymentAmount)
+      if (!this.invoice) return
+      if (!Number.isFinite(amount) || amount <= 0) {
+        this.paymentError = 'Please enter a payment amount.'
+        return
+      }
+      if (!this.selectedPaymentMethodId) {
+        this.paymentError = 'Please select a payment method.'
+        return
+      }
+      this.paymentSubmitting = true
+      try {
+        const now = new Date()
+        const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
+        const res = await axios.post(route('tenant.invoices.payments.store', this.invoice.id), {
+          payment_method_id: Number(this.selectedPaymentMethodId),
+          payment_type: 'cash',
+          amount,
+          date: today,
+        })
+        this.onPaymentSaved(res.data?.invoice)
+        this.paymentAmount = ''
+      } catch (e) {
+        this.paymentError = e.response?.data?.message
+          || (e.response?.data?.errors ? Object.values(e.response.data.errors).flat().join(' ') : '')
+          || 'Failed to record payment.'
+      } finally {
+        this.paymentSubmitting = false
       }
     },
     openCreateAppointmentModal() {

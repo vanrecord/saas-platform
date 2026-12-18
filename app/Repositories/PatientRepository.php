@@ -108,7 +108,6 @@ class PatientRepository extends BaseRepository implements PatientRepositoryInter
         $table->withGlobalSearch();
         $table->column(key: 'actions', label: 'Action');
         $table->column(key: 'id', label: 'ID', sortable: true);
-        $table->column(key: 'avatar', label: 'Avatar');
         $table->column(key: 'id_number', label: 'ID Patient', sortable: true, searchable: true);
         $table->column(key: 'firstname', label: 'First Name', sortable: true, searchable: true);
         $table->column(key: 'lastname', label: 'Last Name', sortable: true, searchable: true);

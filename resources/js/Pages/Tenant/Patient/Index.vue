@@ -63,14 +63,6 @@
             <template #cell(id)="{index: key}">
               {{ ++key }}
             </template>
-            <template #cell(avatar)="{ item: patient }">
-              <div class="flex items-center justify-center">
-                <img v-if="patient.avatar_url" class="h-9 w-9 rounded-full object-cover border border-slate-200 shadow-xs" :src="patient.avatar_url" :alt="patient.full_name">
-                <div v-else class="h-9 w-9 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-500 font-bold text-xs uppercase">
-                  {{ (patient.firstname?.[0] || '') + (patient.lastname?.[0] || 'P') }}
-                </div>
-              </div>
-            </template>
             <template #cell(id_number)="{ item: patient }">
               <span class="font-mono font-bold text-slate-800">
                 #{{ patient.id_number || patient.id }}

@@ -251,33 +251,6 @@
 
     <!-- Section 2: Service & Product Details (Matches Reference Screenshot) -->
     <div class="bg-white dark:bg-darker rounded-xl shadow-xs border border-slate-200 dark:border-slate-700 p-5">
-      <!-- Row above group div button add service (Edit Invoice only) -->
-      <div v-if="isEdit" class="flex items-center justify-between pb-3 mb-3 border-b border-slate-200 dark:border-slate-700">
-        <div class="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            @click="openPrescriptionModal"
-            class="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-[#00c0ef] hover:bg-[#00acd6] text-white text-xs font-bold rounded shadow-xs transition cursor-pointer"
-          >
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
-            </svg>
-            <span>{{ tm('Add_Prescription') || '+ Add Prescription' }}</span>
-          </button>
-
-          <button
-            type="button"
-            @click="openAppointmentModal"
-            class="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-[#0D63D6] hover:bg-[#0b54b6] text-white text-xs font-bold rounded shadow-xs transition cursor-pointer"
-          >
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-            </svg>
-            <span>{{ tm('Add_Appointment') || 'Add Appointment' }}</span>
-          </button>
-        </div>
-      </div>
-
       <!-- 6.1 Top Control Bar -->
       <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200 dark:border-slate-700">
         <!-- Left Buttons -->

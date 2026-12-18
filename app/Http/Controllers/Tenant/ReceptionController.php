@@ -208,6 +208,13 @@ class ReceptionController extends Controller
             ];
         }
 
+        // The Billing tab lists all items of the linked invoice, so make sure the
+        // invoice (with its medical details) is provided even when the user can
+        // view the billing tab without invoice view/edit permissions.
+        if ($invoice && $tabPermissions['billing'] && !array_key_exists('invoice', $invoiceFormData)) {
+            $invoiceFormData['invoice'] = $invoice;
+        }
+
         $appointmentGlobalSearch = AllowedFilter::callback('global', function ($query, $value) {
             if (is_array($value)) {
                 $value = implode(',', $value);
