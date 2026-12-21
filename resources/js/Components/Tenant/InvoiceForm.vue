@@ -931,23 +931,6 @@
               <span>{{ c.label }}</span>
             </span>
           </div>
-
-          <!-- Other Information / Examination Notes -->
-          <div class="other-info">
-            <label for="otherInfoInput">OTHER INFORMATION / CLINICAL OBSERVATIONS</label>
-            <textarea
-              id="otherInfoInput"
-              v-model="form.examination_notes"
-              rows="2"
-              placeholder="Record additional clinical findings, soft tissue observations, occlusal notes, or treatment plan details..."
-            ></textarea>
-          </div>
-
-          <!-- Paper Footer -->
-          <div class="paper-foot">
-            <span>FDI Two-Digit World Dental Federation Numbering System</span>
-            <span>Dental System &middot; {{ new Date().getFullYear() }}</span>
-          </div>
         </div>
       </div>
 
@@ -2371,52 +2354,6 @@ select.table-control {
   border-radius: 3px;
   border: 1px solid rgba(0, 0, 0, 0.2);
   display: inline-block;
-}
-
-.other-info {
-  margin-top: 18px;
-  border-top: 1px solid #dcdad3;
-  padding-top: 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.other-info label {
-  font-family: Arial, Helvetica, sans-serif;
-  font-size: 16px;
-  font-weight: 800;
-  font-style: italic;
-  letter-spacing: -0.02em;
-  color: #2a2a2a;
-}
-
-.other-info textarea {
-  width: 100%;
-  border: 1px dashed #c0beba;
-  border-radius: 4px;
-  resize: vertical;
-  min-height: 48px;
-  padding: 8px 10px;
-  background: transparent;
-  outline: none;
-  color: #202020;
-  font-size: 13px;
-}
-
-.other-info textarea:focus {
-  border-color: #2457c5;
-}
-
-.paper-foot {
-  display: flex;
-  justify-content: space-between;
-  gap: 14px;
-  margin-top: 14px;
-  color: #9b9b96;
-  font-size: 10px;
-  border-top: 1px solid #eae8e1;
-  padding-top: 6px;
 }
 
 /* Dentition filter buttons */

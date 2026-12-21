@@ -624,23 +624,6 @@
               <span>{{ c.label }}</span>
             </span>
           </div>
-
-          <!-- Other Information / Examination Notes -->
-          <div class="other-info">
-            <label for="otherInfoInput">OTHER INFORMATION / CLINICAL OBSERVATIONS</label>
-            <textarea
-              id="otherInfoInput"
-              v-model="form.examination_notes"
-              rows="2"
-              placeholder="Record additional clinical findings, soft tissue observations, occlusal notes, or treatment plan details..."
-            ></textarea>
-          </div>
-
-          <!-- Paper Footer -->
-          <div class="paper-foot">
-            <span>FDI Two-Digit World Dental Federation Numbering System</span>
-            <span>Dental System &middot; {{ new Date().getFullYear() }}</span>
-          </div>
         </div>
       </div>
 
@@ -849,6 +832,16 @@
 
     <!-- Bottom Actions -->
     <div class="flex items-center justify-end space-x-3 pt-4">
+      <Link
+        v-if="viewAllServicesUrl"
+        :href="viewAllServicesUrl"
+        class="inline-flex items-center gap-1.5 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold uppercase tracking-widest rounded-md shadow-xs transition"
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16" />
+        </svg>
+        <span>{{ tm('View_All_Service') || 'View All Service' }}</span>
+      </Link>
       <SaveButton :loading="form.processing">
         {{ form.processing ? (tm('Saving') || 'Saving...') : (tm('Save')) }}
       </SaveButton>
@@ -857,7 +850,7 @@
 </template>
 
 <script>
-import { useForm } from "@inertiajs/inertia-vue3";
+import { useForm, Link } from "@inertiajs/inertia-vue3";
 import SaveButton from "@/Components/Button/Save.vue";
 import BackButton from "@/Components/Button/Back.vue";
 import DateInput from "@/Components/Forms/DateInput.vue";
@@ -881,6 +874,7 @@ function filterDetailsByReception(details, receptionId) {
 export default {
   name: 'VisitInvoiceForm',
   components: {
+    Link,
     SaveButton,
     BackButton,
     DateInput,
@@ -889,6 +883,10 @@ export default {
     SelectInput,
   },
   props: {
+    viewAllServicesUrl: {
+      type: String,
+      default: null,
+    },
     invoice: {
       type: Object,
       default: null,
@@ -1998,52 +1996,6 @@ select.table-control {
   border-radius: 3px;
   border: 1px solid rgba(0, 0, 0, 0.2);
   display: inline-block;
-}
-
-.other-info {
-  margin-top: 18px;
-  border-top: 1px solid #dcdad3;
-  padding-top: 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.other-info label {
-  font-family: Arial, Helvetica, sans-serif;
-  font-size: 16px;
-  font-weight: 800;
-  font-style: italic;
-  letter-spacing: -0.02em;
-  color: #2a2a2a;
-}
-
-.other-info textarea {
-  width: 100%;
-  border: 1px dashed #c0beba;
-  border-radius: 4px;
-  resize: vertical;
-  min-height: 48px;
-  padding: 8px 10px;
-  background: transparent;
-  outline: none;
-  color: #202020;
-  font-size: 13px;
-}
-
-.other-info textarea:focus {
-  border-color: #2457c5;
-}
-
-.paper-foot {
-  display: flex;
-  justify-content: space-between;
-  gap: 14px;
-  margin-top: 14px;
-  color: #9b9b96;
-  font-size: 10px;
-  border-top: 1px solid #eae8e1;
-  padding-top: 6px;
 }
 
 /* Dentition filter buttons */

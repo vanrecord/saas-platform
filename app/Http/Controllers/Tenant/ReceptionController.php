@@ -4,8 +4,10 @@ namespace App\Http\Controllers\Tenant;
 
 use App\Http\Controllers\Controller;
 use App\Models\Tenant\Appointment;
+use App\Models\Tenant\DentalCondition;
 use App\Models\Tenant\Doctor;
 use App\Models\Tenant\IntakeForm;
+use App\Models\Tenant\MedicalDetail;
 use App\Models\Tenant\MedicalHistory;
 use App\Models\Tenant\Patient;
 use App\Models\Tenant\Prefix;
@@ -177,20 +179,7 @@ class ReceptionController extends Controller
             );
         }
 
-        $patientInfo = [
-            'id' => $patient->id,
-            'name' => $patient->full_name,
-            'full_name' => $patient->full_name,
-            'firstname' => $patient->firstname,
-            'lastname' => $patient->lastname,
-            'gender' => $patient->gender,
-            'age' => $patient->dob ? Carbon::parse($patient->dob)->age : $patient->age,
-            'patient_code' => $patient->patient_number,
-            'id_number' => $patient->id_number,
-            'dob' => $patient->date_of_birth,
-            'phone' => $patient->phone,
-            'avatar_url' => $patient->avatar_url,
-        ];
+        $patientInfo = $this->buildPatientInfo($patient);
 
         // Reuse the exact Invoice Create/Edit form data and workflow.
         if ($invoice && ($canViewInvoice || $canEditInvoice)) {
@@ -317,6 +306,125 @@ class ReceptionController extends Controller
     public function serviceProduct(Reception $reception): Response
     {
         return $this->show($reception, 'service-product');
+    }
+
+    /**
+     * Display every service/product of the invoice linked to a visit.
+     *
+     * The Service/Product tab only shows the items added on the current
+     * reception. This read-only screen lists all items of the invoice, no
+     * matter which visit they were added on.
+     */
+    public function allServices(Reception $reception): Response
+    {
+        authorizePermission('visit:service-product:view');
+
+        $reception->load(['patient', 'doctor.user.profile', 'creator']);
+
+        $patient = $reception->patient;
+        abort_if(!$patient, 404, 'Patient not found for this visit.');
+
+        $invoiceSummary = null;
+        $items = [];
+
+        if (!empty($reception->invoice_id)) {
+            $invoice = $this->invoiceRepository->findWithDetails($reception->invoice_id);
+
+            // The reception and its invoice must belong to the same patient.
+            abort_if(
+                (int) $invoice->patient_id !== (int) $reception->patient_id,
+                403,
+                'The invoice does not belong to this visit.'
+            );
+
+            $invoice->loadMissing(['medicalDetails.requestedBy.profile']);
+
+            $items = $invoice->medicalDetails
+                ->sortBy([['date', 'asc'], ['id', 'asc']])
+                ->map(function (MedicalDetail $detail) {
+                    return [
+                        'id' => $detail->id,
+                        'date' => $detail->date?->format('Y-m-d'),
+                        'item_type' => $detail->item_type,
+                        'name' => $detail->detailable?->name ?: ($detail->item_name ?: 'Item #' . $detail->detailable_id),
+                        'teeth' => $detail->treatmentTeeth
+                            ->map(fn ($tooth) => $tooth->teeth_number)
+                            ->filter()
+                            ->values()
+                            ->all(),
+                        'requested_by' => $detail->requestedBy?->profile?->full_name ?: $detail->requestedBy?->name,
+                        'quantity' => (int) $detail->quantity,
+                        'unit_price' => (float) $detail->unit_price,
+                        'discount' => (float) $detail->discount,
+                        'discount_as' => $detail->discount_as,
+                        'amount' => (float) $detail->amount,
+                        'reception_id' => $detail->reception_id,
+                        'tooth_records' => $detail->treatmentTeeth
+                            ->map(function ($tooth) {
+                                return [
+                                    'teeth_number' => (string) $tooth->teeth_number,
+                                    'surfaces' => [
+                                        'top' => (bool) $tooth->class_one,
+                                        'bottom' => (bool) $tooth->class_two,
+                                        'left' => (bool) $tooth->class_three,
+                                        'right' => (bool) $tooth->class_four,
+                                        'center' => (bool) $tooth->class_five,
+                                        'whole' => (bool) $tooth->class_six,
+                                    ],
+                                    'findings' => $tooth->toothFindings
+                                        ->map(function ($finding) {
+                                            return [
+                                                'surface' => $finding->surface,
+                                                'dental_condition_id' => $finding->dental_condition_id,
+                                                'condition_code' => $finding->condition?->code ?? '',
+                                                'custom_color' => $finding->custom_color,
+                                                'color' => $finding->custom_color ?: ($finding->condition?->default_color ?: '#d83c43'),
+                                                'treatment_status' => $finding->treatment_status ?: 'observed',
+                                                'note' => $finding->note,
+                                            ];
+                                        })
+                                        ->values()
+                                        ->all(),
+                                ];
+                            })
+                            ->values()
+                            ->all(),
+                    ];
+                })
+                ->values()
+                ->all();
+
+            $invoiceSummary = [
+                'id' => $invoice->id,
+                'invoice_number' => $invoice->invoice_number_formatted,
+                'date' => $invoice->date?->format('Y-m-d'),
+                'status_label' => $invoice->status_label,
+                'examination_notes' => $invoice->description ?? '',
+            ];
+        }
+
+        $conditions = DentalCondition::where('is_active', true)
+            ->select('id', 'name', 'code', 'default_color')
+            ->orderBy('id')
+            ->get()
+            ->map(function ($condition) {
+                return [
+                    'id' => $condition->id,
+                    'name' => $condition->name,
+                    'code' => $condition->code,
+                    'default_color' => $condition->default_color ?: '#d83c43',
+                ];
+            })
+            ->values()
+            ->all();
+
+        return Inertia::render('Tenant/Visit/AllServices', [
+            'reception' => $reception,
+            'patientInfo' => $this->buildPatientInfo($patient),
+            'invoice' => $invoiceSummary,
+            'items' => $items,
+            'conditions' => $conditions,
+        ]);
     }
 
     /**
@@ -520,6 +628,27 @@ class ReceptionController extends Controller
     public function getPatientInvoices(Patient $patient): JsonResponse
     {
         return response()->json($this->formatPatientInvoices($patient));
+    }
+
+    /**
+     * Normalise the patient data shared by the Visit Detail screens.
+     */
+    protected function buildPatientInfo(Patient $patient): array
+    {
+        return [
+            'id' => $patient->id,
+            'name' => $patient->full_name,
+            'full_name' => $patient->full_name,
+            'firstname' => $patient->firstname,
+            'lastname' => $patient->lastname,
+            'gender' => $patient->gender,
+            'age' => $patient->dob ? Carbon::parse($patient->dob)->age : $patient->age,
+            'patient_code' => $patient->patient_number,
+            'id_number' => $patient->id_number,
+            'dob' => $patient->date_of_birth,
+            'phone' => $patient->phone,
+            'avatar_url' => $patient->avatar_url,
+        ];
     }
 
     /**

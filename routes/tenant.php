@@ -71,6 +71,7 @@ Route::middleware([
         Route::get('/visits/{reception}/intake-form', [ReceptionController::class, 'intakeForm'])->name('tenant.visits.intake-form');
         Route::get('/visits/{reception}/assessment', [ReceptionController::class, 'assessment'])->name('tenant.visits.assessment');
         Route::get('/visits/{reception}/service-product', [ReceptionController::class, 'serviceProduct'])->name('tenant.visits.service-product');
+        Route::get('/visits/{reception}/all-services', [ReceptionController::class, 'allServices'])->name('tenant.visits.all-services');
         Route::get('/visits/{reception}/prescription', [ReceptionController::class, 'prescription'])->name('tenant.visits.prescription');
         Route::get('/visits/{reception}/treatment-procedure', [ReceptionController::class, 'treatmentProcedure'])->name('tenant.visits.treatment-procedure');
         Route::get('/visits/{reception}/billing', [ReceptionController::class, 'billing'])->name('tenant.visits.billing');

@@ -269,6 +269,7 @@
             v-if="invoice && canEditInvoice"
             :invoice="invoice"
             :reception-id="reception.id"
+            :view-all-services-url="route('tenant.visits.all-services', reception.id)"
             :initial-doctor-id="reception.doctor_id || ''"
             :lock-patient="true"
             :patients="patients"
