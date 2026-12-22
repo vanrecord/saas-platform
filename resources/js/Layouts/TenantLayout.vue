@@ -253,6 +253,58 @@
 
         <div>
           <div class="space-y-1">
+            <Link
+              v-if="can(['all', 'hospital:doctor:view'])"
+              :href="route('doctors.index')"
+              :class="[
+                'flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold transition-all',
+                route().current('doctors.*')
+                  ? 'bg-[#EBF3FE] text-[#0D63D6] border-l-4 border-[#0D63D6] font-bold shadow-xs'
+                  : 'text-slate-600 hover:text-[#0D63D6] hover:bg-slate-200/50'
+              ]"
+            >
+              <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11v6m3-3h-6" />
+              </svg>
+              <span v-show="!isSidebarCollapsed">Doctor</span>
+            </Link>
+
+            <Link
+              v-if="can(['all', 'user:view'])"
+              :href="route('users.index')"
+              :class="[
+                'flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold transition-all',
+                route().current('users.*')
+                  ? 'bg-[#EBF3FE] text-[#0D63D6] border-l-4 border-[#0D63D6] font-bold shadow-xs'
+                  : 'text-slate-600 hover:text-[#0D63D6] hover:bg-slate-200/50'
+              ]"
+            >
+              <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+              </svg>
+              <span v-show="!isSidebarCollapsed">Users</span>
+            </Link>
+
+            <Link
+              v-if="can(['all', 'role:view'])"
+              :href="route('roles.index')"
+              :class="[
+                'flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold transition-all',
+                route().current('roles.*')
+                  ? 'bg-[#EBF3FE] text-[#0D63D6] border-l-4 border-[#0D63D6] font-bold shadow-xs'
+                  : 'text-slate-600 hover:text-[#0D63D6] hover:bg-slate-200/50'
+              ]"
+            >
+              <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+              </svg>
+              <span v-show="!isSidebarCollapsed">Roles & Permissions</span>
+            </Link>
+          </div>
+        </div>
+        <div>
+          <div class="space-y-1">
             <!-- Conditions with Submenu -->
             <div v-if="can(['all', 'setting:disease:view'])">
               <button
@@ -291,10 +343,228 @@
                 </Link>
               </div>
             </div>
+            <!-- Target -->
+            <div
+              v-if="can(['all', 'hospital:target:view', 'hospital:doctor-target:view'])"
+            >
+              <button
+                type="button"
+                @click="clinicalOpen.target = !clinicalOpen.target"
+                class="w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-semibold text-slate-600 hover:text-[#0D63D6] hover:bg-slate-200/50 transition-all"
+              >
+                <div class="flex items-center gap-3">
+                  <!-- Bullseye / Target Icon -->
+                  <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="9" stroke-width="2" />
+                    <circle cx="12" cy="12" r="5" stroke-width="2" />
+                    <circle cx="12" cy="12" r="1.5" fill="currentColor" />
+                  </svg>
+                  <span v-show="!isSidebarCollapsed">Target</span>
+                </div>
+                <svg
+                  v-show="!isSidebarCollapsed"
+                  :class="['w-3.5 h-3.5 text-slate-400 transition-transform duration-200', clinicalOpen.target ? 'rotate-180' : '']"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                </svg>
+              </button>
 
+              <!-- Submenu -->
+              <div v-show="!isSidebarCollapsed && clinicalOpen.target" class="pl-9 pr-2 py-1 space-y-1">
+                <Link
+                  v-if="can(['all', 'hospital:target:view'])"
+                  :href="route('targets.clinic.index')"
+                  :class="[
+                    'block px-2.5 py-1.5 rounded-md text-sm transition-colors',
+                    route().current('targets.clinic.*') ? 'text-[#0D63D6] font-bold bg-blue-50/70' : 'text-slate-500 hover:text-slate-800'
+                  ]"
+                >
+                  Clinic
+                </Link>
+
+                <Link
+                  v-if="can(['all', 'hospital:doctor-target:view'])"
+                  :href="route('targets.doctor.index')"
+                  :class="[
+                    'block px-2.5 py-1.5 rounded-md text-sm transition-colors',
+                    route().current('targets.doctor.*') ? 'text-[#0D63D6] font-bold bg-blue-50/70' : 'text-slate-500 hover:text-slate-800'
+                  ]"
+                >
+                  Doctor
+                </Link>
+              </div>
+            </div>
+            <!-- Transaction -->
+            <div v-if="can(['all', 'accounting:other-income:view', 'accounting:expense:view', 'accounting:depreciation:view'])">
+              <button
+                type="button"
+                @click="clinicalOpen.transaction = !clinicalOpen.transaction"
+                class="w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-semibold text-slate-600 hover:text-[#0D63D6] hover:bg-slate-200/50 transition-all"
+              >
+                <div class="flex items-center gap-3">
+                  <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+                  </svg>
+                  <span v-show="!isSidebarCollapsed">{{ tm('Transaction') }}</span>
+                </div>
+                <svg
+                  v-show="!isSidebarCollapsed"
+                  :class="['w-3.5 h-3.5 text-slate-400 transition-transform duration-200', clinicalOpen.transaction ? 'rotate-180' : '']"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                </svg>
+              </button>
+
+              <!-- Submenu -->
+              <div v-show="!isSidebarCollapsed && clinicalOpen.transaction" class="pl-9 pr-2 py-1 space-y-1">
+                <Link
+                  v-if="can(['all', 'accounting:other-income:view'])"
+                  :href="route('other-income.index')"
+                  :class="[
+                    'block px-2.5 py-1.5 rounded-md text-sm transition-colors',
+                    route().current('other-income.*') ? 'text-[#0D63D6] font-bold bg-blue-50/70' : 'text-slate-500 hover:text-slate-800'
+                  ]"
+                >
+                  {{ tm('Other_Income') }}
+                </Link>
+                <Link
+                  v-if="can(['all', 'accounting:expense:view'])"
+                  :href="route('expenses.index')"
+                  :class="[
+                    'block px-2.5 py-1.5 rounded-md text-sm transition-colors',
+                    route().current('expenses.*') ? 'text-[#0D63D6] font-bold bg-blue-50/70' : 'text-slate-500 hover:text-slate-800'
+                  ]"
+                >
+                  {{ tm('Expense') }}
+                </Link>
+                <Link
+                  v-if="can(['all', 'accounting:depreciation:view'])"
+                  :href="route('depreciations.index')"
+                  :class="[
+                    'block px-2.5 py-1.5 rounded-md text-sm transition-colors',
+                    route().current('depreciations.*') ? 'text-[#0D63D6] font-bold bg-blue-50/70' : 'text-slate-500 hover:text-slate-800'
+                  ]"
+                >
+                  {{ tm('Depreciation') }}
+                </Link>
+              </div>
+            </div>
+            <!-- H.R Payroll -->
+            <div v-if="can(['all', 'payroll:salary:view', 'payroll:bonus:view', 'payroll:overtime:view', 'payroll:commission:view', 'payroll:deduction_type:view', 'payroll:deduction:view', 'payroll:payroll:view'])">
+              <button
+                type="button"
+                @click="clinicalOpen.payroll = !clinicalOpen.payroll"
+                class="w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-semibold text-slate-600 hover:text-[#0D63D6] hover:bg-slate-200/50 transition-all"
+              >
+                <div class="flex items-center gap-3">
+                  <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
+                  </svg>
+                  <span v-show="!isSidebarCollapsed">{{ tm('HR_Payroll') }}</span>
+                </div>
+                <svg
+                  v-show="!isSidebarCollapsed"
+                  :class="['w-3.5 h-3.5 text-slate-400 transition-transform duration-200', clinicalOpen.payroll ? 'rotate-180' : '']"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                </svg>
+              </button>
+
+              <div v-show="!isSidebarCollapsed && clinicalOpen.payroll" class="pl-9 pr-2 py-1 space-y-1">
+                <Link
+                  v-if="can(['all', 'payroll:salary:view'])"
+                  :href="route('salaries.index')"
+                  :class="[
+                    'block px-2.5 py-1.5 rounded-md text-sm transition-colors',
+                    route().current('salaries.*') ? 'text-[#0D63D6] font-bold bg-blue-50/70' : 'text-slate-500 hover:text-slate-800'
+                  ]"
+                >
+                  {{ tm('Salary') }}
+                </Link>
+                <Link
+                  v-if="can(['all', 'payroll:bonus:view'])"
+                  :href="route('bonuses.index')"
+                  :class="[
+                    'block px-2.5 py-1.5 rounded-md text-sm transition-colors',
+                    route().current('bonuses.*') ? 'text-[#0D63D6] font-bold bg-blue-50/70' : 'text-slate-500 hover:text-slate-800'
+                  ]"
+                >
+                  {{ tm('Bonus') }}
+                </Link>
+                <Link
+                  v-if="can(['all', 'payroll:overtime:view'])"
+                  :href="route('overtimes.index')"
+                  :class="[
+                    'block px-2.5 py-1.5 rounded-md text-sm transition-colors',
+                    route().current('overtimes.*') ? 'text-[#0D63D6] font-bold bg-blue-50/70' : 'text-slate-500 hover:text-slate-800'
+                  ]"
+                >
+                  {{ tm('Overtime') }}
+                </Link>
+                <Link
+                  v-if="can(['all', 'payroll:commission:view'])"
+                  :href="route('commissions.index')"
+                  :class="[
+                    'block px-2.5 py-1.5 rounded-md text-sm transition-colors',
+                    route().current('commissions.*') ? 'text-[#0D63D6] font-bold bg-blue-50/70' : 'text-slate-500 hover:text-slate-800'
+                  ]"
+                >
+                  {{ tm('Commission') }}
+                </Link>
+                <Link
+                  v-if="can(['all', 'payroll:deduction_type:view'])"
+                  :href="route('deduction-types.index')"
+                  :class="[
+                    'block px-2.5 py-1.5 rounded-md text-sm transition-colors',
+                    route().current('deduction-types.*') ? 'text-[#0D63D6] font-bold bg-blue-50/70' : 'text-slate-500 hover:text-slate-800'
+                  ]"
+                >
+                  {{ tm('Deduction_Type') }}
+                </Link>
+                <Link
+                  v-if="can(['all', 'payroll:payroll:view'])"
+                  :href="route('payrolls.index')"
+                  :class="[
+                    'block px-2.5 py-1.5 rounded-md text-sm transition-colors',
+                    route().current('payrolls.*') ? 'text-[#0D63D6] font-bold bg-blue-50/70' : 'text-slate-500 hover:text-slate-800'
+                  ]"
+                >
+                  {{ tm('Payroll') }}
+                </Link>
+                <Link
+                  v-if="can(['all', 'payroll:deduction:view'])"
+                  :href="route('deductions.index')"
+                  :class="[
+                    'block px-2.5 py-1.5 rounded-md text-sm transition-colors',
+                    route().current('deductions.*') ? 'text-[#0D63D6] font-bold bg-blue-50/70' : 'text-slate-500 hover:text-slate-800'
+                  ]"
+                >
+                  {{ tm('Deduction') }}
+                </Link>
+                <Link
+                  v-if="can(['all', 'payroll:payroll:view'])"
+                  :href="route('payroll-report.index')"
+                  :class="[
+                    'block px-2.5 py-1.5 rounded-md text-sm transition-colors',
+                    route().current('payroll-report.*') ? 'text-[#0D63D6] font-bold bg-blue-50/70' : 'text-slate-500 hover:text-slate-800'
+                  ]"
+                >
+                  {{ tm('Report') }}
+                </Link>
+              </div>
+            </div>
             <!-- Hospital -->
             <div
-              v-if="can(['all', 'hospital:service:view', 'hospital:category-service:view', 'inventory:category-product:view', 'supplier:view', 'inventory:product:view', 'accounting:prefix:view', 'medicine:medicine:view', 'setting:payment-method:view', 'setting:disease:view', 'setting:value-list:view', 'accounting:incomeCategory:view', 'accounting:expenseCategory:view', 'setting:application-form:view', 'setting:general:view', 'setting:payment_setting:view', 'setting:currency:view', 'setting:appointment_setting:view'])"
+              v-if="can(['all', 'hospital:service:view', 'hospital:category-service:view', 'inventory:category-product:view', 'supplier:view', 'inventory:product:view', 'accounting:prefix:view', 'medicine:medicine:view', 'setting:payment-method:view', 'setting:disease:view', 'setting:value-list:view', 'accounting:incomeCategory:view', 'accounting:expenseCategory:view', 'setting:application-form:view', 'setting:general:view', 'setting:payment_setting:view', 'setting:currency:view', 'setting:appointment_setting:view', 'setting:print_setting:view'])"
             >
               <button
                 type="button"
@@ -465,7 +735,7 @@
                   {{ tm('Application_Form') || 'Application Form' }}
                 </Link>
                 <Link
-                  v-if="can(['all', 'setting:payment_setting:view', 'setting:currency:view', 'setting:appointment_setting:view'])"
+                  v-if="can(['all', 'setting:payment_setting:view', 'setting:currency:view', 'setting:appointment_setting:view', 'setting:print_setting:view'])"
                   :href="route(settingsRoute())"
                   :class="[
                     'block px-2.5 py-1.5 rounded-md text-sm transition-colors',
@@ -476,128 +746,6 @@
                 </Link>
               </div>
             </div>
-
-            <!-- Target -->
-            <div
-              v-if="can(['all', 'hospital:target:view', 'hospital:doctor-target:view'])"
-            >
-              <button
-                type="button"
-                @click="clinicalOpen.target = !clinicalOpen.target"
-                class="w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-semibold text-slate-600 hover:text-[#0D63D6] hover:bg-slate-200/50 transition-all"
-              >
-                <div class="flex items-center gap-3">
-                  <!-- Bullseye / Target Icon -->
-                  <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <circle cx="12" cy="12" r="9" stroke-width="2" />
-                    <circle cx="12" cy="12" r="5" stroke-width="2" />
-                    <circle cx="12" cy="12" r="1.5" fill="currentColor" />
-                  </svg>
-                  <span v-show="!isSidebarCollapsed">Target</span>
-                </div>
-                <svg
-                  v-show="!isSidebarCollapsed"
-                  :class="['w-3.5 h-3.5 text-slate-400 transition-transform duration-200', clinicalOpen.target ? 'rotate-180' : '']"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-                </svg>
-              </button>
-
-              <!-- Submenu -->
-              <div v-show="!isSidebarCollapsed && clinicalOpen.target" class="pl-9 pr-2 py-1 space-y-1">
-                <Link
-                  v-if="can(['all', 'hospital:target:view'])"
-                  :href="route('targets.clinic.index')"
-                  :class="[
-                    'block px-2.5 py-1.5 rounded-md text-sm transition-colors',
-                    route().current('targets.clinic.*') ? 'text-[#0D63D6] font-bold bg-blue-50/70' : 'text-slate-500 hover:text-slate-800'
-                  ]"
-                >
-                  Clinic
-                </Link>
-
-                <Link
-                  v-if="can(['all', 'hospital:doctor-target:view'])"
-                  :href="route('targets.doctor.index')"
-                  :class="[
-                    'block px-2.5 py-1.5 rounded-md text-sm transition-colors',
-                    route().current('targets.doctor.*') ? 'text-[#0D63D6] font-bold bg-blue-50/70' : 'text-slate-500 hover:text-slate-800'
-                  ]"
-                >
-                  Doctor
-                </Link>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div>
-          <div class="space-y-1">
-            <Link
-              v-if="can(['all', 'hospital:doctor:view'])"
-              :href="route('doctors.index')"
-              :class="[
-                'flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold transition-all',
-                route().current('doctors.*')
-                  ? 'bg-[#EBF3FE] text-[#0D63D6] border-l-4 border-[#0D63D6] font-bold shadow-xs'
-                  : 'text-slate-600 hover:text-[#0D63D6] hover:bg-slate-200/50'
-              ]"
-            >
-              <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11v6m3-3h-6" />
-              </svg>
-              <span v-show="!isSidebarCollapsed">Doctor</span>
-            </Link>
-
-            <Link
-              v-if="can(['all', 'user:view'])"
-              :href="route('users.index')"
-              :class="[
-                'flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold transition-all',
-                route().current('users.*')
-                  ? 'bg-[#EBF3FE] text-[#0D63D6] border-l-4 border-[#0D63D6] font-bold shadow-xs'
-                  : 'text-slate-600 hover:text-[#0D63D6] hover:bg-slate-200/50'
-              ]"
-            >
-              <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-              </svg>
-              <span v-show="!isSidebarCollapsed">Users</span>
-            </Link>
-
-            <Link
-              v-if="can(['all', 'role:view'])"
-              :href="route('roles.index')"
-              :class="[
-                'flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold transition-all',
-                route().current('roles.*')
-                  ? 'bg-[#EBF3FE] text-[#0D63D6] border-l-4 border-[#0D63D6] font-bold shadow-xs'
-                  : 'text-slate-600 hover:text-[#0D63D6] hover:bg-slate-200/50'
-              ]"
-            >
-              <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-              </svg>
-              <span v-show="!isSidebarCollapsed">Roles & Permissions</span>
-            </Link>
-          </div>
-        </div>
-
-        <div>
-          <div class="space-y-1">
-            <a
-              href="#"
-              class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold text-slate-600 hover:text-[#0D63D6] hover:bg-slate-200/50 transition-all"
-            >
-              <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
-              </svg>
-              <span v-show="!isSidebarCollapsed">API Health</span>
-            </a>
           </div>
         </div>
 
@@ -831,7 +979,7 @@ const isUserMenuOpen = ref(false)
 const isQuickCreateModalOpen = ref(false)
 
 function isSettingsTab() {
-  return ['payment-settings', 'currency', 'appointment-settings'].some(name => route().current(`settings.${name}.*`))
+  return ['payment-settings', 'currency', 'appointment-settings', 'print-settings'].some(name => route().current(`settings.${name}.*`))
 }
 
 // first Settings tab the user is allowed to open
@@ -839,13 +987,16 @@ function settingsRoute() {
   const can = instance.proxy.can
   if (can(['all', 'setting:payment_setting:view'])) return 'settings.payment-settings.index'
   if (can(['all', 'setting:currency:view'])) return 'settings.currency.index'
-  return 'settings.appointment-settings.index'
+  if (can(['all', 'setting:appointment_setting:view'])) return 'settings.appointment-settings.index'
+  return 'settings.print-settings.index'
 }
 
 const clinicalOpen = reactive({
   conditions: Boolean(route().current('dental-conditions.*')),
   hospital: Boolean(route().current('services.*') || route().current('suppliers.*') || route().current('service-categories.*') || route().current('product-categories.*') || route().current('products.*') || route().current('settings.*') || route().current('medicines.*')),
-  target: Boolean(route().current('targets.*'))
+  target: Boolean(route().current('targets.*')),
+  transaction: Boolean(route().current('other-income.*') || route().current('expenses.*') || route().current('depreciations.*')),
+  payroll: Boolean(route().current('salaries.*') || route().current('bonuses.*') || route().current('overtimes.*') || route().current('commissions.*') || route().current('deduction-types.*') || route().current('deductions.*') || route().current('payrolls.*') || route().current('payroll-report.*'))
 })
 
 Inertia.on('navigate', () => {
@@ -854,6 +1005,12 @@ Inertia.on('navigate', () => {
   }
   if (route().current('services.*') || route().current('suppliers.*') || route().current('service-categories.*') || route().current('product-categories.*') || route().current('products.*') || route().current('settings.*') || route().current('medicines.*')) {
     clinicalOpen.hospital = true
+  }
+  if (route().current('other-income.*') || route().current('expenses.*') || route().current('depreciations.*')) {
+    clinicalOpen.transaction = true
+  }
+  if (route().current('salaries.*') || route().current('bonuses.*') || route().current('overtimes.*') || route().current('commissions.*') || route().current('deduction-types.*') || route().current('deductions.*') || route().current('payrolls.*') || route().current('payroll-report.*')) {
+    clinicalOpen.payroll = true
   }
   if (route().current('targets.*')) {
     clinicalOpen.target = true

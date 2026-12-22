@@ -34,5 +34,6 @@ const tabs = [
   { key: 'Payment_Setting', label: 'Payment Setting', route: 'settings.payment-settings', permission: 'setting:payment_setting:view' },
   { key: 'Currency', label: 'Currency', route: 'settings.currency', permission: 'setting:currency:view' },
   { key: 'Appointment_Setting', label: 'Appointment Setting', route: 'settings.appointment-settings', permission: 'setting:appointment_setting:view' },
+  { key: 'Print_Setting', label: 'Print Setting', route: 'settings.print-settings', permission: 'setting:print_setting:view' },
 ]
 </script>

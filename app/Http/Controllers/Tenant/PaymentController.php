@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\Tenant\Payment;
 use App\Models\Tenant\PaymentMethod;
 use App\Repositories\PaymentRepositoryInterface;
+use App\Supports\KhmerNumber;
+use App\Supports\Trait\ClinicInfoTrait;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -15,6 +17,8 @@ use ProtoneMedia\LaravelQueryBuilderInertiaJs\InertiaTable;
 
 class PaymentController extends Controller
 {
+    use ClinicInfoTrait;
+
     protected PaymentRepositoryInterface $paymentRepository;
 
     public function __construct(PaymentRepositoryInterface $paymentRepository)
@@ -62,15 +66,36 @@ class PaymentController extends Controller
         authorizePermission('accounting:payment:receipt.print');
 
         $payment = $this->paymentRepository->findForReceipt($id);
+        $invoice = $payment->medicalHistory;
+        $financials = $invoice ? $invoice->recalculateFinancials(false) : [];
+        $total = (float) ($financials['total'] ?? $payment->amount);
 
-        $hospital = null;
-        if (function_exists('tenant') && tenant()) {
-            $hospital = \Illuminate\Support\Facades\DB::table('hospitals')->first();
+        // Balance as it stood right after this payment, so reprinting an old receipt stays correct
+        $paidSoFar = $invoice
+            ? (float) $invoice->payments()->where('id', '<=', $payment->id)->sum('amount')
+            : (float) $payment->amount;
+
+        $date = $payment->date ?? $payment->created_at;
+        if ($date && $payment->created_at && $date->format('H:i') === '00:00') {
+            $date = $date->copy()->setTimeFrom($payment->created_at);
         }
 
+        $receiverId = $payment->user_id ?? $invoice?->user_id ?? auth()->id();
+
         return Inertia::render('Tenant/Payment/Receipt', [
-            'payment' => $payment,
-            'hospital' => $hospital,
+            'clinic' => $this->getClinicInfo(),
+            'receipt' => [
+                'date' => $date?->format('d/m/Y H:i') ?? '',
+                'name' => $payment->patient_name,
+                'amount_words' => KhmerNumber::dollars((float) $payment->amount),
+                'ref_no' => $payment->invoice_number,
+                'ref_amount' => $total,
+                'discount' => (float) ($financials['discount'] ?? 0),
+                'amount' => (float) $payment->amount,
+                'balance' => max(0, $total - $paidSoFar),
+                'advance' => (float) ($payment->patient->balance ?? 0),
+                'received_by' => $receiverId ? sprintf('%05d-U', $receiverId) : '',
+            ],
         ]);
     }
 

@@ -108,13 +108,23 @@ trait ClinicInfoTrait
         return [
             'header_image' => $headerImage,
             'logo' => $logo,
-            'name_kh' => $nameKh,
-            'name_en' => $nameEn,
-            'slogan' => $slogan,
-            'address' => $address,
-            'phone' => $phone,
-            'note_kh' => $noteKh,
-            'note_en' => $noteEn,
+            'name_kh' => $this->plainText($nameKh),
+            'name_en' => $this->plainText($nameEn),
+            'slogan' => $this->plainText($slogan),
+            'address' => $this->plainText($address),
+            'phone' => $this->plainText($phone),
+            'note_kh' => $this->plainText($noteKh),
+            'note_en' => $this->plainText($noteEn),
         ];
+    }
+
+    /** Some settings are saved from a rich text editor; print pages need plain text. */
+    private function plainText($value): string
+    {
+        // Keep words apart where a paragraph or line break is removed
+        $text = preg_replace('/<\s*(br|\/p|\/div|\/li)\b[^>]*>/i', ' ', (string) $value);
+        $text = html_entity_decode(strip_tags($text), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+
+        return trim(preg_replace('/[\s\x{00A0}]+/u', ' ', $text));
     }
 }

@@ -148,6 +148,42 @@ Route::middleware([
         Route::get('/payments/{payment}/print', [PaymentController::class, 'printReceipt'])->name('tenant.payments.print');
         Route::get('/api/payments/patients-search', [PaymentController::class, 'searchPatients'])->name('tenant.payments.patients-search');
 
+        // Other Income (Transaction)
+        Route::resource('other-income', \App\Http\Controllers\Tenant\OtherIncomeController::class)->only(['index', 'store', 'update', 'destroy']);
+
+        // Salary (H.R Payroll)
+        Route::resource('salaries', \App\Http\Controllers\Tenant\SalaryController::class)->only(['index', 'store', 'update', 'destroy']);
+
+        // Bonus (H.R Payroll)
+        Route::resource('bonuses', \App\Http\Controllers\Tenant\BonusController::class)->only(['index', 'store', 'update', 'destroy']);
+
+        // Payroll (H.R Payroll)
+        Route::resource('payrolls', \App\Http\Controllers\Tenant\PayrollController::class)->only(['index', 'store', 'update', 'destroy']);
+        Route::get('/payrolls/{payroll}/print', [\App\Http\Controllers\Tenant\PayrollController::class, 'print'])->name('payrolls.print');
+
+        // Payroll Report (H.R Payroll)
+        Route::get('/payroll-report', [\App\Http\Controllers\Tenant\PayrollReportController::class, 'index'])->name('payroll-report.index');
+        Route::get('/payroll-report/print', [\App\Http\Controllers\Tenant\PayrollReportController::class, 'print'])->name('payroll-report.print');
+        Route::get('/payroll-report/export', [\App\Http\Controllers\Tenant\PayrollReportController::class, 'export'])->name('payroll-report.export');
+
+        // Deduction (H.R Payroll)
+        Route::resource('deductions', \App\Http\Controllers\Tenant\DeductionController::class)->only(['index', 'store', 'update', 'destroy']);
+
+        // Deduction Type (H.R Payroll)
+        Route::resource('deduction-types', \App\Http\Controllers\Tenant\DeductionTypeController::class)->only(['index', 'store', 'update', 'destroy']);
+
+        // Commission (H.R Payroll)
+        Route::resource('commissions', \App\Http\Controllers\Tenant\CommissionController::class)->only(['index', 'store', 'update', 'destroy']);
+
+        // Overtime (H.R Payroll)
+        Route::resource('overtimes', \App\Http\Controllers\Tenant\OvertimeController::class)->only(['index', 'store', 'update', 'destroy']);
+
+        // Expense (Transaction)
+        Route::resource('expenses', \App\Http\Controllers\Tenant\ExpenseController::class)->only(['index', 'store', 'update', 'destroy']);
+
+        // Depreciation (Transaction)
+        Route::resource('depreciations', \App\Http\Controllers\Tenant\DepreciationController::class)->only(['index', 'store', 'update', 'destroy']);
+
         // Cash Deposits (Accounting)
         Route::prefix('cash-deposits')->name('cash-deposits.')->group(function () {
             Route::get('/', [CashDepositController::class, 'index'])->name('index');
@@ -185,6 +221,10 @@ Route::middleware([
         // Payment Method Settings
         Route::resource('settings/payment-methods', PaymentMethodController::class)->names('settings.payment-methods');
         Route::post('settings/payment-methods/{payment_method}', [PaymentMethodController::class, 'update'])->name('settings.payment-methods.update-post');
+
+        // Print Settings
+        Route::get('settings/print-settings', [\App\Http\Controllers\Tenant\PrintSettingController::class, 'index'])->name('settings.print-settings.index');
+        Route::post('settings/print-settings', [\App\Http\Controllers\Tenant\PrintSettingController::class, 'update'])->name('settings.print-settings.update');
 
         // Payment Settings
         Route::get('settings/payment-settings', [\App\Http\Controllers\Tenant\PaymentSettingController::class, 'index'])->name('settings.payment-settings.index');

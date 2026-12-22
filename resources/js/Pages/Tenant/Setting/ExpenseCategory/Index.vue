@@ -106,13 +106,12 @@
             :label="tm('Name')"
             placeholder="Enter expense category name"
           />
-          <textarea-input
+          <TextareaInput
             v-model="form.description"
             :error="form.errors.description"
             :rows="4"
             class="pb-2 w-full"
             :label="tm('Description')"
-            placeholder="Enter description (optional)"
           />
           <button type="submit" class="hidden"></button>
         </form>

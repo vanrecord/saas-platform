@@ -120,6 +120,16 @@ return [
                     ],
                 ],
                 [
+                    'id' => 'depreciation',
+                    'title' => 'Depreciation',
+                    'permissions' => [
+                        ['key' => 'accounting:depreciation:create', 'action' => 'create', 'label' => 'Create'],
+                        ['key' => 'accounting:depreciation:view', 'action' => 'view', 'label' => 'View'],
+                        ['key' => 'accounting:depreciation:edit', 'action' => 'edit', 'label' => 'Edit'],
+                        ['key' => 'accounting:depreciation:delete', 'action' => 'delete', 'label' => 'Delete'],
+                    ],
+                ],
+                [
                     'id' => 'other-income',
                     'title' => 'Other Income',
                     'permissions' => [
@@ -692,6 +702,14 @@ return [
                         ['key' => 'setting:appointment_setting:create', 'action' => 'create', 'label' => 'Create'],
                         ['key' => 'setting:appointment_setting:view', 'action' => 'view', 'label' => 'View'],
                         ['key' => 'setting:appointment_setting:delete', 'action' => 'delete', 'label' => 'Delete'],
+                    ],
+                ],
+                [
+                    'id' => 'print_setting',
+                    'title' => 'Print Setting',
+                    'permissions' => [
+                        ['key' => 'setting:print_setting:create', 'action' => 'create', 'label' => 'Create'],
+                        ['key' => 'setting:print_setting:view', 'action' => 'view', 'label' => 'View'],
                     ],
                 ],
                 [
