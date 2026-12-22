@@ -66,9 +66,15 @@ class InvoiceController extends Controller
                 ];
             });
 
+        $applicationForms = [];
+        foreach (ApplicationFormController::FORMS as $key => $titles) {
+            $applicationForms[] = ['key' => $key, 'title_kh' => $titles['kh'], 'title_en' => $titles['en']];
+        }
+
         return Inertia::render('Tenant/Invoice/Index', [
             'invoices' => $invoices,
             'patients' => $patients,
+            'applicationForms' => $applicationForms,
         ])->table(function (InertiaTable $table) {
             $this->invoiceRepository->columnsDataTable($table);
         });
@@ -129,8 +135,14 @@ class InvoiceController extends Controller
 
         $invoice = $this->invoiceRepository->findWithDetails($id);
 
+        $applicationForms = [];
+        foreach (ApplicationFormController::FORMS as $key => $titles) {
+            $applicationForms[] = ['key' => $key, 'title_kh' => $titles['kh'], 'title_en' => $titles['en']];
+        }
+
         return Inertia::render('Tenant/Invoice/Show', [
             'invoice' => $invoice,
+            'applicationForms' => $applicationForms,
         ]);
     }
 

@@ -294,7 +294,7 @@
 
             <!-- Hospital -->
             <div
-              v-if="can(['all', 'hospital:service:view', 'hospital:category-service:view', 'inventory:category-product:view'])"
+              v-if="can(['all', 'hospital:service:view', 'hospital:category-service:view', 'inventory:category-product:view', 'supplier:view', 'inventory:product:view', 'accounting:prefix:view', 'medicine:medicine:view', 'setting:payment-method:view', 'setting:disease:view', 'setting:value-list:view', 'accounting:incomeCategory:view', 'accounting:expenseCategory:view', 'setting:application-form:view', 'setting:general:view', 'setting:payment_setting:view', 'setting:currency:view', 'setting:appointment_setting:view'])"
             >
               <button
                 type="button"
@@ -320,6 +320,16 @@
 
               <!-- Submenu -->
               <div v-show="!isSidebarCollapsed && clinicalOpen.hospital" class="pl-9 pr-2 py-1 space-y-1">
+                <Link
+                  v-if="can(['all', 'setting:general:view'])"
+                  :href="route('settings.general.index')"
+                  :class="[
+                    'block px-2.5 py-1.5 rounded-md text-sm transition-colors',
+                    route().current('settings.general.*') ? 'text-[#0D63D6] font-bold bg-blue-50/70' : 'text-slate-500 hover:text-slate-800'
+                  ]"
+                >
+                  {{ tm('General') || 'General' }}
+                </Link>
                 <Link
                   v-if="can(['all', 'hospital:service:view'])"
                   :href="route('services.index')"
@@ -373,6 +383,96 @@
                   ]"
                 >
                   Product
+                </Link>
+                <Link
+                  v-if="can(['all', 'accounting:prefix:view'])"
+                  :href="route('settings.invoice-prefixes.index')"
+                  :class="[
+                    'block px-2.5 py-1.5 rounded-md text-sm transition-colors',
+                    route().current('settings.invoice-prefixes.*') ? 'text-[#0D63D6] font-bold bg-blue-50/70' : 'text-slate-500 hover:text-slate-800'
+                  ]"
+                >
+                {{ tm('Invoice_Prefix') || 'Invoice Prefix' }}
+                </Link>
+                <Link
+                  v-if="can(['all', 'medicine:medicine:view'])"
+                  :href="route('medicines.index')"
+                  :class="[
+                    'block px-2.5 py-1.5 rounded-md text-sm transition-colors',
+                    route().current('medicines.*') ? 'text-[#0D63D6] font-bold bg-blue-50/70' : 'text-slate-500 hover:text-slate-800'
+                  ]"
+                >
+                  {{ tm('Medicines') || 'Medicines' }}
+                </Link>
+                <Link
+                  v-if="can(['all', 'setting:payment-method:view'])"
+                  :href="route('settings.payment-methods.index')"
+                  :class="[
+                    'block px-2.5 py-1.5 rounded-md text-sm transition-colors',
+                    route().current('settings.payment-methods.*') ? 'text-[#0D63D6] font-bold bg-blue-50/70' : 'text-slate-500 hover:text-slate-800'
+                  ]"
+                >
+                  {{ tm('Payment_Method') || 'Payment Method' }}
+                </Link>
+                <Link
+                  v-if="can(['all', 'setting:disease:view'])"
+                  :href="route('settings.diseases.index')"
+                  :class="[
+                    'block px-2.5 py-1.5 rounded-md text-sm transition-colors',
+                    route().current('settings.diseases.*') ? 'text-[#0D63D6] font-bold bg-blue-50/70' : 'text-slate-500 hover:text-slate-800'
+                  ]"
+                >
+                  {{ tm('Disease') || 'Disease' }}
+                </Link>
+                <Link
+                  v-if="can(['all', 'setting:value-list:view'])"
+                  :href="route('settings.value-lists.index')"
+                  :class="[
+                    'block px-2.5 py-1.5 rounded-md text-sm transition-colors',
+                    route().current('settings.value-lists.*') ? 'text-[#0D63D6] font-bold bg-blue-50/70' : 'text-slate-500 hover:text-slate-800'
+                  ]"
+                >
+                  {{ tm('Value_List') || 'Value List' }}
+                </Link>
+                <Link
+                  v-if="can(['all', 'accounting:incomeCategory:view'])"
+                  :href="route('settings.income-categories.index')"
+                  :class="[
+                    'block px-2.5 py-1.5 rounded-md text-sm transition-colors',
+                    route().current('settings.income-categories.*') ? 'text-[#0D63D6] font-bold bg-blue-50/70' : 'text-slate-500 hover:text-slate-800'
+                  ]"
+                >
+                  {{ tm('Income_Category') || 'Income Category' }}
+                </Link>
+                <Link
+                  v-if="can(['all', 'accounting:expenseCategory:view'])"
+                  :href="route('settings.expense-categories.index')"
+                  :class="[
+                    'block px-2.5 py-1.5 rounded-md text-sm transition-colors',
+                    route().current('settings.expense-categories.*') ? 'text-[#0D63D6] font-bold bg-blue-50/70' : 'text-slate-500 hover:text-slate-800'
+                  ]"
+                >
+                  {{ tm('Expense_Category') || 'Expense Category' }}
+                </Link>
+                <Link
+                  v-if="can(['all', 'setting:application-form:view'])"
+                  :href="route('settings.application-forms.index')"
+                  :class="[
+                    'block px-2.5 py-1.5 rounded-md text-sm transition-colors',
+                    route().current('settings.application-forms.*') ? 'text-[#0D63D6] font-bold bg-blue-50/70' : 'text-slate-500 hover:text-slate-800'
+                  ]"
+                >
+                  {{ tm('Application_Form') || 'Application Form' }}
+                </Link>
+                <Link
+                  v-if="can(['all', 'setting:payment_setting:view', 'setting:currency:view', 'setting:appointment_setting:view'])"
+                  :href="route(settingsRoute())"
+                  :class="[
+                    'block px-2.5 py-1.5 rounded-md text-sm transition-colors',
+                    isSettingsTab() ? 'text-[#0D63D6] font-bold bg-blue-50/70' : 'text-slate-500 hover:text-slate-800'
+                  ]"
+                >
+                  {{ tm('Settings') || 'Settings' }}
                 </Link>
               </div>
             </div>
@@ -489,76 +589,6 @@
 
         <div>
           <div class="space-y-1">
-            <!-- Settings with Submenu -->
-            <div>
-              <button
-                type="button"
-                @click="clinicalOpen.settings = !clinicalOpen.settings"
-                class="w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-semibold text-slate-600 hover:text-[#0D63D6] hover:bg-slate-200/50 transition-all"
-              >
-                <div class="flex items-center gap-3">
-                  <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                  </svg>
-                  <span v-show="!isSidebarCollapsed">Settings</span>
-                </div>
-                <svg
-                  v-show="!isSidebarCollapsed"
-                  :class="['w-3.5 h-3.5 text-slate-400 transition-transform duration-200', clinicalOpen.settings ? 'rotate-180' : '']"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-                </svg>
-              </button>
-
-              <!-- Submenu -->
-              <div v-show="!isSidebarCollapsed && clinicalOpen.settings" class="pl-9 pr-2 py-1 space-y-1">
-                <Link
-                  v-if="can(['all', 'setting:general:view'])"
-                  :href="route('settings.general.index')"
-                  :class="[
-                    'block px-2.5 py-1.5 rounded-md text-sm transition-colors',
-                    route().current('settings.general.*') ? 'text-[#0D63D6] font-bold bg-blue-50/70' : 'text-slate-500 hover:text-slate-800'
-                  ]"
-                >
-                  {{ tm('General') || 'General' }}
-                </Link>
-                <Link
-                  v-if="can(['all', 'accounting:prefix:view'])"
-                  :href="route('settings.invoice-prefixes.index')"
-                  :class="[
-                    'block px-2.5 py-1.5 rounded-md text-sm transition-colors',
-                    route().current('settings.invoice-prefixes.*') ? 'text-[#0D63D6] font-bold bg-blue-50/70' : 'text-slate-500 hover:text-slate-800'
-                  ]"
-                >
-                {{ tm('Invoice_Prefix') || 'Invoice Prefix' }}
-                </Link>
-                <Link
-                  v-if="can(['all', 'medicine:medicine:view'])"
-                  :href="route('medicines.index')"
-                  :class="[
-                    'block px-2.5 py-1.5 rounded-md text-sm transition-colors',
-                    route().current('medicines.*') ? 'text-[#0D63D6] font-bold bg-blue-50/70' : 'text-slate-500 hover:text-slate-800'
-                  ]"
-                >
-                  {{ tm('Medicines') || 'Medicines' }}
-                </Link>
-                <Link
-                  v-if="can(['all', 'setting:payment-method:view'])"
-                  :href="route('settings.payment-methods.index')"
-                  :class="[
-                    'block px-2.5 py-1.5 rounded-md text-sm transition-colors',
-                    route().current('settings.payment-methods.*') ? 'text-[#0D63D6] font-bold bg-blue-50/70' : 'text-slate-500 hover:text-slate-800'
-                  ]"
-                >
-                  {{ tm('Payment_Method') || 'Payment Method' }}
-                </Link>
-              </div>
-            </div>
-
             <a
               href="#"
               class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold text-slate-600 hover:text-[#0D63D6] hover:bg-slate-200/50 transition-all"
@@ -734,7 +764,7 @@
 </template>
 
 <script setup>
-import { ref, computed, reactive } from 'vue'
+import { ref, computed, reactive, getCurrentInstance } from 'vue'
 import { Head, Link, usePage } from '@inertiajs/inertia-vue3'
 import { Inertia } from '@inertiajs/inertia'
 import { useI18n } from 'vue-i18n'
@@ -747,6 +777,7 @@ const { tm } = useI18n({
 })
 
 const page = usePage()
+const instance = getCurrentInstance()
 
 const clinicLogo = computed(() => {
   const p = page.props?.value || page.props || {}
@@ -799,25 +830,33 @@ const isMobileSidebarOpen = ref(false)
 const isUserMenuOpen = ref(false)
 const isQuickCreateModalOpen = ref(false)
 
+function isSettingsTab() {
+  return ['payment-settings', 'currency', 'appointment-settings'].some(name => route().current(`settings.${name}.*`))
+}
+
+// first Settings tab the user is allowed to open
+function settingsRoute() {
+  const can = instance.proxy.can
+  if (can(['all', 'setting:payment_setting:view'])) return 'settings.payment-settings.index'
+  if (can(['all', 'setting:currency:view'])) return 'settings.currency.index'
+  return 'settings.appointment-settings.index'
+}
+
 const clinicalOpen = reactive({
   conditions: Boolean(route().current('dental-conditions.*')),
-  hospital: Boolean(route().current('services.*') || route().current('suppliers.*') || route().current('service-categories.*') || route().current('product-categories.*') || route().current('products.*')),
-  target: Boolean(route().current('targets.*')),
-  settings: Boolean(route().current('settings.*') || route().current('medicines.*'))
+  hospital: Boolean(route().current('services.*') || route().current('suppliers.*') || route().current('service-categories.*') || route().current('product-categories.*') || route().current('products.*') || route().current('settings.*') || route().current('medicines.*')),
+  target: Boolean(route().current('targets.*'))
 })
 
 Inertia.on('navigate', () => {
   if (route().current('dental-conditions.*')) {
     clinicalOpen.conditions = true
   }
-  if (route().current('services.*') || route().current('suppliers.*') || route().current('service-categories.*') || route().current('product-categories.*') || route().current('products.*')) {
+  if (route().current('services.*') || route().current('suppliers.*') || route().current('service-categories.*') || route().current('product-categories.*') || route().current('products.*') || route().current('settings.*') || route().current('medicines.*')) {
     clinicalOpen.hospital = true
   }
   if (route().current('targets.*')) {
     clinicalOpen.target = true
-  }
-  if (route().current('settings.*') || route().current('medicines.*')) {
-    clinicalOpen.settings = true
   }
 })
 

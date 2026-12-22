@@ -424,21 +424,14 @@
           </Table>
         </div>
 
-        <!-- Treatment Procedure tab: tab only for now -->
-        <div v-if="tabPermissions['treatment-procedure']" v-show="currentTab === 'treatment-procedure'" class="p-6" role="tabpanel">
-          <div class="rounded-xl border border-dashed border-slate-300 dark:border-slate-600 bg-slate-50/60 dark:bg-slate-800/30 p-10 text-center">
-            <svg class="w-10 h-10 mx-auto text-slate-300 dark:text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.196-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118L2.077 10.1c-.783-.57-.38-1.81.588-1.81h4.915a1 1 0 00.95-.69l1.519-4.674z" />
-            </svg>
-            <h3 class="mt-3 text-sm font-bold text-slate-700 dark:text-slate-200">
-              {{ tm('Treatment_Procedure') || 'Treatment Procedure' }}
-            </h3>
-            <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
-              This tab is reserved for the future treatment procedure workflow.
-            </p>
-          </div>
+        <!-- Treatment Procedure tab: same application form (treatment_procedure), with Add Row + Save -->
+        <div v-if="tabPermissions['treatment-procedure']" v-show="currentTab === 'treatment-procedure'" class="p-4 sm:p-6" role="tabpanel">
+          <VisitTreatmentProcedure
+            v-if="currentTab === 'treatment-procedure'"
+            :patient-id="patientInfo.id"
+            :medical-history-id="invoice?.id || null"
+          />
         </div>
-
         <!-- Billing tab -->
         <div v-if="tabPermissions['billing']" v-show="currentTab === 'billing'" class="p-4 sm:p-6" role="tabpanel">
           <template v-if="invoice">
@@ -723,6 +716,7 @@ import JetBanner from '@/Jetstream/Banner.vue'
 import VisitInvoiceForm from '@/Components/Tenant/VisitInvoiceForm.vue'
 import VisitIntakeForm from '@/Components/Tenant/VisitIntakeForm.vue'
 import VisitAssessmentForm from '@/Components/Tenant/VisitAssessmentForm.vue'
+import VisitTreatmentProcedure from '@/Components/Tenant/VisitTreatmentProcedure.vue'
 import PaymentModal from '@/Components/Tenant/PaymentModal.vue'
 import AppointmentModal from '@/Components/Tenant/AppointmentModal.vue'
 import PrescriptionModal from '@/Components/Tenant/PrescriptionModal.vue'
@@ -743,6 +737,7 @@ export default {
     VisitInvoiceForm,
     VisitIntakeForm,
     VisitAssessmentForm,
+    VisitTreatmentProcedure,
     PaymentModal,
     AppointmentModal,
     PrescriptionModal,

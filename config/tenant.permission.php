@@ -695,6 +695,15 @@ return [
                     ],
                 ],
                 [
+                    'id' => 'application-form',
+                    'title' => 'Application Form',
+                    'permissions' => [
+                        ['key' => 'setting:application-form:create', 'action' => 'create', 'label' => 'Create'],
+                        ['key' => 'setting:application-form:view', 'action' => 'view', 'label' => 'View'],
+                        ['key' => 'setting:application-form:delete', 'action' => 'delete', 'label' => 'Delete'],
+                    ],
+                ],
+                [
                     'id' => 'dashboard',
                     'title' => 'Dashboard',
                     'permissions' => [
@@ -736,6 +745,14 @@ return [
                         ['key' => 'setting:general:view', 'action' => 'view', 'label' => 'View'],
                         ['key' => 'setting:general:edit', 'action' => 'edit', 'label' => 'Edit'],
                         ['key' => 'setting:general:delete', 'action' => 'delete', 'label' => 'Delete'],
+                    ],
+                ],
+                [
+                    'id' => 'currency',
+                    'title' => 'Currency',
+                    'permissions' => [
+                        ['key' => 'setting:currency:view', 'action' => 'view', 'label' => 'View'],
+                        ['key' => 'setting:currency:edit', 'action' => 'edit', 'label' => 'Edit'],
                     ],
                 ],
                 [

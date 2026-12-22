@@ -9,6 +9,16 @@
         </span>
       </h2>
       <div class="flex items-center space-x-2">
+        <Link
+        v-if="viewAllServicesUrl"
+        :href="viewAllServicesUrl"
+        class="inline-flex items-center gap-1.5 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold uppercase tracking-widest rounded-md shadow-xs transition"
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16" />
+        </svg>
+        <span>{{ tm('View_All_Service') || 'View All Service' }}</span>
+      </Link>
         <SaveButton :loading="form.processing">
           {{ form.processing ? (tm('Saving') || 'Saving...') : (tm('Save')) }}
         </SaveButton>
@@ -832,16 +842,6 @@
 
     <!-- Bottom Actions -->
     <div class="flex items-center justify-end space-x-3 pt-4">
-      <Link
-        v-if="viewAllServicesUrl"
-        :href="viewAllServicesUrl"
-        class="inline-flex items-center gap-1.5 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold uppercase tracking-widest rounded-md shadow-xs transition"
-      >
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16" />
-        </svg>
-        <span>{{ tm('View_All_Service') || 'View All Service' }}</span>
-      </Link>
       <SaveButton :loading="form.processing">
         {{ form.processing ? (tm('Saving') || 'Saving...') : (tm('Save')) }}
       </SaveButton>

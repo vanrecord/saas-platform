@@ -168,18 +168,21 @@
                   </svg>
                 </Link>
 
-                <!-- Print -->
-                <a
-                  v-if="can(['all', 'accounting:invoice:view'])"
-                  :href="route('invoices.print', invoice.id)"
-                  target="_blank"
-                  class="p-1 text-slate-600 hover:text-slate-800 rounded hover:bg-slate-100 transition"
-                  title="Print Invoice"
-                >
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4H7v4a2 2 0 002 2zM7 9V5a2 2 0 012-2h6a2 2 0 012 2v4" />
-                  </svg>
-                </a>
+                <!-- Print (dropdown) -->
+                  <button
+                    v-if="can(['all', 'accounting:invoice:view'])"
+                    type="button"
+                    @click.stop="togglePrintMenu($event, invoice)"
+                    class="inline-flex items-center gap-0.5 p-1 text-slate-600 hover:text-slate-800 rounded hover:bg-slate-100 transition"
+                    title="Print"
+                  >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4H7v4a2 2 0 002 2zM7 9V5a2 2 0 012-2h6a2 2 0 012 2v4" />
+                    </svg>
+                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                    </svg>
+                  </button>
 
                 <!-- Delete -->
                 <button
@@ -302,7 +305,48 @@
       @close="closePaymentModal"
       @payment-saved="onPaymentSaved"
     />
-  </TenantLayout>
+  <!-- Print dropdown menu (fixed so the table does not clip it) -->
+      <Teleport to="body">
+        <div
+          v-if="printMenuInvoice"
+          class="fixed z-[9998] w-56 rounded-lg bg-white text-slate-700 shadow-lg ring-1 ring-black/10 py-1"
+          :style="{ top: printMenuPos.top + 'px', left: printMenuPos.left + 'px' }"
+          @click.stop
+        >
+          <a
+            :href="route('invoices.print', printMenuInvoice.id)"
+            target="_blank"
+            @click="closePrintMenu"
+            class="flex items-center gap-2 px-4 py-2 text-xs font-bold hover:bg-slate-100"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4H7v4a2 2 0 002 2zM7 9V5a2 2 0 012-2h6a2 2 0 012 2v4" />
+            </svg>
+            <span>{{ tm('Print_Invoice') || 'Print Invoice' }}</span>
+          </a>
+          <button
+            v-if="applicationForms.length && can(['all', 'setting:application-form:view'])"
+            type="button"
+            @click="openFormModal"
+            class="w-full flex items-center gap-2 px-4 py-2 text-xs font-bold text-left hover:bg-slate-100"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            <span>{{ tm('Print_Application_Form') || 'Print Application Form' }}</span>
+          </button>
+        </div>
+      </Teleport>
+
+      <!-- Application Form: pick a form, then edit + preview + print in a popup -->
+      <ApplicationFormPicker
+        v-if="showFormModal && formInvoice"
+        :forms="applicationForms"
+        :patient-id="formInvoice.patient?.id || formInvoice.patient_id"
+        :medical-history-id="formInvoice.id"
+        @close="closeFormModal"
+      />
+    </TenantLayout>
 </template>
 
 <script>
@@ -312,6 +356,7 @@ import JetBanner from "@/Jetstream/Banner.vue";
 import { Table } from "@/Components/Datatables";
 import DateInput from "@/Components/Forms/DateInput.vue";
 import PaymentModal from "@/Components/Tenant/PaymentModal.vue";
+import ApplicationFormPicker from "@/Components/Tenant/ApplicationForm/ApplicationFormPicker.vue";
 import Destory from "@/Libs/Action/Delete.vue";
 import { useI18n } from "vue-i18n";
 import { lang } from "@/Lang";
@@ -327,10 +372,25 @@ export default {
     Table,
     DateInput,
     PaymentModal,
+    ApplicationFormPicker,
   },
   props: {
     invoices: Object,
     patients: Array,
+    applicationForms: {
+      type: Array,
+      default: () => [],
+    },
+  },
+  mounted() {
+    document.addEventListener("click", this.closePrintMenu);
+    window.addEventListener("scroll", this.closePrintMenu, true);
+    window.addEventListener("resize", this.closePrintMenu);
+  },
+  beforeUnmount() {
+    document.removeEventListener("click", this.closePrintMenu);
+    window.removeEventListener("scroll", this.closePrintMenu, true);
+    window.removeEventListener("resize", this.closePrintMenu);
   },
   setup() {
     const { tm } = useI18n({
@@ -345,6 +405,10 @@ export default {
     return {
       showPaymentModal: false,
       selectedInvoiceId: null,
+        printMenuInvoice: null,
+        printMenuPos: { top: 0, left: 0 },
+        showFormModal: false,
+        formInvoice: null,
       filters: {
         start_date: urlParams.get("filter[start_date]") || "",
         end_date: urlParams.get("filter[end_date]") || "",
@@ -354,6 +418,31 @@ export default {
     };
   },
   methods: {
+    togglePrintMenu(e, invoice) {
+      if (this.printMenuInvoice && this.printMenuInvoice.id === invoice.id) {
+        this.printMenuInvoice = null;
+        return;
+      }
+      const rect = e.currentTarget.getBoundingClientRect();
+      const menuWidth = 224;
+      this.printMenuPos = {
+        top: rect.bottom + 4,
+        left: Math.max(8, Math.min(rect.left, window.innerWidth - menuWidth - 8)),
+      };
+      this.printMenuInvoice = invoice;
+    },
+    closePrintMenu() {
+      this.printMenuInvoice = null;
+    },
+    openFormModal() {
+      this.formInvoice = this.printMenuInvoice;
+      this.printMenuInvoice = null;
+      this.showFormModal = true;
+    },
+    closeFormModal() {
+      this.showFormModal = false;
+      this.formInvoice = null;
+    },
     openPaymentModal(invoice) {
       this.selectedInvoiceId = invoice.id;
       this.showPaymentModal = true;

@@ -1098,6 +1098,59 @@
                       </label>
                     </div>
                   </div>
+
+                  <!-- Application Form Card -->
+                  <div class="p-4 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-dark hover:border-gray-300 dark:hover:border-gray-600 transition">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-gray-100 dark:border-gray-700/60 gap-2 mb-3">
+                      <div class="flex items-center gap-2">
+                        <span class="text-sm font-semibold text-gray-800 dark:text-gray-100">
+                          {{ applicationFormMenu.title }}
+                        </span>
+                        <span class="text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-300 font-mono">
+                          {{ getSelectedCount(applicationFormMenu.actions) }}/{{ applicationFormMenu.actions.length }}
+                        </span>
+                      </div>
+                      <div class="flex items-center gap-2 text-xs">
+                        <button
+                          type="button"
+                          @click="selectMenuAll(applicationFormMenu.actions)"
+                          class="text-primary hover:underline font-medium"
+                        >
+                          {{ tm('Select_All') }}
+                        </button>
+                        <span class="text-gray-300 dark:text-gray-600">|</span>
+                        <button
+                          type="button"
+                          @click="clearMenuAll(applicationFormMenu.actions)"
+                          class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 font-medium"
+                        >
+                          {{ tm('Clear_All') }}
+                        </button>
+                      </div>
+                    </div>
+
+                    <!-- 4-col Action Checkboxes -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
+                      <label
+                        v-for="action in applicationFormMenu.actions"
+                        :key="action.permission"
+                        class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg border cursor-pointer transition select-none"
+                        :class="hasPermission(action.permission)
+                          ? 'bg-blue-50/60 dark:bg-blue-900/20 border-primary/40 text-primary dark:text-blue-300 font-semibold shadow-2xs'
+                          : 'bg-gray-50/80 dark:bg-gray-800/60 border-gray-200/80 dark:border-gray-700/60 text-gray-700 dark:text-gray-300 hover:bg-gray-100/80 dark:hover:bg-gray-800 hover:border-gray-300 dark:hover:border-gray-600'"
+                      >
+                        <input
+                          type="checkbox"
+                          class="w-4 h-4 rounded border-gray-300 text-primary focus:ring-primary dark:border-gray-600 dark:bg-gray-700 dark:ring-offset-gray-800 focus:ring-2 cursor-pointer"
+                          :checked="hasPermission(action.permission)"
+                          @change="togglePermission(action.permission)"
+                        />
+                        <span class="text-xs">
+                          {{ action.label }}
+                        </span>
+                      </label>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -1386,6 +1439,17 @@ export default defineComponent({
         ],
       }
     },
+    applicationFormMenu() {
+      return {
+        id: 'application-form',
+        title: this.tm('Application_Form') || 'Application Form',
+        actions: [
+          { permission: 'setting:application-form:view', label: this.tm('View') },
+          { permission: 'setting:application-form:create', label: this.tm('Create') },
+          { permission: 'setting:application-form:delete', label: this.tm('Delete') },
+        ],
+      }
+    },
     generalMenu() {
       return {
         id: 'general',
@@ -1425,6 +1489,7 @@ export default defineComponent({
       this.medicineMenu.actions.forEach((a) => list.push(a.permission))
       this.prescriptionMenu.actions.forEach((a) => list.push(a.permission))
       this.paymentMethodMenu.actions.forEach((a) => list.push(a.permission))
+      this.applicationFormMenu.actions.forEach((a) => list.push(a.permission))
       return [...new Set(list)]
     },
     permissionAliases() {

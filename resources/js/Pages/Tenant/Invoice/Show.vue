@@ -91,16 +91,48 @@
                 </svg>
                 {{ tm('Back') || 'Back' }}
               </Link>
-              <a
-                :href="route('invoices.print', invoice.id)"
-                target="_blank"
-                class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-white/20 bg-white/5 hover:bg-white/10 text-white text-xs font-bold transition"
-              >
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4H7v4a2 2 0 002 2zM7 9V5a2 2 0 012-2h6a2 2 0 012 2v4" />
-                </svg>
-                <span>{{ tm('Print_Invoice') || 'Print Invoice' }}</span>
-              </a>
+              <div class="relative" ref="printMenu">
+                  <button
+                    type="button"
+                    @click="printMenuOpen = !printMenuOpen"
+                    class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-white/20 bg-white/5 hover:bg-white/10 text-white text-xs font-bold transition"
+                  >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4H7v4a2 2 0 002 2zM7 9V5a2 2 0 012-2h6a2 2 0 012 2v4" />
+                    </svg>
+                    <span>{{ tm('Print') || 'Print' }}</span>
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                    </svg>
+                  </button>
+                  <div
+                    v-if="printMenuOpen"
+                    class="absolute right-0 mt-2 w-56 rounded-lg bg-white text-slate-700 shadow-lg ring-1 ring-black/10 z-30 py-1"
+                  >
+                    <a
+                      :href="route('invoices.print', invoice.id)"
+                      target="_blank"
+                      @click="printMenuOpen = false"
+                      class="flex items-center gap-2 px-4 py-2 text-xs font-bold hover:bg-slate-100"
+                    >
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4H7v4a2 2 0 002 2zM7 9V5a2 2 0 012-2h6a2 2 0 012 2v4" />
+                      </svg>
+                      <span>{{ tm('Print_Invoice') || 'Print Invoice' }}</span>
+                    </a>
+                    <button
+                      v-if="applicationForms.length && can(['all', 'setting:application-form:view'])"
+                      type="button"
+                      @click="openFormModal"
+                      class="w-full flex items-center gap-2 px-4 py-2 text-xs font-bold text-left hover:bg-slate-100"
+                    >
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                      </svg>
+                      <span>{{ tm('Print_Application_Form') || 'Print Application Form' }}</span>
+                    </button>
+                  </div>
+                </div>
               <Link
                 v-if="can(['all', 'accounting:invoice:edit', 'accounting:invoice:create'])"
                 :href="route('invoices.edit', invoice.id)"
@@ -368,16 +400,26 @@
         </div>
       </div>
     </div>
-  </TenantLayout>
+    <!-- Application Form: pick a form, then edit + preview + print in a popup -->
+    <ApplicationFormPicker
+      v-if="showFormModal"
+      :forms="applicationForms"
+      :patient-id="invoice.patient?.id || invoice.patient_id"
+      :medical-history-id="invoice.id"
+      @close="closeFormModal"
+    />
+    </TenantLayout>
 </template>
 
 <script>
 import TenantLayout from "@/Layouts/TenantLayout.vue";
 import { Head, Link } from "@inertiajs/inertia-vue3";
 import JetBanner from "@/Jetstream/Banner.vue";
+import ApplicationFormPicker from "@/Components/Tenant/ApplicationForm/ApplicationFormPicker.vue";
 
 export default {
   components: {
+    ApplicationFormPicker,
     TenantLayout,
     Head,
     Link,
@@ -388,6 +430,22 @@ export default {
       type: Object,
       required: true,
     },
+    applicationForms: {
+      type: Array,
+      default: () => [],
+    },
+  },
+  data() {
+    return {
+      printMenuOpen: false,
+      showFormModal: false,
+    };
+  },
+  mounted() {
+    document.addEventListener("click", this.handleOutsideClick);
+  },
+  beforeUnmount() {
+    document.removeEventListener("click", this.handleOutsideClick);
   },
   computed: {
     patientName() {
@@ -487,6 +545,17 @@ export default {
     },
   },
   methods: {
+    handleOutsideClick(e) {
+      const el = this.$refs.printMenu;
+      if (el && !el.contains(e.target)) this.printMenuOpen = false;
+    },
+    openFormModal() {
+      this.printMenuOpen = false;
+      this.showFormModal = true;
+    },
+    closeFormModal() {
+      this.showFormModal = false;
+    },
     formatDate(d) {
       if (!d) return "-";
       return new Date(d).toLocaleDateString();

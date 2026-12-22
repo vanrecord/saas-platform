@@ -23,6 +23,8 @@ use App\Http\Controllers\Tenant\QuoteController;
 use App\Http\Controllers\Tenant\InvoiceController;
 use App\Http\Controllers\Tenant\InvoicePrefixController;
 use App\Http\Controllers\Tenant\GeneralSettingController;
+use App\Http\Controllers\Tenant\CurrencySettingController;
+use App\Http\Controllers\Tenant\ApplicationFormController;
 use App\Http\Controllers\Tenant\MedicineController;
 use App\Http\Controllers\Tenant\PrescriptionController;
 use App\Http\Controllers\Tenant\CashDepositController;
@@ -169,12 +171,42 @@ Route::middleware([
         Route::post('settings/general', [GeneralSettingController::class, 'updateClinicInfo'])->name('settings.general.update-clinic');
         Route::post('settings/general/doctor-except', [GeneralSettingController::class, 'updateDoctorExcept'])->name('settings.general.update-doctor-except');
 
+        // Currency Settings
+        Route::get('settings/currency', [CurrencySettingController::class, 'index'])->name('settings.currency.index');
+        Route::post('settings/currency', [CurrencySettingController::class, 'update'])->name('settings.currency.update');
+
+        // Appointment Settings
+        Route::get('settings/appointment-settings', [\App\Http\Controllers\Tenant\AppointmentSettingController::class, 'index'])->name('settings.appointment-settings.index');
+        Route::post('settings/appointment-settings', [\App\Http\Controllers\Tenant\AppointmentSettingController::class, 'update'])->name('settings.appointment-settings.update');
+
         // Invoice Prefix Settings
         Route::resource('settings/invoice-prefixes', InvoicePrefixController::class)->names('settings.invoice-prefixes');
 
         // Payment Method Settings
         Route::resource('settings/payment-methods', PaymentMethodController::class)->names('settings.payment-methods');
         Route::post('settings/payment-methods/{payment_method}', [PaymentMethodController::class, 'update'])->name('settings.payment-methods.update-post');
+
+        // Payment Settings
+        Route::get('settings/payment-settings', [\App\Http\Controllers\Tenant\PaymentSettingController::class, 'index'])->name('settings.payment-settings.index');
+        Route::post('settings/payment-settings', [\App\Http\Controllers\Tenant\PaymentSettingController::class, 'update'])->name('settings.payment-settings.update');
+
+        // Expense Category Settings
+        Route::resource('settings/expense-categories', \App\Http\Controllers\Tenant\ExpenseCategoryController::class)->except(['show', 'create', 'edit'])->names('settings.expense-categories');
+
+        // Income Category Settings
+        Route::resource('settings/income-categories', \App\Http\Controllers\Tenant\IncomeCategoryController::class)->except(['show', 'create', 'edit'])->names('settings.income-categories');
+
+        // Value List Settings
+        Route::resource('settings/value-lists', \App\Http\Controllers\Tenant\ValueListController::class)->except(['show', 'create', 'edit'])->names('settings.value-lists');
+
+        // Disease Settings
+        Route::resource('settings/diseases', \App\Http\Controllers\Tenant\DiseaseController::class)->except(['show', 'create', 'edit'])->names('settings.diseases');
+
+        // Application Form Settings
+        Route::get('settings/application-forms', [ApplicationFormController::class, 'index'])->name('settings.application-forms.index');
+        Route::get('settings/application-forms/print/{formType}', [ApplicationFormController::class, 'print'])->name('settings.application-forms.print');
+        Route::get('settings/application-forms/data/{formType}', [ApplicationFormController::class, 'data'])->name('settings.application-forms.data');
+        Route::post('settings/application-forms/save/{formType}', [ApplicationFormController::class, 'store'])->name('settings.application-forms.save');
 
         // Medicine Settings / Management
         Route::resource('medicines', MedicineController::class)->except(['show']);
