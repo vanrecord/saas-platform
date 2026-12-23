@@ -42,14 +42,7 @@
         <div class="p-4">
           <Table :resource="overtimes">
             <template #cell(actions)="{ item: overtime }">
-              <div class="flex items-center gap-2">
-                <button v-if="can(['all', 'payroll:overtime:edit'])" type="button" :title="tm('Edit')" @click="openEdit(overtime)">
-                  <PencilAltIcon class="h-4 w-4 text-indigo-500" />
-                </button>
-                <button v-if="can(['all', 'payroll:overtime:delete'])" type="button" :title="tm('Delete')" @click="destroy(overtime.id)">
-                  <TrashIcon class="h-4 w-4 text-red-500" />
-                </button>
-              </div>
+              <row-actions :can-edit="can(['all', 'payroll:overtime:edit'])" :can-delete="can(['all', 'payroll:overtime:delete'])" @edit="openEdit(overtime)" @delete="destroy(overtime.id)" />
             </template>
             <template #cell(id)="{ item: overtime }">{{ overtime.id }}</template>
             <template #cell(date)="{ item: overtime }">{{ overtime.date || '-' }}</template>
@@ -117,6 +110,7 @@
 </template>
 
 <script>
+import RowActions from '@/Components/Tenant/RowActions.vue'
 import { defineComponent } from 'vue'
 import { Head, Link } from '@inertiajs/inertia-vue3'
 import TenantLayout from '@/Layouts/TenantLayout.vue'
@@ -128,11 +122,10 @@ import { Table } from '@/Components/Datatables'
 import { useToast } from 'vue-toastification'
 import { useI18n } from 'vue-i18n'
 import { lang } from '@/Lang'
-import { PencilAltIcon, TrashIcon } from '@heroicons/vue/solid'
 import { FilterIcon } from '@heroicons/vue/outline'
 
 export default defineComponent({
-  components: { TenantLayout, Head, Link, DialogModal, SelectInput, DateInput, SaveButton, Table, PencilAltIcon, TrashIcon, FilterIcon },
+  components: { RowActions, TenantLayout, Head, Link, DialogModal, SelectInput, DateInput, SaveButton, Table, FilterIcon },
   props: {
     overtimes: Object,
     users: Array,

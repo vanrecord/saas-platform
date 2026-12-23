@@ -51,8 +51,8 @@ class PaymentController extends Controller
 
         $query = trim((string) $request->input('q', ''));
 
-        // Strictly enforce minimum 3 characters
-        if (mb_strlen($query) < 3) {
+        // Strictly enforce minimum 2 characters
+        if (mb_strlen($query) < 2) {
             return response()->json([]);
         }
 

@@ -29,14 +29,7 @@
         <div class="p-4">
           <Table :resource="incomes">
             <template #cell(actions)="{ item: income }">
-              <div class="flex items-center gap-2">
-                <button v-if="can(['all', 'accounting:other-income:edit'])" type="button" :title="tm('Edit')" @click="openEdit(income)">
-                  <PencilAltIcon class="h-4 w-4 text-indigo-500" />
-                </button>
-                <button v-if="can(['all', 'accounting:other-income:delete'])" type="button" :title="tm('Delete')" @click="destroy(income.id)">
-                  <TrashIcon class="h-4 w-4 text-red-500" />
-                </button>
-              </div>
+              <row-actions :can-edit="can(['all', 'accounting:other-income:edit'])" :can-delete="can(['all', 'accounting:other-income:delete'])" @edit="openEdit(income)" @delete="destroy(income.id)" />
             </template>
             <template #cell(note)="{ item: income }">
               <span class="text-sm text-gray-800 dark:text-gray-200">{{ income.note }}</span>
@@ -90,6 +83,7 @@
 </template>
 
 <script>
+import RowActions from '@/Components/Tenant/RowActions.vue'
 import { defineComponent } from 'vue'
 import { Head, Link } from '@inertiajs/inertia-vue3'
 import TenantLayout from '@/Layouts/TenantLayout.vue'
@@ -103,10 +97,9 @@ import { Table } from '@/Components/Datatables'
 import { useToast } from 'vue-toastification'
 import { useI18n } from 'vue-i18n'
 import { lang } from '@/Lang'
-import { PencilAltIcon, TrashIcon } from '@heroicons/vue/solid'
 
 export default defineComponent({
-  components: { TenantLayout, Head, Link, DialogModal, TextInput, TextareaInput, DateInput, SelectInput, SaveButton, Table, PencilAltIcon, TrashIcon },
+  components: { RowActions, TenantLayout, Head, Link, DialogModal, TextInput, TextareaInput, DateInput, SelectInput, SaveButton, Table, },
   props: {
     incomes: Object,
     categories: Array,

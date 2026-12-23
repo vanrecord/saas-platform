@@ -61,31 +61,7 @@
           <Table :resource="targets">
             <!-- 1. Action Column (Edit, Delete) - Hidden if is_verified -->
             <template #cell(actions)="{ item: target }">
-              <div v-if="!target.is_verified" class="flex items-center gap-1.5">
-                <!-- Edit Action -->
-                <button
-                  v-if="can(['all', 'hospital:doctor-target:edit', 'hospital:doctor-target:create'])"
-                  type="button"
-                  @click="openEditModal(target)"
-                  class="inline-flex items-center gap-1 px-2 py-1 text-xs font-semibold text-indigo-700 hover:text-indigo-900 bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/40 dark:text-indigo-300 rounded transition cursor-pointer"
-                  title="Edit Doctor Target"
-                >
-                  <PencilAltIcon class="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
-                  <span>{{ tm('Edit') || 'Edit' }}</span>
-                </button>
-
-                <!-- Delete Action -->
-                <button
-                  v-if="can(['all', 'hospital:doctor-target:delete'])"
-                  type="button"
-                  @click="destroy(route('targets.doctor.destroy', target.id))"
-                  class="inline-flex items-center gap-1 px-2 py-1 text-xs font-semibold text-red-700 hover:text-red-900 bg-red-50 hover:bg-red-100 dark:bg-red-950/40 dark:text-red-300 rounded transition cursor-pointer"
-                  title="Delete Doctor Target"
-                >
-                  <TrashIcon class="w-3.5 h-3.5 text-red-600 dark:text-red-400" />
-                  <span>{{ tm('Delete') || 'Delete' }}</span>
-                </button>
-              </div>
+              <row-actions v-if="!target.is_verified" :can-edit="can(['all', 'hospital:doctor-target:edit', 'hospital:doctor-target:create'])" :can-delete="can(['all', 'hospital:doctor-target:delete'])" @edit="openEditModal(target)" @delete="destroy(route('targets.doctor.destroy', target.id))" />
               <span v-else class="text-xs text-slate-400 italic">
                 {{ tm('Verified') || 'Verified' }}
               </span>
@@ -170,6 +146,7 @@
 </template>
 
 <script>
+import RowActions from '@/Components/Tenant/RowActions.vue'
 import { defineComponent } from 'vue'
 import TenantLayout from '@/Layouts/TenantLayout.vue'
 import { Table } from '@/Components/Datatables'
@@ -179,23 +156,19 @@ import JetBanner from '@/Jetstream/Banner.vue'
 import Destory from '@/Libs/Action/Delete.vue'
 import TargetModal from '@/Components/Tenant/TargetModal.vue'
 import { Head, Link } from '@inertiajs/inertia-vue3'
-import {
-  PencilAltIcon,
-  TrashIcon,
-} from '@heroicons/vue/solid'
 
 export default defineComponent({
   name: 'DoctorTargetIndex',
   mixins: [Destory],
-  components: {
+  components: { RowActions,
     TenantLayout,
     Table,
     JetBanner,
     TargetModal,
     Head,
     Link,
-    PencilAltIcon,
-    TrashIcon,
+    
+    
   },
   props: {
     targets: Object,

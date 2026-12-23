@@ -47,24 +47,20 @@ class InvoiceController extends Controller
         $this->prefixRepository = $prefixRepository;
     }
 
+    public function searchPatients(Request $request): \Illuminate\Http\JsonResponse
+    {
+        authorizePermission('accounting:invoice:view');
+
+        return response()->json(
+            app(\App\Repositories\PaymentRepositoryInterface::class)->searchPatients((string) $request->query('q', ''))
+        );
+    }
+
     public function index(): Response
     {
         authorizePermission('accounting:invoice:view');
 
         $invoices = $this->invoiceRepository->getDataTable();
-
-        // Patients for filter dropdown
-        $patients = Patient::select('id', 'id_number', 'firstname', 'lastname', 'phone')
-            ->orderBy('firstname')
-            ->get()
-            ->map(function ($p) {
-                return [
-                    'id' => $p->id,
-                    'id_number' => $p->id_number,
-                    'full_name' => trim($p->firstname . ' ' . $p->lastname),
-                    'phone' => $p->phone,
-                ];
-            });
 
         $applicationForms = [];
         foreach (ApplicationFormController::FORMS as $key => $titles) {
@@ -73,7 +69,7 @@ class InvoiceController extends Controller
 
         return Inertia::render('Tenant/Invoice/Index', [
             'invoices' => $invoices,
-            'patients' => $patients,
+            'selectedPatient' => \App\Supports\PatientFilter::selected(),
             'applicationForms' => $applicationForms,
         ])->table(function (InertiaTable $table) {
             $this->invoiceRepository->columnsDataTable($table);

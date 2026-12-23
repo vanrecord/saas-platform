@@ -58,11 +58,10 @@ class PayrollReportController extends Controller
         }
         $staffId = (int) request()->query('staff_id') ?: null;
 
-        // Payrolls whose period overlaps the range, the same rule as the Payroll list
+        // Only payrolls whose whole period falls inside the range
         $rows = Payroll::query()
             ->with('staff.profile')
-            ->when($start, fn ($q) => $q->whereDate('end_date', '>=', $start))
-            ->when($end, fn ($q) => $q->whereDate('start_date', '<=', $end))
+            ->withinPeriod($start, $end)
             ->when($staffId, fn ($q) => $q->where('staff_id', $staffId))
             ->orderBy('id')
             ->get()
@@ -84,15 +83,15 @@ class PayrollReportController extends Controller
                     'deduction' => $pay['deduction'],
                     'commission' => $pay['commission'],
                     'patient' => '',
-                    'total' => Payroll::totals($pay)['netpay'],
+                    'total' => $pay['salary'] + $pay['overtime'] + $pay['bonus'] + $pay['commission'] - $pay['deduction'],
                 ];
             })
             ->values();
 
         return [
             'rows' => $rows->all(),
-            'total' => round($rows->sum('total'), 2),
-            'totalCommission' => round($rows->sum('commission'), 2),
+            'total' => $rows->sum('total'),
+            'totalCommission' => $rows->sum('commission'),
             'filters' => ['staff_id' => $staffId, 'start_date' => $start, 'end_date' => $end],
             'period' => trim(
                 ($start ? 'From ' . Carbon::parse($start)->format('d/m/Y') . ' ' : '')

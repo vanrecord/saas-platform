@@ -225,7 +225,7 @@ class PaymentRepository extends BaseRepository implements PaymentRepositoryInter
     public function searchPatients(string $term, int $limit = 20)
     {
         $term = trim($term);
-        if (mb_strlen($term) < 3) {
+        if (mb_strlen($term) < 2) {
             return collect();
         }
 

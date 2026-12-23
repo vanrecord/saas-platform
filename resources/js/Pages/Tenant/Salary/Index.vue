@@ -27,16 +27,13 @@
         </div>
 
         <div class="p-4">
+          <div class="mb-4 max-w-xs">
+            <select-input :model-value="filters.staff_id" :options="users" :clearable="true" :label="tm('User')" :placeholder="tm('All_Users')"
+              @update:model-value="filterStaff" />
+          </div>
           <Table :resource="salaries">
             <template #cell(actions)="{ item: salary }">
-              <div class="flex items-center gap-2">
-                <button v-if="can(['all', 'payroll:salary:edit'])" type="button" :title="tm('Edit')" @click="openEdit(salary)">
-                  <PencilAltIcon class="h-4 w-4 text-indigo-500" />
-                </button>
-                <button v-if="can(['all', 'payroll:salary:delete'])" type="button" :title="tm('Delete')" @click="destroy(salary.id)">
-                  <TrashIcon class="h-4 w-4 text-red-500" />
-                </button>
-              </div>
+              <row-actions :can-edit="can(['all', 'payroll:salary:edit'])" :can-delete="can(['all', 'payroll:salary:delete'])" @edit="openEdit(salary)" @delete="destroy(salary.id)" />
             </template>
             <template #cell(id)="{ item: salary }">{{ salary.id }}</template>
             <template #cell(staff_name)="{ item: salary }">
@@ -139,6 +136,7 @@
 </template>
 
 <script>
+import RowActions from '@/Components/Tenant/RowActions.vue'
 import { defineComponent } from 'vue'
 import { Head, Link } from '@inertiajs/inertia-vue3'
 import TenantLayout from '@/Layouts/TenantLayout.vue'
@@ -149,16 +147,17 @@ import { Table } from '@/Components/Datatables'
 import { useToast } from 'vue-toastification'
 import { useI18n } from 'vue-i18n'
 import { lang } from '@/Lang'
-import { PencilAltIcon, TrashIcon } from '@heroicons/vue/solid'
+import { TrashIcon } from '@heroicons/vue/solid'
 
 let uid = 0
 
 export default defineComponent({
-  components: { TenantLayout, Head, Link, DialogModal, SelectInput, SaveButton, Table, PencilAltIcon, TrashIcon },
+  components: { RowActions, TenantLayout, Head, Link, DialogModal, SelectInput, SaveButton, Table, TrashIcon },
   props: {
     salaries: Object,
     users: Array,
     services: Array,
+    filters: Object,
   },
   setup() {
     const { tm } = useI18n({ inheritLocale: true, messages: lang })
@@ -177,6 +176,18 @@ export default defineComponent({
     }
   },
   methods: {
+    filterStaff(staffId) {
+      if ((Number(staffId) || null) === (this.filters.staff_id || null)) return
+      // Keep the search and sorting, and go back to the first page
+      const url = new URL(window.location.href)
+      url.searchParams.delete('page')
+      if (staffId) {
+        url.searchParams.set('staff_id', staffId)
+      } else {
+        url.searchParams.delete('staff_id')
+      }
+      this.$inertia.get(url.pathname + url.search, {}, { preserveScroll: true, preserveState: true })
+    },
     blank() {
       return { staff_id: null, base: '', rate: '', approved_by: null, service_doctor: [] }
     },

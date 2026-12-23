@@ -147,6 +147,8 @@ Route::middleware([
         Route::delete('/payments/{payment}', [PaymentController::class, 'destroy'])->name('tenant.payments.destroy');
         Route::get('/payments/{payment}/print', [PaymentController::class, 'printReceipt'])->name('tenant.payments.print');
         Route::get('/api/payments/patients-search', [PaymentController::class, 'searchPatients'])->name('tenant.payments.patients-search');
+        Route::get('/api/invoices/patients-search', [InvoiceController::class, 'searchPatients'])->name('tenant.invoices.patients-search');
+        Route::get('/api/quotes/patients-search', [\App\Http\Controllers\Tenant\QuoteController::class, 'searchPatients'])->name('tenant.quotes.patients-search');
 
         // Other Income (Transaction)
         Route::resource('other-income', \App\Http\Controllers\Tenant\OtherIncomeController::class)->only(['index', 'store', 'update', 'destroy']);

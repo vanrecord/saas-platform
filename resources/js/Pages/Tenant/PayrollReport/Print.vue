@@ -55,13 +55,13 @@
         <tbody>
           <tr v-for="row in rows" :key="row.id">
             <td class="border border-slate-300 px-2 py-1">{{ row.name }}</td>
-            <td class="border border-slate-300 px-2 py-1">{{ row.salary }}</td>
-            <td class="border border-slate-300 px-2 py-1">{{ row.bonus || '' }}</td>
-            <td class="border border-slate-300 px-2 py-1">{{ row.overtime || '' }}</td>
-            <td class="border border-slate-300 px-2 py-1">{{ row.deduction || '' }}</td>
-            <td class="border border-slate-300 px-2 py-1">{{ row.commission }}</td>
+            <td class="border border-slate-300 px-2 py-1">{{ fixed(row.salary) }}</td>
+            <td class="border border-slate-300 px-2 py-1">{{ row.bonus ? fixed(row.bonus) : '' }}</td>
+            <td class="border border-slate-300 px-2 py-1">{{ row.overtime ? fixed(row.overtime) : '' }}</td>
+            <td class="border border-slate-300 px-2 py-1">{{ row.deduction ? fixed(row.deduction) : '' }}</td>
+            <td class="border border-slate-300 px-2 py-1">{{ fixed(row.commission) }}</td>
             <td class="border border-slate-300 px-2 py-1">{{ row.patient }}</td>
-            <td class="border border-slate-300 px-2 py-1">{{ row.total }}</td>
+            <td class="border border-slate-300 px-2 py-1">{{ fixed(row.total) }}</td>
           </tr>
         </tbody>
       </table>
@@ -92,7 +92,7 @@ export default {
   },
   methods: {
     fixed(value) {
-      return (Number(value) || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+      return (Number(value) || 0).toLocaleString('en-US', { maximumSignificantDigits: 14 })
     },
     printNow() {
       window.print()

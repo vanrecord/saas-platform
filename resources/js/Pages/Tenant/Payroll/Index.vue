@@ -42,25 +42,7 @@
         <div class="p-4">
           <Table :resource="payrolls">
             <template #cell(actions)="{ item: payroll }">
-              <div class="flex items-center gap-2">
-                <button v-if="can(['all', 'payroll:payroll:edit'])" type="button" :title="tm('Edit')" @click="openEdit(payroll)">
-                  <PencilAltIcon class="h-4 w-4 text-indigo-500" />
-                </button>
-                <button v-if="can(['all', 'payroll:payroll:delete'])" type="button" :title="tm('Delete')" @click="destroy(payroll.id)">
-                  <TrashIcon class="h-4 w-4 text-red-500" />
-                </button>
-                <a
-                  v-if="can(['all', 'payroll:payroll:view'])"
-                  :href="route('payrolls.print', payroll.id)"
-                  target="_blank"
-                  class="p-1 text-slate-600 hover:text-slate-800 rounded hover:bg-slate-100 transition"
-                  :title="tm('Print')"
-                >
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4H7v4a2 2 0 002 2zM7 9V5a2 2 0 012-2h6a2 2 0 012 2v4" />
-                  </svg>
-                </a>
-              </div>
+              <row-actions :can-edit="can(['all', 'payroll:payroll:edit'])" :can-delete="can(['all', 'payroll:payroll:delete'])" :print-url="can(['all', 'payroll:payroll:view']) ? route('payrolls.print', payroll.id) : null" @edit="openEdit(payroll)" @delete="destroy(payroll.id)" />
             </template>
             <template #cell(staff_name)="{ item: payroll }">
               <span class="text-sm text-gray-800 dark:text-gray-200">{{ payroll.staff_name || '-' }}</span>
@@ -111,6 +93,7 @@
 </template>
 
 <script>
+import RowActions from '@/Components/Tenant/RowActions.vue'
 import { defineComponent } from 'vue'
 import { Head, Link } from '@inertiajs/inertia-vue3'
 import TenantLayout from '@/Layouts/TenantLayout.vue'
@@ -122,11 +105,10 @@ import { Table } from '@/Components/Datatables'
 import { useToast } from 'vue-toastification'
 import { useI18n } from 'vue-i18n'
 import { lang } from '@/Lang'
-import { PencilAltIcon, TrashIcon } from '@heroicons/vue/solid'
 import { FilterIcon } from '@heroicons/vue/outline'
 
 export default defineComponent({
-  components: { TenantLayout, Head, Link, DialogModal, SelectInput, DateInput, SaveButton, Table, PencilAltIcon, TrashIcon, FilterIcon },
+  components: { RowActions, TenantLayout, Head, Link, DialogModal, SelectInput, DateInput, SaveButton, Table, FilterIcon },
   props: {
     payrolls: Object,
     users: Array,

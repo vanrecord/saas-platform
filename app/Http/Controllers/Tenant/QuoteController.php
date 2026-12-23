@@ -34,28 +34,24 @@ class QuoteController extends Controller
         $this->estimateRepository = $estimateRepository;
     }
 
+    public function searchPatients(Request $request): \Illuminate\Http\JsonResponse
+    {
+        $this->authorizeAccess(['quote:quote:view']);
+
+        return response()->json(
+            app(\App\Repositories\PaymentRepositoryInterface::class)->searchPatients((string) $request->query('q', ''))
+        );
+    }
+
     public function index(Request $request): Response
     {
         $this->authorizeAccess(['quote:quote:view']);
 
         $quotes = $this->estimateRepository->getDataTable();
 
-        $patients = Patient::query()
-            ->select('id', 'id_number', 'firstname', 'lastname', 'phone')
-            ->orderBy('id', 'desc')
-            ->get()
-            ->map(function ($p) {
-                return [
-                    'id' => $p->id,
-                    'id_number' => $p->id_number ?: $p->id,
-                    'full_name' => trim($p->firstname . ' ' . $p->lastname),
-                    'phone' => $p->phone,
-                ];
-            });
-
         return Inertia::render('Tenant/Quote/Index', [
             'quotes' => $quotes,
-            'patients' => $patients,
+            'selectedPatient' => \App\Supports\PatientFilter::selected(),
             'statusOptions' => Estimate::statusOptions(),
         ])->table(function (InertiaTable $table) {
             $this->estimateRepository->columnsDataTable($table);

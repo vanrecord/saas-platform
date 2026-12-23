@@ -67,20 +67,11 @@
             </div>
 
             <!-- Patient Select -->
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
-                {{ tm('Patient') || 'Patient' }}
-              </label>
-              <select
-                v-model="filters.patient_id"
-                class="w-full text-xs rounded-md border-slate-300 shadow-2xs focus:border-primary focus:ring-primary dark:bg-slate-800 dark:border-slate-600 dark:text-white"
-              >
-                <option value="">{{ tm('All_Patients') || '-- All Patients --' }}</option>
-                <option v-for="p in patients" :key="p.id" :value="p.id">
-                  {{ p.full_name }} (#{{ p.id_number || p.id }})
-                </option>
-              </select>
-            </div>
+            <PatientFilterSelect
+              v-model="filters.patient_id"
+              :search-url="route('tenant.invoices.patients-search')"
+              :initial-patient="selectedPatient"
+            />
 
             <!-- Status Select -->
             <div>
@@ -350,6 +341,7 @@
 </template>
 
 <script>
+import PatientFilterSelect from '@/Components/Tenant/PatientFilterSelect.vue'
 import TenantLayout from "@/Layouts/TenantLayout.vue";
 import { Head, Link } from "@inertiajs/inertia-vue3";
 import JetBanner from "@/Jetstream/Banner.vue";
@@ -365,6 +357,7 @@ import { useToast } from "vue-toastification";
 export default {
   mixins: [Destory],
   components: {
+    PatientFilterSelect,
     TenantLayout,
     Head,
     Link,
@@ -376,7 +369,10 @@ export default {
   },
   props: {
     invoices: Object,
-    patients: Array,
+    selectedPatient: {
+      type: Object,
+      default: null,
+    },
     applicationForms: {
       type: Array,
       default: () => [],

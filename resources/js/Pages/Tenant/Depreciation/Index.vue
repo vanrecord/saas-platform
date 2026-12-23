@@ -29,14 +29,7 @@
         <div class="p-4">
           <Table :resource="depreciations">
             <template #cell(actions)="{ item: row }">
-              <div class="flex items-center gap-2">
-                <button v-if="can(['all', 'accounting:depreciation:edit'])" type="button" :title="tm('Edit')" @click="openEdit(row)">
-                  <PencilAltIcon class="h-4 w-4 text-indigo-500" />
-                </button>
-                <button v-if="can(['all', 'accounting:depreciation:delete'])" type="button" :title="tm('Delete')" @click="destroy(row.id)">
-                  <TrashIcon class="h-4 w-4 text-red-500" />
-                </button>
-              </div>
+              <row-actions :can-edit="can(['all', 'accounting:depreciation:edit'])" :can-delete="can(['all', 'accounting:depreciation:delete'])" @edit="openEdit(row)" @delete="destroy(row.id)" />
             </template>
             <template #cell(note)="{ item: row }">
               <span class="text-sm text-gray-800 dark:text-gray-200">{{ row.note }}</span>
@@ -94,6 +87,7 @@
 </template>
 
 <script>
+import RowActions from '@/Components/Tenant/RowActions.vue'
 import { defineComponent } from 'vue'
 import { Head, Link } from '@inertiajs/inertia-vue3'
 import TenantLayout from '@/Layouts/TenantLayout.vue'
@@ -107,10 +101,8 @@ import { Table } from '@/Components/Datatables'
 import { useToast } from 'vue-toastification'
 import { useI18n } from 'vue-i18n'
 import { lang } from '@/Lang'
-import { PencilAltIcon, TrashIcon } from '@heroicons/vue/solid'
-
 export default defineComponent({
-  components: { TenantLayout, Head, Link, DialogModal, TextInput, TextareaInput, DateInput, SelectInput, SaveButton, Table, PencilAltIcon, TrashIcon },
+  components: { RowActions, TenantLayout, Head, Link, DialogModal, TextInput, TextareaInput, DateInput, SelectInput, SaveButton, Table, },
   props: {
     depreciations: Object,
     categories: Array,
@@ -159,8 +151,8 @@ export default defineComponent({
       this.showModal = true
     },
     openEdit(row) {
-      this.editingId = expense.id
-      this.fill({ ...expense, date: expense.date ? expense.date.substring(0, 10) : '' })
+      this.editingId = row.id
+      this.fill({ ...row, date: row.date ? row.date.substring(0, 10) : '' })
       this.showModal = true
     },
     closeModal() {

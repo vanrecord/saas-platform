@@ -3,6 +3,8 @@
 namespace App\Models\Tenant;
 
 use App\Models\UserTenant;
+use App\Supports\CommissionCalculator;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -26,6 +28,14 @@ class Payroll extends Model
         return $this->belongsTo(UserTenant::class, 'staff_id');
     }
 
+    /** Payrolls that start and end inside the range. */
+    public function scopeWithinPeriod(Builder $query, ?string $start, ?string $end): Builder
+    {
+        return $query
+            ->when($start, fn ($q) => $q->whereDate('start_date', '>=', $start))
+            ->when($end, fn ($q) => $q->whereDate('end_date', '<=', $end));
+    }
+
     /** Pay rows for one staff member and period, from their salary and dated entries. */
     public static function breakdown(int $staffId, string $start, string $end, float $hours): array
     {
@@ -40,7 +50,7 @@ class Payroll extends Model
             'salary' => $salary ? round($salary->base + $hours * $salary->rate, 2) : 0.0,
             'overtime' => $sum(Overtime::class),
             'bonus' => $sum(Bonus::class),
-            'commission' => $sum(Commission::class),
+            'commission' => CommissionCalculator::for($staffId, $start, $end),
             'deduction' => $sum(Deduction::class),
         ];
     }

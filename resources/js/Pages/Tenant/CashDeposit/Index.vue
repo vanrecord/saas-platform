@@ -66,77 +66,15 @@
 
         <!-- Filter Bar (Patient Filter Autocomplete) -->
         <div class="p-4 bg-slate-50/60 dark:bg-slate-900/40 border-b border-slate-100 dark:border-slate-800 flex flex-wrap items-center gap-3">
-          <div class="text-xs font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider">
-            Filter:
-          </div>
 
           <!-- Patient Search Input with Autocomplete -->
-          <div class="relative min-w-[260px] max-w-sm">
-            <!-- When a patient filter is currently applied -->
-            <div
-              v-if="selectedFilterPatient"
-              class="flex items-center justify-between px-3 py-1.5 rounded-lg border border-blue-200 bg-blue-50 dark:bg-blue-950/40 dark:border-blue-900/50 text-xs"
-            >
-              <span class="font-bold text-[#0D63D6] truncate mr-2">
-                {{ selectedFilterPatient.full_name }}
-              </span>
-              <button
-                type="button"
-                @click="clearPatientFilter"
-                class="text-slate-400 hover:text-red-500 font-bold p-0.5 rounded cursor-pointer"
-                title="Clear patient filter"
-              >
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                </svg>
-              </button>
-            </div>
-
-            <!-- Autocomplete input when no filter active -->
-            <div v-else class="relative">
-              <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                </svg>
-              </div>
-              <input
-                type="text"
-                v-model="patientFilterQuery"
-                @input="onPatientFilterInput"
-                :placeholder="tm('Search_patient_placeholder') || 'Filter by patient (min 2 chars)...'"
-                class="w-full text-xs rounded-lg border border-slate-300 dark:border-slate-600 dark:bg-slate-800 dark:text-white pl-9 pr-8 py-1.5 focus:border-[#0D63D6] focus:ring-1 focus:ring-blue-100 focus:outline-none transition"
-              />
-              <div v-if="isSearchingPatient" class="absolute inset-y-0 right-0 pr-2.5 flex items-center">
-                <svg class="w-3.5 h-3.5 text-blue-600 animate-spin" fill="none" viewBox="0 0 24 24">
-                  <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                  <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                </svg>
-              </div>
-
-              <!-- Autocomplete dropdown -->
-              <div
-                v-if="patientFilterResults.length > 0"
-                class="absolute left-0 right-0 mt-1 bg-white dark:bg-slate-800 rounded-lg shadow-xl border border-slate-200 dark:border-slate-700 z-30 max-h-56 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-700"
-              >
-                <button
-                  v-for="p in patientFilterResults"
-                  :key="p.id"
-                  type="button"
-                  @click="applyPatientFilter(p)"
-                  class="w-full text-left px-3 py-2 hover:bg-[#EBF3FE]/70 dark:hover:bg-slate-700 flex items-center justify-between text-xs transition cursor-pointer"
-                >
-                  <div class="font-bold text-slate-800 dark:text-white">
-                    {{ p.full_name || `${p.firstname || ''} ${p.lastname || ''}`.trim() }}
-                    <span v-if="p.id_number || p.id" class="text-[10px] text-slate-400 font-mono ml-1">
-                      #{{ p.id_number || p.id }}
-                    </span>
-                  </div>
-                  <span class="text-[11px] font-mono text-emerald-600 font-bold">
-                    ${{ Number(p.balance || 0).toFixed(2) }}
-                  </span>
-                </button>
-              </div>
-            </div>
+          <div class="min-w-[260px] max-w-sm">
+            <PatientFilterSelect
+              :search-url="route('cash-deposits.patient-search')"
+              :initial-patient="selectedPatient"
+              @select="applyPatientFilter"
+              @clear="clearPatientFilter"
+            />
           </div>
         </div>
 
@@ -145,19 +83,7 @@
           <Table :resource="deposits">
             <!-- 1. Action Column (View Detail Button) -->
             <template #cell(actions)="{ item: row }">
-              <div class="flex items-center gap-1.5">
-                <button
-                  type="button"
-                  @click="openDetailModal(row)"
-                  class="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold text-[#0D63D6] hover:text-white bg-blue-50 hover:bg-[#0D63D6] dark:bg-blue-950/40 dark:text-blue-300 dark:hover:bg-blue-700 rounded-lg shadow-2xs transition cursor-pointer"
-                  title="View Detail"
-                >
-                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16" />
-                  </svg>
-                  <span>Detail</span>
-                </button>
-              </div>
+              <row-actions :can-view="true" @view="openDetailModal(row)" />
             </template>
 
             <!-- 2. Row Index -->
@@ -240,6 +166,8 @@
 </template>
 
 <script>
+import PatientFilterSelect from '@/Components/Tenant/PatientFilterSelect.vue'
+import RowActions from '@/Components/Tenant/RowActions.vue'
 import { defineComponent } from 'vue'
 import TenantLayout from '@/Layouts/TenantLayout.vue'
 import { Table } from '@/Components/Datatables'
@@ -248,11 +176,12 @@ import CashDepositFormModal from '@/Components/Tenant/CashDepositFormModal.vue'
 import CashDepositDetailModal from '@/Components/Tenant/CashDepositDetailModal.vue'
 import { Head, Link } from '@inertiajs/inertia-vue3'
 import { Inertia } from '@inertiajs/inertia'
-import axios from 'axios'
 
 export default defineComponent({
   name: 'CashDepositIndex',
   components: {
+    PatientFilterSelect,
+    RowActions,
     TenantLayout,
     Table,
     JetBanner,
@@ -265,6 +194,10 @@ export default defineComponent({
     deposits: {
       type: Object,
       required: true,
+    },
+    selectedPatient: {
+      type: Object,
+      default: null,
     },
     nextCode: {
       type: [Number, String],
@@ -279,12 +212,6 @@ export default defineComponent({
       selectedPatientForCreate: null,
       selectedDetailPatientId: null,
 
-      // Filter by patient state
-      patientFilterQuery: '',
-      patientFilterResults: [],
-      isSearchingPatient: false,
-      patientFilterTimer: null,
-      selectedFilterPatient: null,
     }
   },
   methods: {
@@ -331,36 +258,7 @@ export default defineComponent({
     onDetailUpdated() {
       Inertia.reload({ preserveScroll: true, preserveState: true })
     },
-    onPatientFilterInput() {
-      clearTimeout(this.patientFilterTimer)
-      const q = (this.patientFilterQuery || '').trim()
-
-      if (q.length < 2) {
-        this.patientFilterResults = []
-        this.isSearchingPatient = false
-        return
-      }
-
-      this.isSearchingPatient = true
-      this.patientFilterTimer = setTimeout(async () => {
-        try {
-          const res = await axios.get(route('cash-deposits.patient-search'), { params: { q } })
-          this.patientFilterResults = res.data || []
-        } catch (e) {
-          this.patientFilterResults = []
-        } finally {
-          this.isSearchingPatient = false
-        }
-      }, 250)
-    },
     applyPatientFilter(p) {
-      this.selectedFilterPatient = {
-        id: p.id,
-        full_name: p.full_name || `${p.firstname || ''} ${p.lastname || ''}`.trim(),
-      }
-      this.patientFilterQuery = ''
-      this.patientFilterResults = []
-
       Inertia.get(
         route('cash-deposits.index'),
         { 'filter[patient_id]': p.id },
@@ -368,10 +266,6 @@ export default defineComponent({
       )
     },
     clearPatientFilter() {
-      this.selectedFilterPatient = null
-      this.patientFilterQuery = ''
-      this.patientFilterResults = []
-
       Inertia.get(
         route('cash-deposits.index'),
         {},

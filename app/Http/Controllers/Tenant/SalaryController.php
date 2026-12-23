@@ -39,7 +39,9 @@ class SalaryController extends Controller
             });
         });
 
-        $salaries = QueryBuilder::for(Salary::query()->with(['staff.profile', 'staff.roles']))
+        $staffId = (int) request()->query('staff_id') ?: null;
+        $salaries = QueryBuilder::for(Salary::query()->with(['staff.profile', 'staff.roles'])
+            ->when($staffId, fn ($q) => $q->where('staff_id', $staffId)))
             ->defaultSort('-id')
             ->allowedSorts(['id', 'base', 'rate'])
             ->allowedFilters([$globalSearch])
@@ -63,6 +65,7 @@ class SalaryController extends Controller
 
         return Inertia::render('Tenant/Salary/Index', [
             'salaries' => $salaries,
+            'filters' => ['staff_id' => $staffId],
             'users' => $this->userOptions(),
             'services' => Service::orderBy('name')->get(['id', 'name'])
                 ->map(fn ($s) => ['value' => $s->id, 'text' => $s->name]),

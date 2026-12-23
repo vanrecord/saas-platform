@@ -29,14 +29,7 @@
         <div class="p-4">
           <Table :resource="deductionTypes">
             <template #cell(actions)="{ item: deductionType }">
-              <div class="flex items-center gap-2">
-                <button v-if="can(['all', 'payroll:deduction_type:edit'])" type="button" :title="tm('Edit')" @click="openEdit(deductionType)">
-                  <PencilAltIcon class="h-4 w-4 text-indigo-500" />
-                </button>
-                <button v-if="can(['all', 'payroll:deduction_type:delete'])" type="button" :title="tm('Delete')" @click="destroy(deductionType.id)">
-                  <TrashIcon class="h-4 w-4 text-red-500" />
-                </button>
-              </div>
+              <row-actions :can-edit="can(['all', 'payroll:deduction_type:edit'])" :can-delete="can(['all', 'payroll:deduction_type:delete'])" @edit="openEdit(deductionType)" @delete="destroy(deductionType.id)" />
             </template>
             <template #cell(id)="{ item: deductionType }">{{ deductionType.id }}</template>
             <template #cell(type)="{ item: deductionType }">{{ deductionType.type || '-' }}</template>
@@ -66,6 +59,7 @@
 </template>
 
 <script>
+import RowActions from '@/Components/Tenant/RowActions.vue'
 import { defineComponent } from 'vue'
 import { Head, Link } from '@inertiajs/inertia-vue3'
 import TenantLayout from '@/Layouts/TenantLayout.vue'
@@ -76,10 +70,9 @@ import { Table } from '@/Components/Datatables'
 import { useToast } from 'vue-toastification'
 import { useI18n } from 'vue-i18n'
 import { lang } from '@/Lang'
-import { PencilAltIcon, TrashIcon } from '@heroicons/vue/solid'
 
 export default defineComponent({
-  components: { TenantLayout, Head, Link, DialogModal, TextInput, SaveButton, Table, PencilAltIcon, TrashIcon },
+  components: { RowActions, TenantLayout, Head, Link, DialogModal, TextInput, SaveButton, Table, },
   props: {
     deductionTypes: Object,
   },

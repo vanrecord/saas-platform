@@ -73,7 +73,7 @@
               />
             </div>
 
-            <!-- 4. Patient (AJAX Searchable Select - Min 3 Chars) -->
+            <!-- 4. Patient (AJAX Searchable Select - Min 2 Chars) -->
             <div class="relative" ref="patientSearchDropdown">
               <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
                 {{ tm('Patient') || 'Patient' }}
@@ -104,7 +104,7 @@
                   v-model="patientSearchQuery"
                   @input="handlePatientInput"
                   @focus="patientDropdownOpen = true"
-                  placeholder="Type name or ID (min 3 chars)..."
+                  placeholder="Type name or ID (min 2 chars)..."
                   class="w-full text-xs rounded-md border-slate-300 shadow-2xs focus:border-primary focus:ring-primary dark:bg-slate-800 dark:border-slate-600 dark:text-white pr-7"
                 />
                 <span v-if="patientSearching" class="absolute right-2 top-2 text-slate-400">
@@ -120,9 +120,9 @@
                 v-if="patientDropdownOpen && !selectedPatient"
                 class="absolute z-50 left-0 right-0 mt-1 bg-white dark:bg-slate-800 rounded-lg shadow-lg border border-slate-200 dark:border-slate-700 max-h-56 overflow-y-auto text-xs"
               >
-                <!-- Hint if < 3 chars -->
-                <div v-if="patientSearchQuery.trim().length < 3" class="p-3 text-slate-400 text-center italic">
-                  {{ tm('Please_enter_at_least_3_characters') || 'Please enter at least 3 characters' }}
+                <!-- Hint if < 2 chars -->
+                <div v-if="patientSearchQuery.trim().length < 2" class="p-3 text-slate-400 text-center italic">
+                  {{ tm('Please_enter_at_least_2_characters') || 'Please enter at least 2 characters' }}
                 </div>
 
                 <!-- Searching state -->
@@ -198,33 +198,7 @@
           <Table :resource="payments">
             <!-- 1. Action Column (Print & Delete) -->
             <template #cell(actions)="{ item: payment }">
-              <div class="flex items-center space-x-1.5 whitespace-nowrap">
-                <!-- Print Button -->
-                <a
-                  v-if="can(['all', 'accounting:payment:receipt.print'])"
-                  :href="route('tenant.payments.print', payment.id)"
-                  target="_blank"
-                  class="p-1.5 text-slate-600 hover:text-primary rounded-md hover:bg-slate-100 dark:hover:bg-slate-700 transition"
-                  :title="tm('Print') || 'Print Receipt'"
-                >
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4H7v4a2 2 0 002 2zM7 9V5a2 2 0 012-2h6a2 2 0 012 2v4" />
-                  </svg>
-                </a>
-
-                <!-- Delete Button -->
-                <button
-                  v-if="can(['all', 'accounting:payment:delete'])"
-                  type="button"
-                  @click="deletePayment(payment)"
-                  class="p-1.5 text-red-600 hover:text-red-800 rounded-md hover:bg-red-50 dark:hover:bg-red-900/20 transition"
-                  :title="tm('Delete') || 'Delete Payment'"
-                >
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                  </svg>
-                </button>
-              </div>
+              <row-actions :can-delete="can(['all', 'accounting:payment:delete'])" :print-url="can(['all', 'accounting:payment:receipt.print']) ? route('tenant.payments.print', payment.id) : null" @delete="deletePayment(payment)" />
             </template>
 
             <!-- 2. Date Column -->
@@ -321,6 +295,7 @@
 </template>
 
 <script>
+import RowActions from '@/Components/Tenant/RowActions.vue'
 import TenantLayout from '@/Layouts/TenantLayout.vue'
 import { Table } from '@/Components/Datatables'
 import { Head, Link } from '@inertiajs/inertia-vue3'
@@ -333,6 +308,7 @@ import { useToast } from 'vue-toastification'
 export default {
   mixins: [Destory],
   components: {
+    RowActions,
     TenantLayout,
     Table,
     Head,
@@ -401,13 +377,13 @@ export default {
       return 'bg-slate-100 text-slate-700 dark:bg-slate-700 dark:text-slate-300';
     },
 
-    // Patient AJAX Search (Minimum 3 Characters required)
+    // Patient AJAX Search (Minimum 2 Characters required)
     handlePatientInput() {
       clearTimeout(this.patientDebounceTimer);
       const query = this.patientSearchQuery.trim();
 
-      // Enforce: Do not send request if less than 3 characters
-      if (query.length < 3) {
+      // Enforce: Do not send request if less than 2 characters
+      if (query.length < 2) {
         this.patientSearching = false;
         this.patientSearchResults = [];
         this.patientDropdownOpen = true;

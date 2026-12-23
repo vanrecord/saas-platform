@@ -909,6 +909,7 @@ const langEn = {
     Clear_Filters: "Clear Filters",
     Search_Patient: "Search Patient",
     Please_enter_at_least_3_characters: "Please enter at least 3 characters",
+    Please_enter_at_least_2_characters: "Please enter at least 2 characters",
     No_patients_found: "No Patients found",
 
     // Payment Actions
@@ -1307,6 +1308,7 @@ const langEn = {
     Overtime_deleted_successfully: "Overtime deleted successfully.",
     Reset: "Reset",
     End_date_before_start_date: "End Date cannot be earlier than Start Date.",
+    Appointments:"Appointments",
 };
 
 export default langEn;

@@ -112,29 +112,7 @@
           <Table :resource="appointments">
             <!-- 1. Action Column -->
             <template #cell(actions)="{ item: appointment }">
-              <div class="flex items-center gap-1.5">
-                <button
-                  v-if="can(['all', 'appointment:edit'])"
-                  type="button"
-                  @click="openEditModal(appointment)"
-                  class="inline-flex items-center gap-1 px-2 py-1 text-xs font-semibold text-indigo-700 hover:text-indigo-900 bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/40 dark:text-indigo-300 rounded transition cursor-pointer"
-                  title="Edit Appointment"
-                >
-                  <PencilAltIcon class="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
-                  <span>{{ tm('Edit') || 'Edit' }}</span>
-                </button>
-
-                <button
-                  v-if="can(['all', 'appointment:delete'])"
-                  type="button"
-                  @click="destroy(route('appointments.destroy', appointment.id))"
-                  class="inline-flex items-center gap-1 px-2 py-1 text-xs font-semibold text-red-700 hover:text-red-900 bg-red-50 hover:bg-red-100 dark:bg-red-950/40 dark:text-red-300 rounded transition cursor-pointer"
-                  title="Delete Appointment"
-                >
-                  <TrashIcon class="w-3.5 h-3.5 text-red-600 dark:text-red-400" />
-                  <span>{{ tm('Delete') || 'Delete' }}</span>
-                </button>
-              </div>
+              <row-actions :can-edit="can(['all', 'appointment:edit'])" :can-delete="can(['all', 'appointment:delete'])" @edit="openEditModal(appointment)" @delete="destroy(route('appointments.destroy', appointment.id))" />
             </template>
 
             <!-- 2. Id Column -->
@@ -221,6 +199,7 @@
 </template>
 
 <script>
+import RowActions from '@/Components/Tenant/RowActions.vue'
 import { defineComponent } from 'vue'
 import TenantLayout from '@/Layouts/TenantLayout.vue'
 import { Table } from '@/Components/Datatables'
@@ -231,14 +210,11 @@ import Destory from '@/Libs/Action/Delete.vue'
 import DateInput from '@/Components/Forms/DateInput.vue'
 import AppointmentModal from '@/Components/Tenant/AppointmentModal.vue'
 import { Head, Link } from '@inertiajs/inertia-vue3'
-import {
-  PencilAltIcon,
-  TrashIcon,
-} from '@heroicons/vue/solid'
 
 export default defineComponent({
   mixins: [Destory],
   components: {
+    RowActions,
     TenantLayout,
     Table,
     JetBanner,
@@ -246,8 +222,8 @@ export default defineComponent({
     AppointmentModal,
     Head,
     Link,
-    PencilAltIcon,
-    TrashIcon,
+    
+    
   },
   props: {
     appointments: {

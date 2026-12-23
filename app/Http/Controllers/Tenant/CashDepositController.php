@@ -46,6 +46,7 @@ class CashDepositController extends Controller
         return Inertia::render('Tenant/CashDeposit/Index', [
             'deposits' => $deposits,
             'nextCode' => $nextCode,
+            'selectedPatient' => \App\Supports\PatientFilter::selected(),
         ])->table(function (InertiaTable $table) {
             $this->fundTransferRepository->columnsDataTable($table);
         });

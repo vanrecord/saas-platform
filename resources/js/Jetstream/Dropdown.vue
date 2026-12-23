@@ -65,6 +65,7 @@ export default defineComponent({
         widthClass() {
             return {
                 '48': 'w-48',
+                'auto': 'w-max',
             }[this.width.toString()]
         },
 
